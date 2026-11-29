@@ -2,6 +2,7 @@
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
 Version actuelle : **0.4.1 : le rubis, nouvelles textures** (en plus des élites, ennemis jurés et événements aléatoires).
+Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
 
