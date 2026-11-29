@@ -3,6 +3,18 @@
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
 Version actuelle : **0.4.0 : le rubis** (en plus des élites, ennemis jurés et événements aléatoires).
 
+## Un mod entièrement codé par une IA
+
+Ce mod a été **entièrement réalisé par Claude** (Opus 5.5, d'Anthropic, via Claude Code) :
+le code Java, les ressources, les textures, les tests automatiques en jeu et cette documentation.
+
+J'ai lancé ce projet pour **voir de quoi une IA est capable** sur un vrai projet, de A à Z.
+Mon rôle : proposer les idées et faire les choix de game design (ce que je gardais, ce que je retirais
+parce que c'était « trop gadget », ce que je voulais plus dur ou plus rare…).
+Claude s'est occupé de tout le reste : installer Java, monter le projet Fabric, écrire le code,
+compiler, et vérifier chaque fonctionnalité **directement dans le jeu** grâce à des tests automatiques
+qui lancent Minecraft, créent un monde, font apparaître les mobs et prennent des captures d'écran.
+
 ## Le rubis
 
 Une ressource **plus rare que le diamant**, entre le diamant et la netherite.
@@ -208,3 +220,7 @@ Il faut un JDK 21.
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 
 Pour jouer : copie le `.jar` dans `%APPDATA%\.minecraft\mods` (avec Fabric Loader et Fabric API pour la 1.21.11).
+
+---
+
+*Minecraft Extended n'est pas un produit officiel Minecraft. Il n'est ni approuvé par Mojang ou Microsoft, ni associé à eux.*
