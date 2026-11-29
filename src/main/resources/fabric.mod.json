@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "mcextended",
+	"version": "${version}",
+	"name": "Minecraft Extended",
+	"description": "Prolonge la durée de vie du jeu : mobs élites à rangs (Charbon → Netherite), nouvelles mécaniques et défis late et end game.",
+	"authors": [],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/mcextended/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.mcextended.MinecraftExtended"
+		],
+		"client": [
+			"com.mcextended.client.MinecraftExtendedClient"
+		]
+	},
+	"mixins": [
+		"mcextended.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

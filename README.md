@@ -1,0 +1,210 @@
+# Minecraft Extended
+
+Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
+Version actuelle : **0.4.0 : le rubis** (en plus des élites, ennemis jurés et événements aléatoires).
+
+## Le rubis
+
+Une ressource **plus rare que le diamant**, entre le diamant et la netherite.
+
+### Où le trouver
+
+**Uniquement dans la deepslate, sur les parois des grandes grottes** (au moins ~120 blocs d'air autour).
+Jamais dans la roche pleine ni dans les tunnels étroits : il faut explorer les grandes cavernes sous la couche 0.
+Petits filons de 1 ou 2 blocs, environ un filon tous les 9 chunks de grottes. Il faut une **pioche en diamant** (ou mieux) ;
+Fortune et Toucher de soie fonctionnent comme sur le diamant. Le minerai se fond aussi au four.
+
+### Comparaison
+
+| | Diamant | **Rubis** | Netherite |
+|---|---|---|---|
+| Protection (armure complète) | 20 | **20** | 20 |
+| Solidité (armure complète) | 8 | **10** | 12 |
+| Résistance au recul | — | **—** | 40 % |
+| Durabilité (plastron) | 528 | **560** | 592 |
+| Enchantabilité de l'armure | 10 | **25** (meilleurs enchantements) | 15 |
+| Bonus de force | — | **+0,75 dégât par pièce (+3 avec l'armure complète, comme Force I)** | — |
+| Immunité au feu / lave | non | **non** | oui |
+| Durabilité des outils | 1561 | **1800** | 2031 |
+| Vitesse de minage | 8 | **10** | 9 |
+| Deepslate (sans enchantement) | 0,6 s | **instantané** (deepslate, deepslate taillée, tuf) | 0,5 s |
+| Dégâts de l'épée | 7 | **7,5** | 8 |
+
+### Fabrication
+Mêmes recettes que le diamant (bâtons + rubis) pour l'épée, la pioche, la hache, la pelle, la houe et les 4 pièces d'armure.
+9 rubis = 1 bloc de rubis (et inversement).
+
+## Les mobs élites
+
+Quand un monstre hostile apparaît (naturellement, dans une structure, pendant un raid ou une patrouille),
+il a une chance de devenir **élite**. Les spawners, œufs et commandes ne donnent jamais d'élite.
+
+### Les 6 rangs
+
+| Rang      | PV     | Dégâts | Vitesse | Armure | Taille | Traits | Apparaît dès la menace |
+|-----------|--------|--------|---------|--------|--------|--------|------------------------|
+| Charbon   | +20 %  | +10 %  | -       | +1     | ×1.00  | 0      | 0                      |
+| Cuivre    | +40 %  | +20 %  | +3 %    | +2     | ×1.00  | 0      | 8                      |
+| Fer       | +75 %  | +35 %  | +5 %    | +3     | ×1.05  | 1      | 18                     |
+| Or        | +125 % | +50 %  | +8 %    | +4     | ×1.10  | 1      | 30                     |
+| Diamant   | +200 % | +80 %  | +12 %   | +6     | ×1.15  | 2      | 45                     |
+| Netherite | +350 % | +120 % | +15 %   | +8     | ×1.30  | 3      | 60                     |
+
+- Les zombies, squelettes et piglins portent un **casque du matériau de leur rang**.
+- Tous les élites ont leur rang et leurs traits **affichés au-dessus de la tête**.
+- Or, Diamant et Netherite émettent des **particules**.
+- Les élites **Netherite** ont une **boss bar**, sont immunisés au feu et déclenchent une alerte quand tu t'approches.
+- Le bonus de dégâts s'applique aussi aux **flèches** et aux **explosions** (squelettes, creepers, ghasts…).
+
+### Les traits (rang Fer et plus)
+
+| Trait        | Effet                                                        |
+|--------------|--------------------------------------------------------------|
+| Vampirique   | Se soigne de 50 % des dégâts infligés                        |
+| Explosif     | Explose 1,5 s après sa mort (ne casse pas les blocs)         |
+| Enflammé     | Met le feu à ses cibles                                      |
+| Glacial      | Lenteur II sur ses cibles                                    |
+| Toxique      | Poison (Wither à partir du rang Diamant)                     |
+| Invocateur   | Appelle 2 renforts, jusqu'à 3 fois                           |
+| Téléporteur  | Se téléporte à côté de toi si tu t'éloignes                  |
+| Épineux      | Renvoie 30 % des dégâts de mêlée                             |
+| Régénérant   | Régénère 2 % de ses PV max par seconde                       |
+| Rapide       | +30 % de vitesse                                             |
+| Blindé       | +6 armure, +50 % de résistance au recul                      |
+
+### La menace : la difficulté qui monte avec le temps
+
+La menace va de 0 à 100. Plus elle est haute, plus les élites sont fréquents (4 % → 25 % des monstres)
+et plus les hauts rangs sont probables.
+
+| Source                                                      | Bonus         |
+|-------------------------------------------------------------|---------------|
+| Jours écoulés dans le monde                                 | +1,25 / jour (max +35) |
+| Difficulté régionale (temps passé dans la zone)             | jusqu'à +15   |
+| Dimension                                                   | Nether +10, End +20 |
+| Joueur le plus proche : est allé dans le Nether             | +5            |
+| … a miné du diamant                                         | +5            |
+| … a tué l'Ender Dragon                                      | +15           |
+| … a construit une balise                                    | +5            |
+| Difficulté du jeu                                           | Facile −10, Difficile +10 |
+
+En gros : les élites Netherite deviennent possibles dans le Nether vers la fin du mid-game,
+et partout après l'Ender Dragon.
+
+### Butin
+
+Uniquement si un joueur porte le coup fatal : XP bonus + butin du matériau du rang
+(charbon, cuivre, fer, or, diamant, débris de netherite) et parfois des pommes dorées.
+
+## Évolution : les élites montent en rang
+
+Les élites gagnent des **points d'évolution (PE)**. Quand ils en ont assez, ils passent au rang suivant
+(effet de totem, son, message aux joueurs proches) : nouvelles stats, nouveau casque, traits en plus, soin complet.
+
+| Source                         | PE   |
+|--------------------------------|------|
+| Dévorer du charbon, du cuivre, du quartz | 1 |
+| Dévorer du fer, du lapis, de la redstone | 2 |
+| Dévorer de l'or                | 3    |
+| Dévorer de l'émeraude          | 5    |
+| Dévorer du diamant             | 8    |
+| Dévorer des débris antiques    | 12   |
+| Tuer un villageois             | 5    |
+| Tuer un golem de fer           | 8    |
+| **Tuer un joueur**             | +1 rang direct |
+
+PE nécessaires : Charbon→Cuivre 10, Cuivre→Fer 20, Fer→Or 30, Or→Diamant 40, Diamant→Netherite 50.
+Un élite dévore le minerai à moins de 2 blocs de lui (toutes les 2 secondes), même à travers la roche.
+Désactivé si la règle `mob_griefing` est sur `false`.
+**Conseil : nettoie les grottes avant que les élites ne mangent tes diamants.**
+
+## Les ennemis jurés
+
+Quand un monstre te tue, il devient ton **ennemi juré** :
+- il **ramasse tout ton équipement**. Les zombies, squelettes et piglins enfilent ton armure ; les zombies prennent ton épée ou ta hache, les squelettes ton arc ;
+- il **monte d'un rang** et a une **boss bar violette** ;
+- il **ne disparaît plus** et ne brûle plus au soleil ;
+- quand il te revoit, **il te nargue** dans le chat ;
+- le tuer **rend tout ton butin**, plus un **trophée** (sa tête) ;
+- s'il te tue encore, il monte encore de rang… et garde aussi ce nouveau butin.
+
+Si la règle `keep_inventory` est activée, il ne vole rien mais devient quand même ton ennemi juré.
+
+## Événements aléatoires
+
+À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
+**25 %** commun, **8 %** rare (menace 20+), **3 %** très rare (menace 50+). L'éclipse se tire à **midi**.
+Chaque événement a sa boss bar (progression), annonce d'où vient la menace, et donne une **récompense**
+(butin d'élite d'un rang au-dessus de la menace, plus ou moins généreux selon la rareté).
+
+### Communs
+
+| Événement | Ce qui se passe | Comment gagner |
+|---|---|---|
+| **Horde de zombies** | 10 à 40 zombies selon la menace, depuis une direction. Composition qui évolue (zombies du désert, villageois, bébés, casseurs de portes). 1 à 6 élites, et le **chef a toujours un rang au-dessus** | Tuer le chef : la horde fuit |
+| **Régiment de squelettes** | 6 à 16 squelettes **en formation** (vagabonds et embourbés quand la menace monte) + un **porte-étendard** élite qui leur donne Résistance et Vitesse | Tous les tuer (le porte-étendard d'abord !). Bonus : flèches à effet + arc enchanté |
+| **Infestation** | 2 à 4 **nids** (pierre infestée dans des toiles) crachent poissons d'argent, araignées, araignées venimeuses, endermites. La roche autour se truffe de blocs infestés | Détruire tous les nids |
+
+### Rares
+
+| Événement | Ce qui se passe | Comment gagner |
+|---|---|---|
+| **Siège** | Seulement si tu es près de ton lit. 3 vagues encerclent ta base : zombies casseurs de portes → squelettes et creepers → mélange + vindicateurs + chef élite | Tenir les 3 vagues |
+| **Festin** | Des élites ont trouvé un filon près de toi et le dévorent (direction et distance annoncées). S'ils le finissent, ils évoluent | Les tuer avant : le reste du filon est à toi |
+| **Brèche du Nether** | Seulement si tu es déjà allé dans le Nether. Un portail s'ouvre et crache des mobs du Nether (blazes, wither squelettes, brutes selon la menace) | Casser son cadre d'obsidienne. Bonus : bâtons de blaze + or |
+
+### Très rares
+
+| Événement | Ce qui se passe |
+|---|---|
+| **Lune de sang** | Toute une nuit : spores rouges, monstres en plus, **élites ×2**, **évolution ×2**. Récompense pour ceux qui survivent jusqu'à l'aube sans mourir |
+| **Revanche** | Un ennemi juré qui t'a tué vient te chercher, avec une escorte de son espèce |
+| **Éclipse** | En plein jour, la nuit tombe d'un coup pendant 5 minutes : **chaque monstre qui apparaît est un élite** |
+
+### ???
+
+Il existe un dernier événement, **extrêmement rare**. On ne le déclenche pas par hasard : il faut être allé très loin,
+très profond, et avoir déjà accompli l'exploit ultime. Si un jour les minerais autour de toi se mettent à disparaître
+tout seuls… ne reste pas planté là.
+
+<details>
+<summary>Spoiler : le Dévoreur des Profondeurs</summary>
+
+- **Conditions** : sous la couche 0 dans l'Overworld, avoir tué l'Ender Dragon, menace 70+. Toutes les 5 minutes passées là : 2 % de chance. Au plus une fois tous les 5 jours.
+- **Prélude (1 min, sans message)** : les minerais autour de toi disparaissent un à un, battements de cœur, poussière qui tombe, obscurité.
+- **Combat** : un poisson d'argent colossal (600 PV, armure 12). Il fait remonter des filons (diamant, émeraude, or, débris antiques) et **les dévore pour se soigner** : mine-les avant lui.
+- **Sous 60 %** : il appelle sa couvée (poissons d'argent élites, roche infestée) et **jaillit sous tes pieds** (le sol tremble 1,5 s avant : écarte-toi).
+- **Sous 30 %** : rage (plus rapide, se soigne plus, obscurité).
+- **Récompense** : la **Mâchoire du Dévoreur** (pioche en netherite Efficacité VI, Fortune IV, Solidité V, Raccommodage), le **Cœur du Dévoreur** (clic droit : **+2 cœurs de vie pour toujours**), lingots de netherite, diamants, 2 pommes enchantées, un totem, beaucoup d'XP.
+</details>
+
+## Commandes (triche activée)
+
+- `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
+- `/elite evoluer` : fait évoluer l'élite le plus proche (16 blocs).
+- `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
+- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `devoreur`). Les conditions de lit, de Nether, d'heure et de profondeur sont ignorées.
+- `/elite evenement stop` : arrête l'événement en cours.
+
+## Équilibrage
+
+Tous les chiffres sont regroupés dans :
+- `src/main/java/com/mcextended/elite/EliteRank.java` : stats des rangs ;
+- `src/main/java/com/mcextended/elite/EliteThreat.java` : calcul de la menace et chances d'élites ;
+- `src/main/java/com/mcextended/elite/EliteRewards.java` : butin ;
+- `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
+- `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
+- `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus).
+
+Les textures du rubis sont les textures du diamant recolorées en rouge : elles sont dans
+`src/main/resources/assets/mcextended/textures/` si tu veux les redessiner.
+
+## Compiler et tester
+
+Il faut un JDK 21.
+
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.4.0.jar` ;
+- `gradlew runClient` : lance un Minecraft de test avec le mod ;
+- `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
+
+Pour jouer : copie le `.jar` dans `%APPDATA%\.minecraft\mods` (avec Fabric Loader et Fabric API pour la 1.21.11).

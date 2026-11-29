@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "mcextended-test",
+	"version": "1.0.0",
+	"name": "Minecraft Extended - tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.mcextended.test.EliteClientGameTest",
+			"com.mcextended.test.EventClientGameTest",
+			"com.mcextended.test.RubyClientGameTest"
+		]
+	},
+	"depends": {
+		"mcextended": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

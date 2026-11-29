@@ -1,0 +1,30 @@
+package com.mcextended;
+
+import com.mcextended.elite.EliteCommands;
+import com.mcextended.elite.EliteEvents;
+import com.mcextended.elite.NemesisManager;
+import com.mcextended.event.EventManager;
+import com.mcextended.ruby.RubyContent;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class MinecraftExtended implements ModInitializer {
+	public static final String MOD_ID = "mcextended";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	@Override
+	public void onInitialize() {
+		RubyContent.register();
+		EliteEvents.register();
+		NemesisManager.register();
+		EventManager.register();
+		EliteCommands.register();
+		LOGGER.info("Minecraft Extended chargé : les mobs élites rôdent.");
+	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+}
