@@ -23,7 +23,13 @@ Lance-les avec le Java du JDK : `"C:/Program Files/Eclipse Adoptium/jdk-21.0.13.
 | `ToGrid.java <entrée.png> <sortie.sprite.txt>` | L'inverse : pour retoucher une texture existante du projet |
 | `Preview.java <aperçu.png> [--tile] a.png b.png …` | Planche agrandie sur damier ; `--tile` répète un bloc 3×3 pour voir les coutures |
 | `ArmorLayer.java <nom> <dossier equipment> <5 couleurs>` | Génère les 2 couches d'armure portée 64×32 d'un matériau |
-| `Recolor.java <entrée> <sortie> <teinte-min> <teinte-max> <teinte-cible>` | Décline une texture ORIGINALE du projet dans une autre couleur |
+| `Recolor.java <entrée> <sortie> <teinte-min> <teinte-max> <teinte-cible> [sat×] [lum×]` | Change la couleur d'une texture (ex. diamant → rubis) |
+| `HueStats.java <texture.png> [min] [max]` | Mesure la vraie teinte d'une texture, pour centrer la plage de `Recolor` |
+
+**Recolorer sans surprise** : `Recolor` garde l'écart de chaque pixel par rapport au *centre* de la plage
+donnée. Mesure d'abord la teinte avec `HueStats` et centre la plage dessus (diamant ≈ 170° → `150 192`),
+sinon le résultat dérive (un rouge qui vire au rose). Pour un rouge vif à partir d'une couleur pâle
+comme le diamant, renforce la saturation (`1.3`). Fais toujours 2 ou 3 essais côte à côte avec `Preview`.
 
 Format d'une grille (voir `examples/ruby_gem.sprite.txt`) :
 
@@ -71,6 +77,18 @@ La couche d'armure portée (64×32) suit le patron du modèle humanoïde de Mine
 faces (casque, plastron, bras, bottes, jambières) avec contours, reflets et une légère texture.
 Pour ajouter un détail (gemme sur le plastron, bande dorée, motif), convertis la couche avec
 `ToGrid.java`, retouche la grille (repères des faces dans `references/fabric-files.md`), puis rends-la.
+
+## Ce que l'auteur du mod attend (retours déjà reçus)
+
+- **La finition prime** : des outils dessinés à la main mais moins soignés que le vanilla ont été jugés
+  « trop brouillon, on dirait qu'un enfant l'a dessiné ». Vise le niveau de détail du vanilla ou mieux.
+- **L'équipement d'un matériau** (outils, armure) peut reprendre les textures du diamant recolorées :
+  c'est ce que l'auteur a choisi pour le rubis (« fais pas compliqué »). Les dessins originaux restent
+  pour ce qui doit être unique : la gemme, le minerai, les blocs, les objets nouveaux.
+- **Un objet signature doit être au moins aussi beau que son équivalent vanilla** : facettes nettes,
+  dégradés dans chaque facette, arêtes claires, un éclat. Compare-le toujours côte à côte avec le
+  vanilla (diamant, émeraude…) dans la même planche `Preview` avant de le montrer.
+- **La couleur** : un rouge rubis vif mais pas trop sombre (l'auteur a demandé « légèrement plus clair »).
 
 ## Originalité et droits
 

@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.4.1 : le rubis, avec ses textures originales** (en plus des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.4.1 : le rubis, nouvelles textures** (en plus des élites, ennemis jurés et événements aléatoires).
 
 ## Un mod entièrement codé par une IA
 
@@ -208,9 +208,11 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus).
 
-Toutes les textures du mod sont **dessinées pour le mod** (aucune texture de Mojang copiée ni recolorée).
-Leurs sources sont dans `art/textures/` : des grilles de caractères (`.sprite.txt`, un caractère = un pixel)
-qu'on modifie puis qu'on rend en PNG avec le skill `minecraft-textures` (voir plus bas).
+Textures :
+- la **gemme** (rubis taille carrée), le **minerai** et le **bloc** sont dessinés pour le mod ; leurs sources
+  sont dans `art/textures/` (grilles de caractères `.sprite.txt`, un caractère = un pixel), à rendre en PNG
+  avec le skill `minecraft-textures` (voir plus bas) ;
+- les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis.
 
 ## Compiler et tester
 

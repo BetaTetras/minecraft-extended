@@ -1,28 +1,30 @@
-# Rubis — gemme taillée en octogone (dessin original, pas une recoloration du diamant vanilla)
-# Lumière en haut à gauche : facettes claires en haut à gauche, sombres en bas à droite.
+# Rubis — taille princesse vue de dessus : 4 facettes triangulaires, arêtes diagonales, table centrale.
+# Lumière en haut à gauche. Palette = celle de l équipement en rubis (+ 2 teintes intermédiaires).
 palette
 .  transparent
-o  #2E0710   contour (le plus sombre du matériau, pas du noir pur)
-d  #6E0E22   ombre
-m  #A8142F   demi-teinte
-r  #D21F3E   couleur principale
-l  #F0566C   clair
-h  #FFB3BE   reflet
-w  #FFFFFF   éclat (1 pixel)
+o  #250006   contour
+k  #3F000B   arête sombre
+d  #7A0009   ombre
+m  #AA0001   demi-teinte
+r  #C50010   rouge rubis
+l  #ED1930   clair
+p  #F55A70   rose clair (intermédiaire)
+h  #FB869D   reflet
+w  #FFFFFF   éclat
 grid
 ................
 ................
-.....oooooo.....
-....ohhhllmo....
-...ohwhlllmdo...
-..ohhlllrrmmdo..
-..ollllrrrrmdo..
-..olllrrrrrmdo..
-..olrrrrrrmmdo..
-..ormrrrrmmddo..
-...ommrrmmddo...
-....odmmmddo....
-.....oddddo.....
-......oooo......
+...oooooooooo...
+..owhhhhhhhhpo..
+..opwpppppppmo..
+..oplhllllpmmo..
+..oplrwpplrmmo..
+..oplrphrdrmmo..
+..oplrprrdrmmo..
+..oplrldddrmmo..
+..opllmmmmkmmo..
+..oplddddddkmo..
+..olddddddddko..
+...oooooooooo...
 ................
 ................

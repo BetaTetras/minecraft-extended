@@ -24,6 +24,7 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 | 0.3 | Siège, festin, brèche du Nether, lune de sang, revanche, éclipse | « tous les événements ok » |
 | 0.3 | Événement secret extrêmement rare et dur (le Dévoreur des Profondeurs) | demandé explicitement |
 | 0.4 | Rubis : plus rare que le diamant, seulement dans la deepslate des grandes grottes ; armure entre diamant et netherite (sans ses bonus), plus facile à enchanter, bonus de force ; outils moins solides que la netherite mais plus rapides, deepslate en un coup | |
+| 0.4.1 | Textures du rubis : outils et armure = textures du diamant recolorées en rouge un peu plus clair ; gemme = rubis **taille carrée** aussi détaillé que le diamant | les outils dessinés à la main étaient « trop brouillon » ; l'ancienne gemme ronde « on dirait un foie » |
 | à venir | Gemmes à sertir dans les outils | doivent venir d'un minerai rare ou d'un butin très rare |
 | à venir | Plusieurs nouveaux minerais, dont certains obtenus **autrement qu'en minant** | |
 | à venir | Nouveaux outils : dynamite, sac à dos, grappin… | |
