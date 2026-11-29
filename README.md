@@ -47,6 +47,23 @@ Fortune et Toucher de soie fonctionnent comme sur le diamant. Le minerai se fond
 Mêmes recettes que le diamant (bâtons + rubis) pour l'épée, la pioche, la hache, la pelle, la houe et les 4 pièces d'armure.
 9 rubis = 1 bloc de rubis (et inversement).
 
+## La table d'enchantement en rubis
+
+**Fabrication** : la recette de la table normale, avec **2 rubis** à la place des 2 diamants.
+
+Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérience, bibliothèques), mais :
+
+- elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
+- elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
+
+| Enchantement | Objet | Niveaux | Effet |
+|---|---|---|---|
+| Vampirisme | Épée | I à III | Soigne ½, 1 ou 1 ½ cœur par monstre ou animal tué |
+| Fonderie | Pioche | I à III | Minerais déjà cuits : I cuivre et fer, II ajoute l'or, III les débris antiques. Incompatible avec Toucher de soie |
+| Aura de glace | Épée | I à II | Gèle et ralentit l'ennemi (3 ou 6 s). Incompatible avec Aura de feu |
+| Venin | Épée | I à II | Empoisonne l'ennemi (3 ou 6 s) ; sans effet sur les morts-vivants |
+| Exécution | Hache | I à III | +25, +50 ou +75 % de dégâts sur un ennemi sous 30 % de sa vie |
+
 ## Les mobs élites
 
 Quand un monstre hostile apparaît (naturellement, dans une structure, pendant un raid ou une patrouille),

@@ -152,5 +152,14 @@
 	"item.mcextended.ruby_helmet": "Ruby Helmet",
 	"item.mcextended.ruby_chestplate": "Ruby Chestplate",
 	"item.mcextended.ruby_leggings": "Ruby Leggings",
-	"item.mcextended.ruby_boots": "Ruby Boots"
+	"item.mcextended.ruby_boots": "Ruby Boots",
+
+	"block.mcextended.ruby_enchanting_table": "Ruby Enchanting Table",
+	"enchantment.mcextended.vampirisme": "Vampirism",
+	"enchantment.mcextended.fonderie": "Smelting",
+	"enchantment.mcextended.aura_de_glace": "Frost Aspect",
+	"enchantment.mcextended.venin": "Venom",
+	"enchantment.mcextended.execution": "Execution",
+	"container.mcextended.echo.one": "1 Echo Shard",
+	"container.mcextended.echo.many": "%s Echo Shards"
 }

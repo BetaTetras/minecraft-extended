@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.5.0 — Table d’enchantement en rubis
+- Nouvelle table : la recette de la table normale avec 2 rubis à la place des diamants.
+- Tirage au hasard comme la table normale, payé en éclats d’écho ; elle ne propose que les nouveaux enchantements.
+- Vampirisme, Fonderie, Aura de glace, Venin et Exécution.
+
 ## 0.4.1 — Nouvelles textures du rubis
 - Rubis taillé en carré ; outils et armure aux formes du diamant, en rouge rubis.
 - Minerai : la deepslate avec des éclats de rubis, comme les minerais vanilla.

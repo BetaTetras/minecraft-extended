@@ -3,6 +3,7 @@ package com.mcextended;
 import com.mcextended.elite.EliteCommands;
 import com.mcextended.elite.EliteEvents;
 import com.mcextended.elite.NemesisManager;
+import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.event.EventManager;
 import com.mcextended.ruby.RubyContent;
 import net.fabricmc.api.ModInitializer;
@@ -17,6 +18,7 @@ public class MinecraftExtended implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		RubyContent.register();
+		RubyEnchanting.register();
 		EliteEvents.register();
 		NemesisManager.register();
 		EventManager.register();

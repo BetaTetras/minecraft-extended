@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "minecraft:obsidian",
+    "B": "minecraft:book",
+    "R": "mcextended:ruby"
+  },
+  "pattern": [
+    " B ",
+    "R#R",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcextended:ruby_enchanting_table"
+  }
+}

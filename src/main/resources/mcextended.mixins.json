@@ -3,6 +3,7 @@
 	"package": "com.mcextended.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"EnchantmentMenuMixin",
 		"LivingEntityMixin",
 		"MobAccessor",
 		"MobMixin"

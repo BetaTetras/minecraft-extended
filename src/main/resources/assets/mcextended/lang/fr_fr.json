@@ -152,5 +152,14 @@
 	"item.mcextended.ruby_helmet": "Casque en rubis",
 	"item.mcextended.ruby_chestplate": "Plastron en rubis",
 	"item.mcextended.ruby_leggings": "Jambières en rubis",
-	"item.mcextended.ruby_boots": "Bottes en rubis"
+	"item.mcextended.ruby_boots": "Bottes en rubis",
+
+	"block.mcextended.ruby_enchanting_table": "Table d’enchantement en rubis",
+	"enchantment.mcextended.vampirisme": "Vampirisme",
+	"enchantment.mcextended.fonderie": "Fonderie",
+	"enchantment.mcextended.aura_de_glace": "Aura de glace",
+	"enchantment.mcextended.venin": "Venin",
+	"enchantment.mcextended.execution": "Exécution",
+	"container.mcextended.echo.one": "1 éclat d’écho",
+	"container.mcextended.echo.many": "%s éclats d’écho"
 }

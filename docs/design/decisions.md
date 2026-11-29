@@ -26,6 +26,9 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 | 0.4 | Rubis : plus rare que le diamant, seulement dans la deepslate des grandes grottes ; armure entre diamant et netherite (sans ses bonus), plus facile à enchanter, bonus de force ; outils moins solides que la netherite mais plus rapides, deepslate en un coup | |
 | 0.4.1 | Textures du rubis : outils et armure = textures du diamant recolorées en rouge un peu plus clair ; gemme = rubis **taille carrée** aussi détaillé que le diamant | les outils dessinés à la main étaient « trop brouillon » ; l'ancienne gemme ronde « on dirait un foie » |
 | 0.4.1 | Minerai de rubis = vraie deepslate + éclats de rubis, comme les minerais vanilla | une roche redessinée « ferait tache dans les mines » |
+| à venir | Table d’enchantement en rubis (les diamants remplacés par des rubis), avec de nouveaux enchantements | idées de l’auteur : **Vampirisme** (chaque monstre tué soigne un peu, épée uniquement), **Fonderie** (pioche : minerais déjà cuits, chaque niveau débloque d’autres minerais), **Aura de glace** (comme Aura de feu mais gèle) |
+| à venir | Autres enchantements de la table : **Exécution** (hache), **Venin** (épée), **Ricochet** (arc), **Magnétisme** (outils), **Excavation** (pelle, 3×3), **Timber** (hache, arbre entier), **Green Hand** (houe, récolte et replante), **Second souffle** (plastron), **Envol** (bottes, double saut) | Second souffle : le niveau donne le nombre de cœurs restants (I = 1, II = 2…). Niveaux de Vampirisme, Fonderie et Aura de glace validés, avec leurs incompatibilités (Toucher de soie, Aura de feu) |
+| à venir | Réglages de la table en rubis : **seulement les nouveaux** enchantements, tirage au **hasard** comme en vanilla, payés en **éclats d’écho** au lieu du lapis ; codage en 2 lots (lot 1, fait en 0.5.0 : table, Vampirisme, Fonderie, Aura de glace, Venin, Exécution ; lot 2 à faire : Ricochet, Magnétisme, Excavation, Timber, Green Hand, Second souffle, Envol) | |
 | à venir | Gemmes à sertir dans les outils | doivent venir d'un minerai rare ou d'un butin très rare |
 | à venir | Plusieurs nouveaux minerais, dont certains obtenus **autrement qu'en minant** | |
 | à venir | Nouveaux outils : dynamite, sac à dos, grappin… | |
@@ -34,6 +37,8 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 
 | Idée | Raison |
 |---|---|
+| « Pactes de rubis » (chaque enchantement a un prix) | l’auteur préfère des enchantements simples, dans le style vanilla |
+| Enchantements « Chasseur d’élites » et « Pas de braise » (marcher sur la lave) | non retenus |
 | Autel d'infusion | « inutile », sauf s'il sert un nouveau type de magie ou d'enchantement |
 | Corruption du Vide (jauge qui monte dans l'End) | « inutile et handicapant » |
 | Noms uniques générés pour les ennemis jurés (« Brakk, Tueur de… ») | « trop gadget » |

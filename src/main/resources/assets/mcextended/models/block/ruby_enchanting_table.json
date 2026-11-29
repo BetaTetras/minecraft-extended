@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/enchanting_table",
+  "textures": {
+    "particle": "mcextended:block/ruby_enchanting_table_bottom",
+    "bottom": "mcextended:block/ruby_enchanting_table_bottom",
+    "top": "mcextended:block/ruby_enchanting_table_top",
+    "side": "mcextended:block/ruby_enchanting_table_side"
+  }
+}
