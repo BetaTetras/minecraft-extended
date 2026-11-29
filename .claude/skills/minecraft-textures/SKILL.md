@@ -1,0 +1,82 @@
+---
+name: minecraft-textures
+description: Crée des textures pixel art ORIGINALES pour un mod Minecraft (objets et blocs 16×16, armure portée 64×32, minerais, outils, gemmes, icônes d'interface) en les dessinant sous forme de grilles de caractères rendues en PNG, avec planche d'aperçu pour vérifier le résultat. Utilise ce skill dès qu'il faut dessiner, redessiner, améliorer, décliner (nouvelle couleur, nouveau matériau) ou vérifier une texture du mod, ou remplacer des textures dérivées du jeu vanilla — même si l'utilisateur dit juste « fais-moi un nouvel objet », « ajoute une épée en saphir », « la texture est moche » ou « make a texture / sprite / item icon ».
+---
+
+# Textures Minecraft originales
+
+Ce skill sert à produire des textures **dessinées pour le mod**, cohérentes avec le style de Minecraft
+mais pas copiées ni recolorées depuis les fichiers de Mojang (ce qui pose problème sur un dépôt public).
+
+Tu « dessines » en écrivant une grille de caractères (un caractère = un pixel, une palette associe
+chaque caractère à une couleur), puis un script la transforme en PNG. Tu regardes ensuite le résultat
+agrandi et tu corriges. Cette boucle courte est la clé : une texture se juge à l'œil, jamais à l'aveugle.
+
+## Outils (dossier `scripts/`, Java 21 déjà installé)
+
+Lance-les avec le Java du JDK : `"C:/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot/bin/java"`
+(ou `java` s'il est dans le PATH). Chaque script affiche son usage s'il est lancé sans argument.
+
+| Script | Rôle |
+|---|---|
+| `PixelGrid.java <grille.sprite.txt> <sortie.png>` | Dessine : grille de caractères → PNG |
+| `ToGrid.java <entrée.png> <sortie.sprite.txt>` | L'inverse : pour retoucher une texture existante du projet |
+| `Preview.java <aperçu.png> [--tile] a.png b.png …` | Planche agrandie sur damier ; `--tile` répète un bloc 3×3 pour voir les coutures |
+| `ArmorLayer.java <nom> <dossier equipment> <5 couleurs>` | Génère les 2 couches d'armure portée 64×32 d'un matériau |
+| `Recolor.java <entrée> <sortie> <teinte-min> <teinte-max> <teinte-cible>` | Décline une texture ORIGINALE du projet dans une autre couleur |
+
+Format d'une grille (voir `examples/ruby_gem.sprite.txt`) :
+
+```
+# commentaire
+palette
+.  transparent
+o  #2E0710   contour
+r  #D21F3E   couleur principale
+grid
+......oooo......
+....oorrrroo....
+```
+
+N'utilise pas `#` comme caractère de palette (il sert aux commentaires).
+
+## Méthode
+
+1. **Comprendre l'objet** : quel matériau, quelle rareté, quelle place dans la progression ?
+   Un objet rare mérite des reflets plus vifs ; un objet commun reste sobre.
+2. **Choisir une palette d'abord** (5 à 7 couleurs par matériau, du contour à l'éclat) en suivant
+   `references/style-guide.md`, section *Palettes*. Réutilise la même palette pour tous les objets d'un
+   matériau : c'est ce qui rend un set cohérent.
+3. **Dessiner la grille** en commençant par la silhouette (contour), puis les ombres, puis les reflets.
+   Pour les outils, respecte les conventions de forme du guide (manche en diagonale, etc.).
+4. **Rendre et regarder** : `PixelGrid` puis `Preview`, puis lis l'aperçu avec l'outil Read.
+   Pose-toi les questions du guide (*Relecture*) : la silhouette se lit-elle à taille réelle ?
+   la lumière vient-elle bien d'en haut à gauche ? le contour est-il propre ?
+5. **Corriger et recommencer** jusqu'à ce que ce soit propre. Deux ou trois passes, c'est normal.
+6. **Ranger les fichiers** aux bons endroits et créer les JSON (modèle, définition d'objet, armure) :
+   voir `references/fabric-files.md`.
+7. **Vérifier en jeu** si possible : une capture via le test automatique (`gradlew runClientGameTest`)
+   montre le rendu réel (armure portée, objet en main, bloc dans le monde).
+8. **Montrer le résultat** à l'utilisateur (planche d'aperçu ou capture) avant de passer à la suite.
+
+Garde les fichiers `.sprite.txt` dans le projet, dans `art/textures/` à la racine (même arborescence
+que `textures/` : `art/textures/item/ruby.sprite.txt` → `textures/item/ruby.png`). Ce sont les
+« sources » des textures, modifiables plus tard ; elles restent hors de `src/` pour ne pas finir
+dans le `.jar` du mod.
+
+## Armure portée
+
+La couche d'armure portée (64×32) suit le patron du modèle humanoïde de Minecraft ; il est fastidieux
+à dessiner à la main. Commence par `ArmorLayer.java` avec la palette du matériau : il peint les bonnes
+faces (casque, plastron, bras, bottes, jambières) avec contours, reflets et une légère texture.
+Pour ajouter un détail (gemme sur le plastron, bande dorée, motif), convertis la couche avec
+`ToGrid.java`, retouche la grille (repères des faces dans `references/fabric-files.md`), puis rends-la.
+
+## Originalité et droits
+
+- Dessine depuis zéro. Ne recopie pas pixel par pixel une texture vanilla, même pour t'en inspirer.
+- `Recolor.java` ne sert qu'à décliner des textures **déjà originales** du projet (ex. rubis → saphir).
+  Recolorer une texture de Mojang donne une œuvre dérivée : acceptable pour un usage perso, à éviter
+  dans un dépôt public.
+- Donne à chaque matériau un détail reconnaissable qui n'existe pas en vanilla (forme de taille de gemme,
+  incrustation, motif) : c'est ce qui fait qu'un mod a une identité visuelle.

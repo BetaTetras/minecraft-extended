@@ -221,6 +221,16 @@ Il faut un JDK 21.
 
 Pour jouer : copie le `.jar` dans `%APPDATA%\.minecraft\mods` (avec Fabric Loader et Fabric API pour la 1.21.11).
 
+## Développer avec Claude
+
+Le projet contient deux skills Claude Code (dans `.claude/skills/`), utilisés automatiquement par Claude
+quand il travaille sur le mod :
+- **minecraft-textures** : dessiner des textures pixel art originales (grilles de caractères → PNG,
+  planche d'aperçu, générateur d'armure portée, guide de style) ;
+- **minecraft-game-design** : proposer et trier des idées de gameplay et d'histoire selon les goûts de
+  l'auteur, en s'appuyant sur le journal [`docs/design/decisions.md`](docs/design/decisions.md)
+  (idées gardées, refusées et pourquoi).
+
 ---
 
 *Minecraft Extended n'est pas un produit officiel Minecraft. Il n'est ni approuvé par Mojang ou Microsoft, ni associé à eux.*
