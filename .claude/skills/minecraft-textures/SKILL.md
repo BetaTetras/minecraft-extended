@@ -25,6 +25,14 @@ Lance-les avec le Java du JDK : `"C:/Program Files/Eclipse Adoptium/jdk-21.0.13.
 | `ArmorLayer.java <nom> <dossier equipment> <5 couleurs>` | Génère les 2 couches d'armure portée 64×32 d'un matériau |
 | `Recolor.java <entrée> <sortie> <teinte-min> <teinte-max> <teinte-cible> [sat×] [lum×]` | Change la couleur d'une texture (ex. diamant → rubis) |
 | `HueStats.java <texture.png> [min] [max]` | Mesure la vraie teinte d'une texture, pour centrer la plage de `Recolor` |
+| `OreCompose.java <pierre> <minerai-réf> <pierre-réf> <sortie> <min> <max> <cible> [sat×] [lum×] [--transpose] [--flat]` | Minerai qui se fond dans les mines : pierre vanilla + fragments d'un minerai de référence recolorés |
+
+**Minerais** : l'auteur veut qu'un minerai se fonde dans les mines comme les minerais vanilla. Pars donc
+de la vraie pierre hôte (`deepslate.png`, `stone.png`) et ajoute des fragments avec `OreCompose`, plutôt
+que de redessiner la roche. `--transpose` change la disposition des fragments sans casser la lumière ;
+`--flat` donne une teinte uniforme quand les fragments de référence sont très étalés (le diamant l'est).
+Vérifie avec un aperçu « mur de mine » (le minerai entouré de sa pierre) et compare à la redstone et au
+diamant pour qu'on ne les confonde pas.
 
 **Recolorer sans surprise** : `Recolor` garde l'écart de chaque pixel par rapport au *centre* de la plage
 donnée. Mesure d'abord la teinte avec `HueStats` et centre la plage dessus (diamant ≈ 170° → `150 192`),

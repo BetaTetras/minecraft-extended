@@ -209,9 +209,11 @@ Tous les chiffres sont regroupés dans :
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus).
 
 Textures :
-- la **gemme** (rubis taille carrée), le **minerai** et le **bloc** sont dessinés pour le mod ; leurs sources
-  sont dans `art/textures/` (grilles de caractères `.sprite.txt`, un caractère = un pixel), à rendre en PNG
-  avec le skill `minecraft-textures` (voir plus bas) ;
+- la **gemme** (rubis taille carrée) et le **bloc** sont dessinés pour le mod ; leurs sources sont dans
+  `art/textures/` (grilles de caractères `.sprite.txt`, un caractère = un pixel), à rendre en PNG avec le
+  skill `minecraft-textures` (voir plus bas) ;
+- le **minerai** est la deepslate de Minecraft avec des éclats de rubis (fragments du minerai de diamant
+  recolorés et réarrangés), pour se fondre dans les mines comme les minerais vanilla ;
 - les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis.
 
 ## Compiler et tester

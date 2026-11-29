@@ -152,7 +152,15 @@ public class RubyClientGameTest implements FabricClientGameTest {
 			stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(RubyContent.RUBY_SWORD));
 			level.addFreshEntity(stand);
 			level.setBlockAndUpdate(front.east(2), RubyContent.RUBY_BLOCK.defaultBlockState());
-			level.setBlockAndUpdate(front.west(2), RubyContent.DEEPSLATE_RUBY_ORE.defaultBlockState());
+			// Le minerai encastré dans un petit mur de deepslate, comme dans une mine.
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = 0; dy <= 2; dy++) {
+					BlockPos wall = front.west(3 + dx).above(dy);
+					level.setBlockAndUpdate(wall, dx == 0 && dy == 1
+							? RubyContent.DEEPSLATE_RUBY_ORE.defaultBlockState()
+							: Blocks.DEEPSLATE.defaultBlockState());
+				}
+			}
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RubyContent.RUBY_PICKAXE));
 			player.getInventory().add(new ItemStack(RubyContent.RUBY, 12));
 			player.getInventory().add(new ItemStack(RubyContent.RUBY_AXE));
