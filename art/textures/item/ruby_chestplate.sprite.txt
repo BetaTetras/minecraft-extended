@@ -1,0 +1,28 @@
+# Plastron en rubis — gemme taillée sertie au centre
+# Dessin original pour Minecraft Extended (palette rubis commune à tout le set).
+palette
+.  transparent
+o  #2E0710   contour rubis
+d  #6E0E22   ombre
+m  #A8142F   demi-teinte
+r  #D21F3E   couleur principale
+l  #F0566C   clair
+h  #FFB3BE   reflet
+w  #FFFFFF   éclat
+grid
+................
+................
+..oooo....oooo..
+.ohllo....orrdo.
+.ohlroooooormdo.
+.ohlrrroorrrmdo.
+.olrrrohworrmdo.
+.olrrrormorrmdo.
+.olrrrroorrrmdo.
+..olrrrrrrrmdo..
+..olrrrrrrrmdo..
+..ommmmmmmmddo..
+..oooooooooooo..
+................
+................
+................

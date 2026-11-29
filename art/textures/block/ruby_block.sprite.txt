@@ -1,0 +1,27 @@
+# Bloc de rubis — biseau et losange facetté (généré par calcul, modifiable à la main)
+palette
+.  transparent
+o  #2E0710   contour rubis
+d  #6E0E22   ombre
+m  #A8142F   demi-teinte
+r  #D21F3E   couleur principale
+l  #F0566C   clair
+h  #FFB3BE   reflet
+w  #FFFFFF   éclat
+grid
+hhhhhhhhhhhhhhhr
+hlllllllllllllmo
+hlrrrrrhlrrrrmdo
+hlrrrrhlrlrrmmdo
+hlrrrhllrrlmmmdo
+hlrrhlwlrrrlmmdo
+hlrhllllrrrrlmdo
+hlhlllllrrrrrldo
+hlmrrrrrmmmmmddo
+hlrmrrrrmmmmdmdo
+hlrrmrrrmmmdmmdo
+hlrrmmrrmmdmmmdo
+hlrmmmmrmdmmmmdo
+hlmmmmmmdmmmmmdo
+hmdddddddddddddo
+rooooooooooooooo
