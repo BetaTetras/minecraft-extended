@@ -56,13 +56,50 @@ Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérien
 - elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
 - elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
 
+Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement et Parade se trouvent aussi **ailleurs** : butin (coffres, pêche),
+livres des bibliothécaires et équipement enchanté vendu par les villageois. Les autres ne viennent que
+de la table en rubis.
+
 | Enchantement | Objet | Niveaux | Effet |
 |---|---|---|---|
 | Vampirisme | Épée | I à III | Soigne ½, 1 ou 1 ½ cœur par monstre ou animal tué |
-| Fonderie | Pioche | I à III | Minerais déjà cuits : I cuivre et fer, II ajoute l'or, III les débris antiques. Incompatible avec Toucher de soie |
-| Aura de glace | Épée | I à II | Gèle et ralentit l'ennemi (3 ou 6 s). Incompatible avec Aura de feu |
+| Fonderie | Pioche | I à III | Minerais déjà cuits : I cuivre et fer, II ajoute l'or, III les débris antiques |
+| Aura de glace | Épée | I à II | Gèle et ralentit l'ennemi (3 ou 6 s) |
 | Venin | Épée | I à II | Empoisonne l'ennemi (3 ou 6 s) ; sans effet sur les morts-vivants |
 | Exécution | Hache | I à III | +25, +50 ou +75 % de dégâts sur un ennemi sous 30 % de sa vie |
+| Ricochet | Arc, arbalète, trident | I à III | Rebondit sur 1, 2 ou 3 autres monstres à moins de 8 blocs ; chaque rebond fait 75 % du coup précédent. Le trident enchaîne lui-même les cibles, puis tombe ou revient (Loyauté). Une seule chaîne par flèche avec Perforation |
+| Magnétisme | Pioche, hache, pelle, houe | I | Les objets des blocs cassés vont dans l'inventaire, l'expérience arrive sur toi |
+| Excavation | Pelle | I | Creuse en 3×3 face au bloc visé. Accroupi : un seul bloc. 1 durabilité par bloc |
+| Timber | Hache | I à III | Coupe jusqu'à 16, 48 ou 128 bûches de l'arbre. Seulement les vrais arbres (feuilles naturelles). Accroupi : une seule bûche. 1 durabilité par bûche |
+| Green Hand | Houe | I à III | Clic droit sur une culture mûre : récolte et replante en 3×3, 5×5 ou 7×7. Une graine par plant, 1 durabilité par plant |
+| Second souffle | Plastron | I à III | Un coup mortel te laisse avec 1, 2 ou 3 cœurs. Coûte 25 % de la durabilité maximale (s'il en reste moins, pas de sauvetage), recharge de 5 minutes. Passe avant le totem d'immortalité. Rien contre le vide ni /kill |
+| Bourrasque | Bottes | I | Un second saut en l'air, qui efface jusqu'à 20 blocs de chute. Inactif avec des élytres |
+| Nyctalope | Casque | I | Vision nocturne permanente ; la touche **N** (modifiable) l'allume ou l'éteint |
+| Rapidité | Jambières | I à III | Vitesse +7, +14 ou +20 % |
+| Résonance | Casque | I à III | Accroupi et immobile 2 s : les monstres à 12, 18 ou 24 blocs brillent 3 s à travers les murs (visibles par tous). Recharge de 15 s |
+| Traque | Arc, arbalète | I à III | La cible touchée brille 6 s et subit +10, +20 ou +30 % de dégâts de toutes les attaques suivantes. Une seule cible par tireur |
+| Envol | Élytres | I à III | Accroupi au sol 1 s puis saut : propulsion d'environ 15, 25 ou 35 blocs, les élytres s'ouvrent en haut. Coûte 30 de durabilité (Solidité n'y change rien), recharge de 5 s |
+| Chargement | Épée | I à III | Maintiens le **clic droit** puis relâche. Un palier toutes les 0,5 s, un par niveau : dégâts ×1,5, ×1,75 puis ×2. L'arme descend régulièrement et un son marque chaque palier. Ralenti de moitié ; un coup reçu annule. L'épée prend le clic droit (pas de bouclier dans l'autre main), sauf sur les coffres, portes et villageois |
+| Parade | Bouclier | I à II | Bloquer dans les premiers 0,15 s où le bouclier protège : un projectile repart vers son tireur, un attaquant au contact est étourdi 1 ou 2 s (moitié moins pour les boss) |
+
+**Temps de recharge** (Second souffle, Résonance, Envol) : passe la souris sur l'objet pour voir le temps
+restant ; une barre bleue se remplit aussi sur son icône.
+
+### Incompatibilités
+
+| Enchantement | Ne va pas avec |
+|---|---|
+| Fonderie | Toucher de soie, Fortune |
+| Aura de glace, Venin | l'un l'autre, Aura de feu |
+| Vampirisme | Affilage |
+| Exécution | Tranchant, Châtiment, Fléau des arthropodes |
+| Ricochet | Infinité, Tir multiple |
+| Second souffle | Les 4 Protections (dont feu, explosions, projectiles) |
+| Bourrasque | Chute amortie |
+| Nyctalope | Apnée, Résonance |
+| Rapidité | Furtivité rapide |
+| Traque | Ricochet |
+| Chargement | Affilage |
 
 ## Les mobs élites
 
@@ -81,7 +118,7 @@ il a une chance de devenir **élite**. Les spawners, œufs et commandes ne donne
 | Netherite | +350 % | +120 % | +15 %   | +8     | ×1.30  | 3      | 60                     |
 
 - Les zombies, squelettes et piglins portent un **casque du matériau de leur rang**.
-- Tous les élites ont leur rang et leurs traits **affichés au-dessus de la tête**.
+- Au-dessus d'un élite, seule une **icône à la couleur de son rang** s'affiche : ◆, ou ☠ pour un ennemi juré. Ses traits se découvrent en combat.
 - Or, Diamant et Netherite émettent des **particules**.
 - Les élites **Netherite** ont une **boss bar**, sont immunisés au feu et déclenchent une alerte quand tu t'approches.
 - Le bonus de dégâts s'applique aussi aux **flèches** et aux **explosions** (squelettes, creepers, ghasts…).

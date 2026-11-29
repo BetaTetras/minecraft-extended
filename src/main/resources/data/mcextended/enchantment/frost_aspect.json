@@ -1,6 +1,6 @@
 {
   "description": {
-    "translate": "enchantment.mcextended.aura_de_glace"
+    "translate": "enchantment.mcextended.frost_aspect"
   },
   "supported_items": "#minecraft:swords",
   "weight": 5,
@@ -17,7 +17,7 @@
   "slots": [
     "mainhand"
   ],
-  "exclusive_set": "#mcextended:exclusive_set/aura_de_glace",
+  "exclusive_set": "#mcextended:exclusive_set/frost_aspect",
   "effects": {
     "minecraft:post_attack": [
       {

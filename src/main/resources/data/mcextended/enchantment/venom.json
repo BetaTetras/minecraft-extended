@@ -1,6 +1,6 @@
 {
   "description": {
-    "translate": "enchantment.mcextended.venin"
+    "translate": "enchantment.mcextended.venom"
   },
   "supported_items": "#minecraft:swords",
   "weight": 5,
@@ -46,5 +46,6 @@
         }
       }
     ]
-  }
+  },
+  "exclusive_set": "#mcextended:exclusive_set/venom"
 }

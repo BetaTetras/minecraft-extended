@@ -11,6 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -98,6 +99,10 @@ public class EliteClientGameTest implements FabricClientGameTest {
 				check(zombie.getItemBySlot(EquipmentSlot.HEAD).is(rank.createHelmet().getItem()), rank + " : mauvais casque");
 				check(zombie.getCustomName() != null && zombie.isCustomNameVisible(), rank + " : nom non affiché");
 				check(EliteManager.getTraits(zombie).size() == rank.traitCount(), rank + " : mauvais nombre de traits");
+				Component icon = EliteManager.nameIcon(zombie.getCustomName());
+				check(icon != null && icon.getString().equals("◆"), rank + " : icône attendue au-dessus de la tête");
+				check(zombie.getCustomName().getString().equals("◆ " + zombie.getType().getDescription().getString()),
+						rank + " : nom court attendu, trouvé " + zombie.getCustomName().getString());
 				LOGGER.info("[mcextended-test] {} | PV {} | armure {} | taille {} | traits {}",
 						zombie.getCustomName().getString(), zombie.getMaxHealth(), zombie.getArmorValue(), zombie.getScale(), EliteManager.getTraits(zombie));
 			}
@@ -240,8 +245,8 @@ public class EliteClientGameTest implements FabricClientGameTest {
 			check(NemesisManager.getHoard(zombie).stream().anyMatch(s -> s.is(Items.BREAD) && s.getCount() == 16), "le pain devrait être dans son butin");
 			check(level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(5)).isEmpty(), "rien ne devrait rester au sol");
 			String name = zombie.getCustomName().getString();
-			check(name.startsWith("[") && name.contains(zombie.getType().getDescription().getString()),
-					"l'ennemi juré doit garder un nom normal « [Rang] Zombie », trouvé : " + name);
+			check(name.equals("☠ " + zombie.getType().getDescription().getString()),
+					"l'ennemi juré doit s'appeler « ☠ Zombie », trouvé : " + name);
 			LOGGER.info("[mcextended-test] Ennemi juré OK : {}", name);
 		});
 

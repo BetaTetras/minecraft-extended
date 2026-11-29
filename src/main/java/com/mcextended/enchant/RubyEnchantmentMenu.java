@@ -1,5 +1,7 @@
 package com.mcextended.enchant;
 
+import com.mcextended.MinecraftExtended;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -17,6 +19,9 @@ import net.minecraft.world.item.Items;
 public class RubyEnchantmentMenu extends EnchantmentMenu {
 	public static final Item FUEL = Items.ECHO_SHARD;
 
+	/** Silhouette affichée dans l'emplacement vide des éclats. */
+	private static final Identifier EMPTY_SLOT_ECHO_SHARD = MinecraftExtended.id("container/slot/echo_shard");
+
 	private final ContainerLevelAccess tableAccess;
 
 	public RubyEnchantmentMenu(int id, Inventory inventory) {
@@ -31,6 +36,11 @@ public class RubyEnchantmentMenu extends EnchantmentMenu {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.is(FUEL);
+			}
+
+			@Override
+			public Identifier getNoItemIcon() {
+				return EMPTY_SLOT_ECHO_SHARD;
 			}
 		};
 		fuel.index = 1;

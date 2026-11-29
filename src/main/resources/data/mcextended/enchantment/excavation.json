@@ -1,0 +1,20 @@
+{
+  "description": {
+    "translate": "enchantment.mcextended.excavation"
+  },
+  "supported_items": "#minecraft:shovels",
+  "weight": 5,
+  "max_level": 1,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 65,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ]
+}

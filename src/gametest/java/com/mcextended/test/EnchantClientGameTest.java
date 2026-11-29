@@ -1,6 +1,16 @@
 package com.mcextended.test;
 
 import com.mcextended.MinecraftExtended;
+import com.mcextended.client.ChargedStrikeClient;
+import com.mcextended.enchant.Liftoff;
+import com.mcextended.enchant.Parry;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.lwjgl.glfw.GLFW;
+import com.mcextended.enchant.DoubleJump;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.enchant.RubyEnchantmentMenu;
@@ -33,6 +43,18 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
+import com.mcextended.enchant.Cooldowns;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,6 +73,19 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			testTable(context, server);
 			testSmelting(server);
 			testCombat(context, server);
+			testMining(context, server);
+			testFarming(server);
+			testRicochet(context, server);
+			testDoubleJump(context, server);
+			testSecondWind(server);
+			server.runCommand("gamemode survival @a");
+			context.waitTicks(40);
+			testNightOwlAndSwiftness(context, server);
+			testResonance(context, server);
+			testHuntersMark(context, server);
+			testChargedStrike(context, server);
+			testParry(context, server);
+			testLiftoff(context, server);
 		}
 		LOGGER.info("[mcextended-test] ENCHANTEMENTS : TOUS LES TESTS SONT PASSÉS");
 	}
@@ -74,17 +109,25 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> mc.screen instanceof EnchantmentScreen screen && screen.getMenu() instanceof RubyEnchantmentMenu),
 				"la fenêtre de la table en rubis doit s'ouvrir côté joueur");
+		check(context.computeOnClient(mc -> mc.screen.getTitle().equals(Component.translatable("container.enchant"))),
+				"le titre doit être celui de la table du jeu");
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			check(player.containerMenu instanceof RubyEnchantmentMenu, "menu serveur attendu");
 			RubyEnchantmentMenu menu = (RubyEnchantmentMenu) player.containerMenu;
 			check(menu.stillValid(player), "la fenêtre doit rester valide près de la table");
+			check(MinecraftExtended.id("container/slot/echo_shard").equals(menu.getSlot(1).getNoItemIcon()), "silhouette d'éclat d'écho attendue");
 			check(!menu.getSlot(1).mayPlace(new ItemStack(Items.LAPIS_LAZULI)), "le lapis doit être refusé");
 			check(menu.getSlot(1).mayPlace(new ItemStack(Items.ECHO_SHARD)), "les éclats d'écho doivent être acceptés");
 
 			Set<String> seen = new HashSet<>();
-			for (ItemStack tried : List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.DIAMOND_AXE))) {
-				for (int attempt = 0; attempt < 12; attempt++) {
+			for (ItemStack tried : List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.DIAMOND_AXE),
+					new ItemStack(Items.DIAMOND_SHOVEL), new ItemStack(Items.DIAMOND_HOE), new ItemStack(Items.BOW),
+					new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.DIAMOND_BOOTS),
+					new ItemStack(Items.CROSSBOW), new ItemStack(Items.TRIDENT),
+					new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_LEGGINGS),
+					new ItemStack(Items.ELYTRA), new ItemStack(Items.SHIELD))) {
+				for (int attempt = 0; attempt < 30; attempt++) {
 					player.setExperienceLevels(60);
 					menu.getSlot(1).set(new ItemStack(Items.ECHO_SHARD, 8));
 					menu.getSlot(0).set(tried.copy());
@@ -100,7 +143,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(menu.getSlot(1).getItem().getCount() == 5, "la 3e proposition doit coûter 3 éclats");
 				}
 			}
-			check(seen.size() == 5, "les 5 enchantements doivent pouvoir sortir, trouvé " + seen);
+			check(seen.size() == 19, "les 19 enchantements doivent pouvoir sortir, trouvé " + seen);
 
 			// La table normale ne doit jamais proposer les nouveaux.
 			EnchantmentMenu vanilla = new EnchantmentMenu(99, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level(mc), player.blockPosition()));
@@ -113,6 +156,11 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(holder.getRegisteredName().startsWith("minecraft:"), "la table normale propose " + holder.getRegisteredName());
 				}
 			}
+			for (net.minecraft.world.item.Item rubyOnly : List.of(Items.ELYTRA, Items.SHIELD)) {
+				vanilla.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 8));
+				vanilla.getSlot(0).set(new ItemStack(rubyOnly));
+				check(vanilla.costs[0] == 0 && vanilla.costs[2] == 0, "la table normale ne doit rien proposer pour " + rubyOnly);
+			}
 			vanilla.getSlot(0).set(ItemStack.EMPTY);
 			vanilla.getSlot(1).set(ItemStack.EMPTY);
 			menu.getSlot(0).set(ItemStack.EMPTY);
@@ -120,8 +168,29 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			player.closeContainer();
 			player.getInventory().clearContent();
 
-			check(!Enchantment.areCompatible(holder(mc, ModEnchantments.SMELTING), holder(mc, Enchantments.SILK_TOUCH)), "Fonderie incompatible avec Toucher de soie");
-			check(!Enchantment.areCompatible(holder(mc, ModEnchantments.FROST_ASPECT), holder(mc, Enchantments.FIRE_ASPECT)), "Aura de glace incompatible avec Aura de feu");
+			forbid(mc, ModEnchantments.SMELTING, Enchantments.SILK_TOUCH, Enchantments.FORTUNE);
+			forbid(mc, ModEnchantments.FROST_ASPECT, Enchantments.FIRE_ASPECT, ModEnchantments.VENOM);
+			forbid(mc, ModEnchantments.VENOM, Enchantments.FIRE_ASPECT);
+			forbid(mc, ModEnchantments.VAMPIRISM, Enchantments.SWEEPING_EDGE);
+			forbid(mc, ModEnchantments.EXECUTION, Enchantments.SHARPNESS, Enchantments.SMITE, Enchantments.BANE_OF_ARTHROPODS);
+			forbid(mc, ModEnchantments.RICOCHET, Enchantments.INFINITY, Enchantments.MULTISHOT);
+			forbid(mc, ModEnchantments.SECOND_WIND, Enchantments.PROTECTION, Enchantments.FIRE_PROTECTION,
+					Enchantments.BLAST_PROTECTION, Enchantments.PROJECTILE_PROTECTION);
+			forbid(mc, ModEnchantments.GUST, Enchantments.FEATHER_FALLING);
+			forbid(mc, ModEnchantments.NIGHT_OWL, Enchantments.RESPIRATION, ModEnchantments.RESONANCE);
+			forbid(mc, ModEnchantments.SWIFTNESS, Enchantments.SWIFT_SNEAK);
+			forbid(mc, ModEnchantments.HUNTERS_MARK, ModEnchantments.RICOCHET);
+			forbid(mc, ModEnchantments.CHARGED_STRIKE, Enchantments.SWEEPING_EDGE);
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.LIFTOFF, ModEnchantments.CHARGED_STRIKE,
+					ModEnchantments.PARRY, ModEnchantments.NIGHT_OWL, ModEnchantments.SWIFTNESS,
+					ModEnchantments.RESONANCE, ModEnchantments.HUNTERS_MARK)) {
+				Holder<Enchantment> added = holder(mc, key);
+				check(added.is(EnchantmentTags.ON_RANDOM_LOOT) && added.is(EnchantmentTags.TRADEABLE)
+						&& added.is(EnchantmentTags.ON_TRADED_EQUIPMENT) && !added.is(EnchantmentTags.IN_ENCHANTING_TABLE),
+						key.identifier() + " : butin et commerce, mais pas la table normale");
+			}
+			check(Enchantment.areCompatible(holder(mc, ModEnchantments.SECOND_WIND), holder(mc, Enchantments.MENDING)),
+					"Second souffle reste compatible avec Raccommodage");
 			LOGGER.info("[mcextended-test] Table en rubis OK : {}", seen);
 		});
 		context.waitTicks(5);
@@ -173,6 +242,573 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			LOGGER.info("[mcextended-test] Vampirisme, Aura de glace, Venin et Exécution OK");
 		});
 		context.waitTicks(2);
+	}
+
+	private void testMining(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("execute at @a run fill ~-8 ~ ~-14 ~8 ~30 ~4 air");
+		server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 180 0");
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			BlockPos feet = player.blockPosition();
+
+			// Magnétisme : l'objet va dans l'inventaire.
+			player.getInventory().clearContent();
+			hold(mc, Items.DIAMOND_PICKAXE, ModEnchantments.MAGNETISM, 1);
+			BlockPos ore = feet.offset(0, 1, -2);
+			level.setBlockAndUpdate(ore, Blocks.COAL_ORE.defaultBlockState());
+			// La viande du test de combat traîne encore là.
+			level.getEntitiesOfClass(ItemEntity.class, new AABB(ore).inflate(8)).forEach(Entity::discard);
+			check(player.gameMode.destroyBlock(ore), "le minerai doit se casser");
+			check(player.getInventory().countItem(Items.COAL) > 0, "Magnétisme : charbon attendu dans l'inventaire");
+			check(level.getEntitiesOfClass(ItemEntity.class, new AABB(ore).inflate(3)).isEmpty(), "Magnétisme : rien au sol");
+
+			// Excavation : 3×3, un seul bloc accroupi, 1 durabilité par bloc.
+			hold(mc, Items.DIAMOND_SHOVEL, ModEnchantments.EXCAVATION, 1);
+			for (boolean sneaking : new boolean[] {false, true}) {
+				for (BlockPos pos : BlockPos.betweenClosed(ore.offset(-1, -1, 0), ore.offset(1, 1, 0))) {
+					level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+				}
+				player.setShiftKeyDown(sneaking);
+				player.getMainHandItem().setDamageValue(0);
+				player.gameMode.destroyBlock(ore);
+				int broken = 0;
+				for (BlockPos pos : BlockPos.betweenClosed(ore.offset(-1, -1, 0), ore.offset(1, 1, 0))) {
+					broken += level.getBlockState(pos).isAir() ? 1 : 0;
+					level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+				}
+				int expected = sneaking ? 1 : 9;
+				check(broken == expected && player.getMainHandItem().getDamageValue() == expected,
+						"Excavation : " + expected + " attendu, cassés " + broken + ", usure " + player.getMainHandItem().getDamageValue());
+			}
+			player.setShiftKeyDown(false);
+
+			// Timber : limite par niveau, et les constructions sans feuilles sont épargnées.
+			BlockPos trunk = feet.offset(3, 0, -3);
+			check(chop(mc, trunk, 1, true) == 16, "Timber I : 16 bûches");
+			check(chop(mc, trunk, 2, true) == 20, "Timber II : les 20 bûches");
+			check(chop(mc, trunk, 3, false) == 1, "Timber : sans feuilles naturelles, une seule bûche");
+			LOGGER.info("[mcextended-test] Magnétisme, Excavation et Timber OK");
+		});
+	}
+
+	/** Dresse 20 bûches, coupe celle du bas et renvoie le nombre de bûches disparues. */
+	private static int chop(MinecraftServer mc, BlockPos base, int timber, boolean leaves) {
+		ServerLevel level = level(mc);
+		for (int y = 0; y < 20; y++) {
+			level.setBlockAndUpdate(base.above(y), Blocks.OAK_LOG.defaultBlockState());
+		}
+		level.setBlockAndUpdate(base.above(20), leaves ? Blocks.OAK_LEAVES.defaultBlockState()
+				: Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+		hold(mc, Items.DIAMOND_AXE, ModEnchantments.TIMBER, timber);
+		player(mc).gameMode.destroyBlock(base);
+		int gone = 0;
+		for (int y = 0; y < 20; y++) {
+			gone += level.getBlockState(base.above(y)).isAir() ? 1 : 0;
+			level.setBlockAndUpdate(base.above(y), Blocks.AIR.defaultBlockState());
+		}
+		level.setBlockAndUpdate(base.above(20), Blocks.AIR.defaultBlockState());
+		return gone;
+	}
+
+	private void testFarming(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			BlockPos center = player.blockPosition().offset(0, 0, -4);
+			CropBlock wheat = (CropBlock) Blocks.WHEAT;
+			for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 0, 2))) {
+				level.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState(), 2);
+				level.setBlock(pos, wheat.getStateForAge(7), 2);
+			}
+			player.getInventory().clearContent();
+			player.getInventory().add(new ItemStack(Items.STONE));
+			hold(mc, Items.DIAMOND_HOE, ModEnchantments.GREEN_HAND, 1);
+			player.getInventory().add(new ItemStack(Items.WHEAT_SEEDS, 9));
+			player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+					new BlockHitResult(Vec3.atCenterOf(center), Direction.UP, center, false));
+			int young = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 0, 2))) {
+				young += level.getBlockState(pos).is(wheat) && wheat.getAge(level.getBlockState(pos)) == 0 ? 1 : 0;
+			}
+			check(young == 9, "Green Hand I : 9 plants replantés, trouvé " + young);
+			check(player.getMainHandItem().getDamageValue() == 9, "Green Hand : 9 d'usure");
+			check(!level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(3)).isEmpty(), "Green Hand : récolte au sol");
+			level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(6)).forEach(Entity::discard);
+			for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 0, 2))) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			}
+			LOGGER.info("[mcextended-test] Green Hand OK");
+		});
+	}
+
+	private void testRicochet(ClientGameTestContext context, TestServerContext server) {
+		for (net.minecraft.world.item.Item weapon : List.of(Items.BOW, Items.CROSSBOW, Items.TRIDENT)) {
+			List<LivingEntity> husks = new java.util.ArrayList<>();
+			server.runOnServer(mc -> {
+				ServerPlayer player = player(mc);
+				ServerLevel level = level(mc);
+				player.getInventory().clearContent();
+				BlockPos feet = player.blockPosition();
+				for (int i = 0; i < 4; i++) {
+					Mob husk = (Mob) EntityType.HUSK.spawn(level, feet.offset(i * 3 - 4, 0, -8), EntitySpawnReason.COMMAND);
+					husk.setNoAi(true);
+					husk.setBaby(false);
+					husks.add(husk);
+				}
+				ItemStack stack = new ItemStack(weapon);
+				stack.enchant(holder(mc, ModEnchantments.RICOCHET), 2);
+				AbstractArrow projectile;
+				if (weapon == Items.TRIDENT) {
+					stack.enchant(holder(mc, Enchantments.LOYALTY), 3);
+					projectile = new ThrownTrident(level, player, stack);
+				} else {
+					projectile = new Arrow(level, player, new ItemStack(Items.ARROW), stack);
+				}
+				Vec3 target = husks.getFirst().getBoundingBox().getCenter();
+				projectile.setPos(target.x, target.y, target.z + 2);
+				projectile.shoot(0, 0.02, -1, 2.0F, 0.0F);
+				level.addFreshEntity(projectile);
+			});
+			context.waitTicks(100);
+			server.runOnServer(mc -> {
+				List<Float> health = husks.stream().map(LivingEntity::getHealth).toList();
+				check(health.get(0) < 20 && health.get(1) < 20 && health.get(2) < 20 && health.get(3) == 20,
+						"Ricochet II (" + weapon + ") : 3 monstres touchés sur 4, vies " + health);
+				check(20 - health.get(1) < 20 - health.get(0) && 20 - health.get(2) < 20 - health.get(1),
+						"Ricochet (" + weapon + ") : les dégâts diminuent à chaque rebond, vies " + health);
+				if (weapon == Items.TRIDENT) {
+					check(player(mc).getInventory().countItem(Items.TRIDENT) == 1, "le trident doit revenir avec Loyauté");
+				}
+				husks.forEach(Entity::discard);
+				LOGGER.info("[mcextended-test] Ricochet {} OK : {}", weapon, health);
+			});
+			context.waitTicks(5);
+		}
+		server.runOnServer(mc -> {
+			// Bourrasque n'efface que 20 blocs de chute.
+			ServerPlayer player = player(mc);
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.GUST), 1);
+			player.setItemSlot(EquipmentSlot.FEET, boots);
+			player.fallDistance = 30.0;
+			DoubleJump.onServer(player);
+			check(player.fallDistance == 10.0, "Bourrasque : 30 blocs -> 10 attendus, trouvé " + player.fallDistance);
+			player.fallDistance = 12.0;
+			DoubleJump.onServer(player);
+			check(player.fallDistance == 0.0, "Bourrasque : 12 blocs effacés en entier");
+			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+		});
+	}
+
+	private void testDoubleJump(ClientGameTestContext context, TestServerContext server) {
+		double without = jumpHeight(context);
+		server.runOnServer(mc -> {
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.GUST), 1);
+			player(mc).setItemSlot(EquipmentSlot.FEET, boots);
+		});
+		context.waitTicks(10);
+		double with = jumpHeight(context);
+		check(without < 1.4 && with > 1.8, "Bourrasque : hauteur " + without + " sans, " + with + " avec");
+		LOGGER.info("[mcextended-test] Bourrasque OK : {} -> {}", without, with);
+	}
+
+	/** Saute, rappuie en l'air, et renvoie la hauteur maximale atteinte. */
+	private static double jumpHeight(ClientGameTestContext context) {
+		context.waitTicks(20);
+		double start = context.computeOnClient(mc -> mc.player.getY());
+		double best = 0;
+		for (int tick = 0; tick < 30; tick++) {
+			if (tick == 0 || tick == 6) {
+				context.getInput().holdKey(options -> options.keyJump);
+			} else if (tick == 2 || tick == 8) {
+				context.getInput().releaseKey(options -> options.keyJump);
+			}
+			context.waitTick();
+			best = Math.max(best, context.computeOnClient(mc -> mc.player.getY()) - start);
+		}
+		return best;
+	}
+
+	private void testSecondWind(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			chestplate.enchant(holder(mc, ModEnchantments.SECOND_WIND), 2);
+			player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+			player.setHealth(20.0F);
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().generic(), 1000.0F);
+			check(player.isAlive() && player.getHealth() == 4.0F, "Second souffle II : 4 PV, trouvé " + player.getHealth());
+			check(chestplate.getDamageValue() == 132, "Second souffle : 25 % d'usure, trouvé " + chestplate.getDamageValue());
+			check(Cooldowns.SECOND_WIND.remaining(player) == Cooldowns.SECOND_WIND.ticks(), "recharge de 5 min");
+			// Pendant la recharge, plus de sauvetage.
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().generic(), 1000.0F);
+			check(player.isDeadOrDying(), "Second souffle : pas de second sauvetage pendant la recharge");
+			LOGGER.info("[mcextended-test] Second souffle OK");
+		});
+	}
+
+	private void testNightOwlAndSwiftness(ClientGameTestContext context, TestServerContext server) {
+		// Le test précédent finit par la mort du joueur.
+		context.runOnClient(mc -> {
+			if (mc.player.isDeadOrDying()) {
+				mc.player.respawn();
+				mc.setScreen(null);
+			}
+		});
+		context.waitTicks(40);
+		double base = server.computeOnServer(mc -> player(mc).getAttributeValue(Attributes.MOVEMENT_SPEED));
+		server.runOnServer(mc -> {
+			ItemStack helmet = new ItemStack(Items.DIAMOND_HELMET);
+			helmet.enchant(holder(mc, ModEnchantments.NIGHT_OWL), 1);
+			player(mc).setItemSlot(EquipmentSlot.HEAD, helmet);
+			ItemStack leggings = new ItemStack(Items.DIAMOND_LEGGINGS);
+			leggings.enchant(holder(mc, ModEnchantments.SWIFTNESS), 3);
+			player(mc).setItemSlot(EquipmentSlot.LEGS, leggings);
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			check(player(mc).hasEffect(MobEffects.NIGHT_VISION), "Nyctalope : vision nocturne attendue");
+			double speed = player(mc).getAttributeValue(Attributes.MOVEMENT_SPEED);
+			check(Math.abs(speed / base - 1.2) < 0.001, "Rapidité III : +20 % attendus, trouvé " + speed / base);
+		});
+		// La touche éteint puis rallume.
+		context.getInput().pressKey(GLFW.GLFW_KEY_N);
+		context.waitTicks(10);
+		server.runOnServer(mc -> check(!player(mc).hasEffect(MobEffects.NIGHT_VISION), "Nyctalope : la touche doit éteindre"));
+		context.getInput().pressKey(GLFW.GLFW_KEY_N);
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			check(player(mc).hasEffect(MobEffects.NIGHT_VISION), "Nyctalope : la touche doit rallumer");
+			player(mc).setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			player(mc).setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			check(!player(mc).hasEffect(MobEffects.NIGHT_VISION), "Nyctalope : sans casque, plus de vision");
+			// Un effet venu d'ailleurs n'est pas retiré.
+			player(mc).addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 600));
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			check(player(mc).hasEffect(MobEffects.NIGHT_VISION), "la potion doit rester");
+			player(mc).removeAllEffects();
+		});
+		LOGGER.info("[mcextended-test] Nyctalope et Rapidité OK");
+	}
+
+	private void testResonance(ClientGameTestContext context, TestServerContext server) {
+		List<LivingEntity> husks = new java.util.ArrayList<>();
+		server.runOnServer(mc -> {
+			level(mc).getEntitiesOfClass(Mob.class, player(mc).getBoundingBox().inflate(40)).forEach(Entity::discard);
+			for (int distance : new int[] {10, 16}) {
+				Mob husk = (Mob) EntityType.HUSK.spawn(level(mc), player(mc).blockPosition().east(distance), EntitySpawnReason.COMMAND);
+				husk.setNoAi(true);
+				husk.setNoGravity(true);
+				husks.add(husk);
+			}
+			ItemStack helmet = new ItemStack(Items.DIAMOND_HELMET);
+			helmet.enchant(holder(mc, ModEnchantments.RESONANCE), 1);
+			player(mc).setItemSlot(EquipmentSlot.HEAD, helmet);
+		});
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(20);
+		server.runOnServer(mc -> check(!husks.get(0).hasEffect(MobEffects.GLOWING), "Résonance : pas avant 2 s"));
+		context.waitTicks(40);
+		server.runOnServer(mc -> {
+			check(husks.get(0).hasEffect(MobEffects.GLOWING), "Résonance I : le monstre à 10 blocs doit briller");
+			check(!husks.get(1).hasEffect(MobEffects.GLOWING), "Résonance I : portée de 12 blocs seulement");
+		});
+		// La lueur s'éteint et la recharge empêche de recommencer tout de suite.
+		context.waitTicks(100);
+		server.runOnServer(mc -> check(!husks.get(0).hasEffect(MobEffects.GLOWING), "Résonance : recharge de 15 s"));
+		context.getInput().releaseKey(options -> options.keyShift);
+		String tooltip = context.computeOnClient(mc -> {
+			ItemStack helmet = mc.player.getItemBySlot(EquipmentSlot.HEAD);
+			return helmet.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
+					net.minecraft.world.item.TooltipFlag.NORMAL).stream().map(Component::getString).toList().toString();
+		});
+		check(tooltip.matches("(?s).*(recharge|ready in) \\d+ s.*"), "infobulle de recharge attendue : " + tooltip);
+		LOGGER.info("[mcextended-test] Infobulle OK : {}", tooltip);
+		server.runOnServer(mc -> {
+			husks.forEach(Entity::discard);
+			player(mc).setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Résonance OK");
+	}
+
+	private void testHuntersMark(ClientGameTestContext context, TestServerContext server) {
+		List<LivingEntity> husks = new java.util.ArrayList<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			for (int i = 0; i < 2; i++) {
+				Mob husk = (Mob) EntityType.HUSK.spawn(level, player.blockPosition().offset(i * 6 - 3, 0, -8), EntitySpawnReason.COMMAND);
+				husk.setNoAi(true);
+				husk.setBaby(false);
+				husks.add(husk);
+			}
+		});
+		for (int i = 0; i < 2; i++) {
+			int index = i;
+			server.runOnServer(mc -> {
+				ItemStack bow = new ItemStack(Items.BOW);
+				bow.enchant(holder(mc, ModEnchantments.HUNTERS_MARK), 3);
+				Arrow arrow = new Arrow(level(mc), player(mc), new ItemStack(Items.ARROW), bow);
+				Vec3 target = husks.get(index).getBoundingBox().getCenter();
+				arrow.setPos(target.x, target.y, target.z + 2);
+				arrow.shoot(0, 0.02, -1, 2.0F, 0.0F);
+				level(mc).addFreshEntity(arrow);
+			});
+			context.waitTicks(30);
+			server.runOnServer(mc -> check(husks.get(index).hasEffect(MobEffects.GLOWING), "Traque : la cible doit briller"));
+		}
+		server.runOnServer(mc -> {
+			// La seconde cible a pris la marque : la première ne subit plus de bonus.
+			float old = hit(mc, husks.get(0), 20.0F);
+			float marked = hit(mc, husks.get(1), 20.0F);
+			check(old > 0 && Math.abs(marked / old - 1.3F) < 0.01F, "Traque III : +30 % attendus, " + old + " puis " + marked);
+		});
+		context.waitTicks(130);
+		server.runOnServer(mc -> {
+			float after = hit(mc, husks.get(1), 20.0F);
+			float other = hit(mc, husks.get(0), 20.0F);
+			check(Math.abs(after - other) < 0.01F, "Traque : la marque dure 6 s, " + after + " contre " + other);
+			husks.forEach(Entity::discard);
+			LOGGER.info("[mcextended-test] Traque OK");
+		});
+	}
+
+	private void testChargedStrike(ClientGameTestContext context, TestServerContext server) {
+		List<LivingEntity> husks = new java.util.ArrayList<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			player.getInventory().setSelectedSlot(0);
+			player.teleportTo(level(mc), player.getX(), player.getY(), player.getZ(), Set.of(), 180.0F, 15.0F, true);
+			hold(mc, Items.IRON_SWORD, ModEnchantments.CHARGED_STRIKE, 3);
+			Mob husk = (Mob) EntityType.HUSK.spawn(level(mc), player.blockPosition().relative(Direction.NORTH, 2), EntitySpawnReason.COMMAND);
+			husk.setNoAi(true);
+			husk.setBaby(false);
+			husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+			husk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+			husks.add(husk);
+		});
+		context.waitTicks(30);
+		float tooShort = strike(context, server, husks.getFirst(), 5);
+		check(tooShort == 0, "Chargement : rien avant le premier palier, trouvé " + tooShort);
+		float first = strike(context, server, husks.getFirst(), 14);
+		float full = strike(context, server, husks.getFirst(), 40);
+		check(first > 0 && Math.abs(full / first - 2.0F / 1.5F) < 0.05F,
+				"Chargement III : palier 1 (×1,5) puis palier 3 (×2), trouvé " + first + " et " + full);
+		// Le clic gauche reste un coup normal et immédiat.
+		server.runOnServer(mc -> {
+			husks.getFirst().setHealth(200.0F);
+			husks.getFirst().invulnerableTime = 0;
+		});
+		context.waitTicks(25);
+		context.getInput().pressKey(options -> options.keyAttack);
+		context.waitTicks(5);
+		float normal = server.computeOnServer(mc -> 200.0F - husks.getFirst().getHealth());
+		check(normal > 0 && Math.abs(full / normal - 2.0F) < 0.1F, "Chargement : coup normal " + normal + ", chargé " + full);
+		// Pendant la charge : ralenti, et un coup reçu l'annule.
+		double base = server.computeOnServer(mc -> player(mc).getAttributeValue(Attributes.MOVEMENT_SPEED));
+		// L'attaque précédente doit être rechargée : l'épée est alors en place.
+		context.waitTicks(30);
+		context.getInput().holdKey(options -> options.keyUse);
+		float lowest = 0;
+		for (int tick = 0; tick < 35; tick++) {
+			context.waitTick();
+			float drop = context.computeOnClient(mc -> ChargedStrikeClient.drop(1.0F));
+			check(drop >= lowest, "Chargement : l'arme ne doit que descendre, " + lowest + " puis " + drop);
+			check(drop - lowest <= 1.0F / 30 + 0.001F, "Chargement : descente régulière attendue, saut de " + (drop - lowest));
+			check(handHeight(context) > 0.99F, "Chargement : l'épée ne doit pas sursauter, hauteur " + handHeight(context));
+			lowest = drop;
+		}
+		check(lowest == 1.0F, "Chargement : l'arme doit arriver en bas, trouvé " + lowest);
+		float before = server.computeOnServer(mc -> husks.getFirst().getHealth());
+		server.runOnServer(mc -> {
+			double slowed = player(mc).getAttributeValue(Attributes.MOVEMENT_SPEED);
+			check(Math.abs(slowed / base - 0.5) < 0.001, "Chargement : vitesse divisée par 2, trouvé " + slowed / base);
+			player(mc).invulnerableTime = 0;
+			player(mc).hurtServer(level(mc), level(mc).damageSources().generic(), 1.0F);
+		});
+		context.waitTicks(10);
+		// Touché : l'animation s'arrête, même si le clic droit reste maintenu.
+		for (int tick = 0; tick < 10; tick++) {
+			context.waitTick();
+			check(context.computeOnClient(mc -> ChargedStrikeClient.drop(1.0F)) == 0.0F && handHeight(context) > 0.99F,
+					"Chargement : l'animation doit s'arrêter après un coup reçu");
+		}
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			check(husks.getFirst().getHealth() == before, "Chargement : un coup reçu doit annuler la charge");
+			check(player(mc).getAttributeValue(Attributes.MOVEMENT_SPEED) == base, "Chargement : vitesse rendue");
+			husks.forEach(Entity::discard);
+			player(mc).setHealth(20.0F);
+		});
+		LOGGER.info("[mcextended-test] Chargement OK : normal {}, paliers {} et {}", normal, first, full);
+	}
+
+	/** Hauteur de la main principale à l'écran (1 : arme en place). */
+	private static float handHeight(ClientGameTestContext context) {
+		return context.computeOnClient(mc -> {
+			try {
+				var renderer = mc.gameRenderer.itemInHandRenderer;
+				var field = renderer.getClass().getDeclaredField("mainHandHeight");
+				field.setAccessible(true);
+				return field.getFloat(renderer);
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+	}
+
+	/** Maintient le clic droit {@code held} ticks et renvoie les dégâts infligés. */
+	private static float strike(ClientGameTestContext context, TestServerContext server, LivingEntity target, int held) {
+		server.runOnServer(mc -> {
+			target.setHealth(200.0F);
+			target.invulnerableTime = 0;
+		});
+		context.waitTicks(25);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(held);
+		server.runOnServer(mc -> check(target.getHealth() == 200.0F, "Chargement : rien avant le relâchement"));
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(8);
+		return server.computeOnServer(mc -> 200.0F - target.getHealth());
+	}
+
+	private void testParry(ClientGameTestContext context, TestServerContext server) {
+		List<LivingEntity> mobs = new java.util.ArrayList<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			ItemStack shield = new ItemStack(Items.SHIELD);
+			shield.enchant(holder(mc, ModEnchantments.PARRY), 2);
+			player.setItemInHand(InteractionHand.OFF_HAND, shield);
+			player.teleportTo(level(mc), player.getX(), player.getY(), player.getZ(), Set.of(), 180.0F, 0.0F, true);
+			Mob husk = (Mob) EntityType.HUSK.spawn(level(mc), player.blockPosition().relative(Direction.NORTH, 3), EntitySpawnReason.COMMAND);
+			husk.setNoAi(true);
+			husk.setBaby(false);
+			mobs.add(husk);
+		});
+		context.waitTicks(10);
+		// Au bon moment : l'attaquant est étourdi et ne peut plus blesser.
+		context.getInput().holdKey(options -> options.keyUse);
+		waitForShield(context, server);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			LivingEntity husk = mobs.getFirst();
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().mobAttack(husk), 4.0F);
+			check(player.getHealth() == 20.0F, "le bouclier doit bloquer");
+			check(Parry.isStunned(husk), "Parade : attaquant étourdi attendu (ticks " + player.getTicksUsingItem() + ")");
+		});
+		context.waitTicks(45);
+		server.runOnServer(mc -> check(!Parry.isStunned(mobs.getFirst()), "Parade II : 2 s d'étourdissement"));
+		// Trop tard : le bouclier bloque mais n'étourdit pas.
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().mobAttack(mobs.getFirst()), 4.0F);
+			check(!Parry.isStunned(mobs.getFirst()), "Parade : pas d'étourdissement après la fenêtre");
+		});
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(10);
+		// Juste après la fenêtre de 0,15 s : bloqué, sans étourdissement.
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(11);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().mobAttack(mobs.getFirst()), 4.0F);
+			check(player.getHealth() == 20.0F && !Parry.isStunned(mobs.getFirst()), "Parade : fenêtre trop large");
+		});
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(10);
+		// Un projectile paré repart vers son tireur.
+		context.getInput().holdKey(options -> options.keyUse);
+		waitForShield(context, server);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			LivingEntity husk = mobs.getFirst();
+			husk.setHealth(20.0F);
+			Arrow arrow = new Arrow(level(mc), husk, new ItemStack(Items.ARROW), null);
+			arrow.setPos(player.getX(), player.getEyeY() - 0.2, player.getZ() - 1.6);
+			arrow.shoot(0, 0, 1, 1.6F, 0.0F);
+			level(mc).addFreshEntity(arrow);
+		});
+		context.waitTicks(20);
+		context.getInput().releaseKey(options -> options.keyUse);
+		server.runOnServer(mc -> {
+			check(mobs.getFirst().getHealth() < 20.0F, "Parade : la flèche renvoyée doit toucher son tireur");
+			check(player(mc).getHealth() == 20.0F, "Parade : le joueur ne doit rien subir");
+			mobs.forEach(Entity::discard);
+			player(mc).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Parade OK");
+	}
+
+	/** Attend le premier tick où le bouclier du joueur protège, vu par le serveur. */
+	private static void waitForShield(ClientGameTestContext context, TestServerContext server) {
+		for (int i = 0; i < 40 && server.computeOnServer(mc -> player(mc).getTicksUsingItem()) < 5; i++) {
+			context.waitTick();
+		}
+		int ticks = server.computeOnServer(mc -> player(mc).getTicksUsingItem());
+		LOGGER.info("[mcextended-test] bouclier prêt depuis {} ticks", ticks);
+	}
+
+	private void testLiftoff(ClientGameTestContext context, TestServerContext server) {
+		for (int level : new int[] {1, 3}) {
+			server.runOnServer(mc -> {
+				ItemStack elytra = new ItemStack(Items.ELYTRA);
+				elytra.enchant(holder(mc, ModEnchantments.LIFTOFF), level);
+				player(mc).setItemSlot(EquipmentSlot.CHEST, elytra);
+				player(mc).removeAttached(Cooldowns.LIFTOFF.readyAt());
+				player(mc).setHealth(20.0F);
+			});
+			context.waitTicks(40);
+			double start = context.computeOnClient(mc -> mc.player.getY());
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(25);
+			context.getInput().holdKey(options -> options.keyJump);
+			context.waitTicks(2);
+			context.getInput().releaseKey(options -> options.keyJump);
+			context.getInput().releaseKey(options -> options.keyShift);
+			double best = 0;
+			boolean glided = false;
+			for (int tick = 0; tick < 70; tick++) {
+				context.waitTick();
+				best = Math.max(best, context.computeOnClient(mc -> mc.player.getY()) - start);
+				glided |= context.computeOnClient(mc -> mc.player.isFallFlying());
+			}
+			int wanted = level == 1 ? 15 : 35;
+			check(Math.abs(best - wanted) < wanted * 0.15, "Envol " + level + " : environ " + wanted + " blocs, trouvé " + best);
+			check(glided, "Envol : les élytres doivent s'ouvrir");
+			server.runOnServer(mc -> {
+				ItemStack elytra = player(mc).getItemBySlot(EquipmentSlot.CHEST);
+				check(elytra.getDamageValue() >= 30, "Envol : 30 de durabilité, trouvé " + elytra.getDamageValue());
+				check(!Liftoff.launch(player(mc)), "Envol : pas de second envol pendant la recharge ou en l'air");
+				player(mc).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+				player(mc).teleportTo(player(mc).getX(), start, player(mc).getZ());
+				player(mc).fallDistance = 0;
+			});
+			LOGGER.info("[mcextended-test] Envol {} OK : {} blocs", level, best);
+		}
+	}
+
+	@SafeVarargs
+	private static void forbid(MinecraftServer mc, ResourceKey<Enchantment> key, ResourceKey<Enchantment>... others) {
+		for (ResourceKey<Enchantment> other : others) {
+			check(!Enchantment.areCompatible(holder(mc, key), holder(mc, other)),
+					key.identifier() + " doit être incompatible avec " + other.identifier());
+		}
 	}
 
 	/** Inflige 8 dégâts de joueur à la cible mise à {@code health} PV et renvoie la vie réellement perdue. */

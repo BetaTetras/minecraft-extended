@@ -47,6 +47,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 public final class EliteManager {
 	public static final String TAG_ELITE = "mcextended.elite";
 	public static final String TAG_MINION = "mcextended.minion";
+	/** Marque invisible posée sur l'icône d'un nom d'élite, pour que l'affichage la reconnaisse. */
+	private static final String ICON_MARK = "mcextended:elite_icon";
 	private static final String TAG_RANK_PREFIX = "mcextended.rank.";
 	private static final String TAG_TRAIT_PREFIX = "mcextended.trait.";
 
@@ -269,24 +271,28 @@ public final class EliteManager {
 		instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
 	}
 
-	/** Exemple : « [Diamant] Zombie · Explosif · Vampirique ». */
+	/** Nom court : une icône à la couleur du rang (crâne pour un ennemi juré), puis le type du monstre. */
 	public static Component buildName(Mob mob) {
 		EliteRank rank = getRank(mob);
 		if (rank == null) {
 			return mob.getType().getDescription();
 		}
-		Component base = mob.getType().getDescription().copy().withStyle(ChatFormatting.WHITE);
-		MutableComponent name = Component.empty()
-				.append(Component.literal("[")
-						.append(Component.translatable(rank.translationKey()))
-						.append("] ")
-						.withStyle(style -> style.withColor(rank.color()).withBold(rank == EliteRank.NETHERITE)))
-				.append(base);
-		for (EliteTrait trait : getTraits(mob)) {
-			name.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY));
-			name.append(Component.translatable(trait.translationKey()).withStyle(trait.color()));
+		MutableComponent icon = Component.literal(NemesisManager.isNemesis(mob) ? "☠" : "◆")
+				.withStyle(style -> style.withColor(rank.color()).withBold(rank == EliteRank.NETHERITE)
+						.withInsertion(ICON_MARK));
+		return Component.empty()
+				.append(icon)
+				.append(Component.literal(" "))
+				.append(mob.getType().getDescription().copy().withStyle(ChatFormatting.WHITE));
+	}
+
+	/** L'icône seule si {@code name} est un nom d'élite, sinon {@code null}. */
+	public static Component nameIcon(Component name) {
+		if (name == null || name.getSiblings().isEmpty()) {
+			return null;
 		}
-		return name;
+		Component first = name.getSiblings().getFirst();
+		return ICON_MARK.equals(first.getStyle().getInsertion()) ? first : null;
 	}
 
 	// ------------------------------------------------------------------

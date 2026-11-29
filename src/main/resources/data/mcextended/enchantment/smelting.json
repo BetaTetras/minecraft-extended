@@ -1,6 +1,6 @@
 {
   "description": {
-    "translate": "enchantment.mcextended.fonderie"
+    "translate": "enchantment.mcextended.smelting"
   },
   "supported_items": "#minecraft:pickaxes",
   "weight": 5,
@@ -17,5 +17,5 @@
   "slots": [
     "mainhand"
   ],
-  "exclusive_set": "#mcextended:exclusive_set/fonderie"
+  "exclusive_set": "#mcextended:exclusive_set/smelting"
 }

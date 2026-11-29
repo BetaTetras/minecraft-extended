@@ -10,5 +10,10 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
+		DoubleJumpClient.register();
+		NightOwlClient.register();
+		LiftoffClient.register();
+		ChargedStrikeClient.register();
+		CooldownDisplay.register();
 	}
 }

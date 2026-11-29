@@ -2,6 +2,34 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.10.1 — Animation de Chargement
+- L’arme descend à vitesse constante, sans trembler ni sursauter.
+- Un coup reçu arrête l’animation, même si le clic droit reste maintenu.
+
+## 0.10.0 — Retours d’essai
+- Chargement passe au **clic droit**, monte par paliers (un par niveau) ; l’arme se baisse avec un son à chaque palier, sans barre à l’écran.
+- Parade : fenêtre réduite de 0,25 à 0,15 s.
+- Élites : seule une icône s’affiche au-dessus de leur tête, et leur nom dans les messages est raccourci.
+
+## 0.9.0 — Envol, Chargement, Parade et temps de recharge visibles
+- Envol sur les élytres, Chargement sur l’épée, Parade sur le bouclier.
+- L’ancien Envol des bottes s’appelle **Bourrasque** (les bottes déjà enchantées doivent être refaites).
+- Les temps de recharge se voient au survol de l’objet et par une barre bleue sur son icône.
+
+## 0.8.0 — Nyctalope, Rapidité, Résonance et Traque
+- 4 nouveaux enchantements, à la table en rubis mais aussi en butin et chez les villageois.
+- Touche **N** pour allumer ou éteindre Nyctalope.
+
+## 0.7.0 — Équilibrage des enchantements
+- Nouvelles incompatibilités entre enchantements, pour obliger à choisir.
+- Envol n’efface plus que 20 blocs de chute.
+- Ricochet fonctionne aussi sur l’arbalète et le trident.
+- Identifiants des enchantements en anglais (les objets déjà enchantés perdent ceux qui sont renommés).
+
+## 0.6.0 — 7 nouveaux enchantements
+- Ricochet, Magnétisme, Excavation, Timber, Green Hand, Second souffle et Envol, uniquement à la table en rubis.
+- Table en rubis : titre « Enchanter » comme la table normale, silhouette d’éclat d’écho dans son emplacement.
+
 ## 0.5.0 — Table d’enchantement en rubis
 - Nouvelle table : la recette de la table normale avec 2 rubis à la place des diamants.
 - Tirage au hasard comme la table normale, payé en éclats d’écho ; elle ne propose que les nouveaux enchantements.

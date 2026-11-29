@@ -1,9 +1,23 @@
 {
   "values": [
-    "mcextended:vampirisme",
-    "mcextended:fonderie",
-    "mcextended:aura_de_glace",
-    "mcextended:venin",
-    "mcextended:execution"
+    "mcextended:vampirism",
+    "mcextended:smelting",
+    "mcextended:frost_aspect",
+    "mcextended:venom",
+    "mcextended:execution",
+    "mcextended:ricochet",
+    "mcextended:magnetism",
+    "mcextended:excavation",
+    "mcextended:timber",
+    "mcextended:green_hand",
+    "mcextended:second_wind",
+    "mcextended:gust",
+    "mcextended:night_owl",
+    "mcextended:swiftness",
+    "mcextended:resonance",
+    "mcextended:hunters_mark",
+    "mcextended:liftoff",
+    "mcextended:charged_strike",
+    "mcextended:parry"
   ]
 }

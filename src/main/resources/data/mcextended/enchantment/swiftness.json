@@ -1,0 +1,39 @@
+{
+  "description": {
+    "translate": "enchantment.mcextended.swiftness"
+  },
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "legs"
+  ],
+  "exclusive_set": "#mcextended:exclusive_set/swiftness",
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "mcextended:enchantment.swiftness",
+        "attribute": "minecraft:movement_speed",
+        "operation": "add_multiplied_base",
+        "amount": {
+          "type": "minecraft:lookup",
+          "values": [
+            0.07,
+            0.14,
+            0.2
+          ],
+          "fallback": 0.2
+        }
+      }
+    ]
+  }
+}

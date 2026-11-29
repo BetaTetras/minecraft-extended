@@ -21,7 +21,8 @@ public class RubyEnchantingTableBlock extends EnchantingTableBlock {
 		if (!(level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity table)) {
 			return null;
 		}
-		Component title = table.getCustomName() != null ? table.getCustomName() : getName();
+		Component title = table.getCustomName() != null
+				? table.getCustomName() : Component.translatable("container.enchant");
 		return new SimpleMenuProvider((id, inventory, player) ->
 				new RubyEnchantmentMenu(id, inventory, ContainerLevelAccess.create(level, pos)), title);
 	}

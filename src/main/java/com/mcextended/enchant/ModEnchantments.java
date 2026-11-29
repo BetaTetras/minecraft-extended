@@ -25,11 +25,25 @@ public final class ModEnchantments {
 	/** Les enchantements proposés par la table en rubis. */
 	public static final TagKey<Enchantment> RUBY_TABLE = TagKey.create(Registries.ENCHANTMENT, MinecraftExtended.id("ruby_table"));
 
-	public static final ResourceKey<Enchantment> VAMPIRISM = key("vampirisme");
-	public static final ResourceKey<Enchantment> SMELTING = key("fonderie");
-	public static final ResourceKey<Enchantment> FROST_ASPECT = key("aura_de_glace");
-	public static final ResourceKey<Enchantment> VENOM = key("venin");
+	public static final ResourceKey<Enchantment> VAMPIRISM = key("vampirism");
+	public static final ResourceKey<Enchantment> SMELTING = key("smelting");
+	public static final ResourceKey<Enchantment> FROST_ASPECT = key("frost_aspect");
+	public static final ResourceKey<Enchantment> VENOM = key("venom");
 	public static final ResourceKey<Enchantment> EXECUTION = key("execution");
+	public static final ResourceKey<Enchantment> RICOCHET = key("ricochet");
+	public static final ResourceKey<Enchantment> MAGNETISM = key("magnetism");
+	public static final ResourceKey<Enchantment> EXCAVATION = key("excavation");
+	public static final ResourceKey<Enchantment> TIMBER = key("timber");
+	public static final ResourceKey<Enchantment> GREEN_HAND = key("green_hand");
+	public static final ResourceKey<Enchantment> SECOND_WIND = key("second_wind");
+	public static final ResourceKey<Enchantment> GUST = key("gust");
+	public static final ResourceKey<Enchantment> LIFTOFF = key("liftoff");
+	public static final ResourceKey<Enchantment> CHARGED_STRIKE = key("charged_strike");
+	public static final ResourceKey<Enchantment> PARRY = key("parry");
+	public static final ResourceKey<Enchantment> NIGHT_OWL = key("night_owl");
+	public static final ResourceKey<Enchantment> SWIFTNESS = key("swiftness");
+	public static final ResourceKey<Enchantment> RESONANCE = key("resonance");
+	public static final ResourceKey<Enchantment> HUNTERS_MARK = key("hunters_mark");
 
 	/** Exécution : la cible doit être sous cette part de sa vie maximale. */
 	public static final float EXECUTION_THRESHOLD = 0.3F;
@@ -42,6 +56,16 @@ public final class ModEnchantments {
 	}
 
 	public static void register() {
+		GreenHand.register();
+		SecondWind.register();
+		DoubleJump.register();
+		NightOwl.register();
+		Resonance.register();
+		HuntersMark.register();
+		Cooldowns.register();
+		Liftoff.register();
+		ChargedStrike.register();
+		Parry.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
 				freeze(target, source);
@@ -79,8 +103,11 @@ public final class ModEnchantments {
 		return 0;
 	}
 
-	/** Exécution : plus de dégâts sur une cible presque morte. */
+	/** Les enchantements qui changent les dégâts reçus : Chargement, Traque et Exécution. */
 	public static float modifyDamage(LivingEntity target, DamageSource source, float amount) {
+		amount = ChargedStrike.modifyDamage(source, amount);
+		amount = HuntersMark.modifyDamage(target, source, amount);
+		// Exécution : plus de dégâts sur une cible presque morte.
 		int level = meleeLevel(source, EXECUTION);
 		if (level > 0 && target.getHealth() <= target.getMaxHealth() * EXECUTION_THRESHOLD) {
 			return amount * (1.0F + EXECUTION_BONUS_PER_LEVEL * level);

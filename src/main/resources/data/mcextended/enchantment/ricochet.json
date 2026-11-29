@@ -1,8 +1,8 @@
 {
   "description": {
-    "translate": "enchantment.mcextended.vampirisme"
+    "translate": "enchantment.mcextended.ricochet"
   },
-  "supported_items": "#minecraft:swords",
+  "supported_items": "#mcextended:ricochet_weapons",
   "weight": 5,
   "max_level": 3,
   "min_cost": {
@@ -16,5 +16,6 @@
   "anvil_cost": 4,
   "slots": [
     "mainhand"
-  ]
+  ],
+  "exclusive_set": "#mcextended:exclusive_set/ricochet"
 }

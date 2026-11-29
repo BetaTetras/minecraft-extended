@@ -28,7 +28,14 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 | 0.4.1 | Minerai de rubis = vraie deepslate + éclats de rubis, comme les minerais vanilla | une roche redessinée « ferait tache dans les mines » |
 | à venir | Table d’enchantement en rubis (les diamants remplacés par des rubis), avec de nouveaux enchantements | idées de l’auteur : **Vampirisme** (chaque monstre tué soigne un peu, épée uniquement), **Fonderie** (pioche : minerais déjà cuits, chaque niveau débloque d’autres minerais), **Aura de glace** (comme Aura de feu mais gèle) |
 | à venir | Autres enchantements de la table : **Exécution** (hache), **Venin** (épée), **Ricochet** (arc), **Magnétisme** (outils), **Excavation** (pelle, 3×3), **Timber** (hache, arbre entier), **Green Hand** (houe, récolte et replante), **Second souffle** (plastron), **Envol** (bottes, double saut) | Second souffle : le niveau donne le nombre de cœurs restants (I = 1, II = 2…). Niveaux de Vampirisme, Fonderie et Aura de glace validés, avec leurs incompatibilités (Toucher de soie, Aura de feu) |
-| à venir | Réglages de la table en rubis : **seulement les nouveaux** enchantements, tirage au **hasard** comme en vanilla, payés en **éclats d’écho** au lieu du lapis ; codage en 2 lots (lot 1, fait en 0.5.0 : table, Vampirisme, Fonderie, Aura de glace, Venin, Exécution ; lot 2 à faire : Ricochet, Magnétisme, Excavation, Timber, Green Hand, Second souffle, Envol) | |
+| à venir | Réglages de la table en rubis : **seulement les nouveaux** enchantements, tirage au **hasard** comme en vanilla, payés en **éclats d’écho** au lieu du lapis ; codage en 2 lots (lot 1, fait en 0.5.0 : table, Vampirisme, Fonderie, Aura de glace, Venin, Exécution ; lot 2, fait en 0.6.0 : Ricochet, Magnétisme, Excavation, Timber, Green Hand, Second souffle, Envol) |
+| 0.6.0 | Réglages du lot 2 : Second souffle III max, recharge 5 min, coûte 25 % de la durabilité (sinon pas de sauvetage) ; Timber 16/48/128 sur les vrais arbres seulement ; Green Hand au clic droit ; Excavation et Timber coupés en s’accroupissant, 1 durabilité par bloc ; Ricochet sur les monstres à 75 % ; Magnétisme prend objets et expérience | |
+| 0.7.0 | Incompatibilités : Envol/Chute amortie, Fonderie/Fortune, Exécution/dégâts, Vampirisme/Affilage, Ricochet/Infinité et Tir multiple, un seul « élément » par épée, Second souffle/les 4 Protections. Envol efface au plus 20 blocs de chute. Ricochet sur arc, arbalète et trident (le vrai trident rebondit). Identifiants internes en anglais, affichage français conservé | Magnétisme, Excavation, Timber et Green Hand restent sans limite |
+| à venir | Lot 3, idées de l'auteur : **Nyctalope** (casque, I : vision nocturne permanente, touche pour l'éteindre ; pas avec Respiration), **Envol** (élytres, I à III : propulsion d'environ 15/25/35 blocs, 30 de durabilité sans réduction par Solidité, recharge 5 s), **Chargement** (épée, I à III : clic gauche maintenu 1,5 s, ralenti de moitié, dégâts ×1,5/1,75/2 ; pas avec Affilage), **Rapidité** (jambières, I à III : +7/14/20 % ; pas avec Furtivité rapide). L'Envol des bottes devient **Bourrasque** | « Tout est ok pour moi » |
+| à venir | Lot 3, suite : **Résonance** (casque, I à III : accroupi et immobile 2 s, monstres à 12/18/24 blocs visibles 3 s à travers les murs, recharge 15 s ; pas avec Nyctalope), **Parade** (bouclier, I à II : blocage dans le dernier ¼ s, renvoie le projectile ou étourdit 1/2 s), **Traque** (arc, arbalète, I à III : une seule cible marquée 6 s, +10/20/30 % de dégâts ; pas avec Ricochet) | validés |
+| 0.8.0 | Lot 3 codé en 2 fois (fait en 0.8.0 : Nyctalope, Rapidité, Résonance, Traque ; reste : Envol sur élytres et Bourrasque, Chargement, Parade). Envol : propulsion **depuis le sol** seulement. Chargement : un coup reçu **annule** la charge. Obtention des 7 : table en rubis mais aussi butin, livres et commerce | « Ils peuvent venir de la table de rubis ou alors de butin / livre d'enchantement / trade » |
+| 0.9.0 | Fin du lot 3 (Envol sur élytres, Bourrasque, Chargement, Parade). Temps de recharge : infobulle **et** barre sur l'icône. Chargement : le coup part **au relâchement**. Parade : les boss sont étourdis **moitié moins** longtemps | « il n'y a aucun moyen de voir dans combien de temps on peut réutiliser la capacité » |
+| 0.10.0 | Chargement au **clic droit** (donc pas de bouclier dans l'autre main), **un palier par niveau**, l'arme se baisse avec un son. Parade : fenêtre plus courte (0,15 s). Élites : **une petite icône** au lieu du nom et des traits | l'affichage de charge « fait plus plugin que mod » ; les messages des élites « sont trop longs » |
 | à venir | Gemmes à sertir dans les outils | doivent venir d'un minerai rare ou d'un butin très rare |
 | à venir | Plusieurs nouveaux minerais, dont certains obtenus **autrement qu'en minant** | |
 | à venir | Nouveaux outils : dynamite, sac à dos, grappin… | |
@@ -43,6 +50,8 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 | Corruption du Vide (jauge qui monte dans l'End) | « inutile et handicapant » |
 | Noms uniques générés pour les ennemis jurés (« Brakk, Tueur de… ») | « trop gadget » |
 | Boussole de vengeance qui pointe vers l'ennemi juré | « trop gadget » |
+| Second souffle incompatible avec Raccommodage | « tout le monde préférera raco » |
+| Enchantement « Prospection » (pioche qui indique le minerai proche) | « c'est trop cheaté » |
 | Élites « stats + traits aléatoires » comme seule identité | « trop générique, trop de mods le font déjà » |
 
 ## En pause
@@ -53,6 +62,11 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
   carapace Diamant…).
 
 ## Idées proposées, en attente de réponse
+
+- 20 enchantements en « duels » : voir [idees-enchantements.md](idees-enchantements.md).
+
+- Gemmes d'événement (chaque événement donne sa gemme), surenchantement pendant l'éclipse, Filon vivant
+  (boss caché dans un filon de rubis), treizième enchantement scellé lâché par le Dévoreur.
 
 - Usages du rubis : surenchantement (dépasser les niveaux max à l'enclume), infusion de la netherite,
   sertissage (premier type de gemme), phare de rubis (réduit la menace autour de la base), balise,
