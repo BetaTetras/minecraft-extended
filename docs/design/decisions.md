@@ -52,6 +52,8 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
 | Boussole de vengeance qui pointe vers l'ennemi juré | « trop gadget » |
 | Second souffle incompatible avec Raccommodage | « tout le monde préférera raco » |
 | Enchantement « Prospection » (pioche qui indique le minerai proche) | « c'est trop cheaté » |
+| Enchantements 21 à 28 (Discorde, Chaînes, Écho, Rancune, Leurre, Lancer, Escalade, Surchauffe) | « aucun […] rien me convainc » |
+| Les 20 enchantements en « duels » (1 à 20), dont les 6 d'abord choisis : Onde de choc, Adrénaline, Roulade, Duelliste, Frénésie, Translocation | « aucun des 6 », après un premier « Les 6 conseillés » |
 | Élites « stats + traits aléatoires » comme seule identité | « trop générique, trop de mods le font déjà » |
 
 ## En pause
@@ -62,8 +64,6 @@ Ce fichier garde la trace des idées **gardées** et **refusées**, avec la rais
   carapace Diamant…).
 
 ## Idées proposées, en attente de réponse
-
-- 20 enchantements en « duels » : voir [idees-enchantements.md](idees-enchantements.md).
 
 - Gemmes d'événement (chaque événement donne sa gemme), surenchantement pendant l'éclipse, Filon vivant
   (boss caché dans un filon de rubis), treizième enchantement scellé lâché par le Dévoreur.

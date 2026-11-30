@@ -5,6 +5,7 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 ## 0.10.1 — Animation de Chargement
 - L’arme descend à vitesse constante, sans trembler ni sursauter.
 - Un coup reçu arrête l’animation, même si le clic droit reste maintenu.
+- README remis à jour (version actuelle et nom du fichier du mod).
 
 ## 0.10.0 — Retours d’essai
 - Chargement passe au **clic droit**, monte par paliers (un par niveau) ; l’arme se baisse avec un son à chaque palier, sans barre à l’écran.

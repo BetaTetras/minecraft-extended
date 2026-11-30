@@ -1,4 +1,6 @@
-# 20 idées d'enchantements (en attente de ton choix)
+# Idées d'enchantements refusées
+
+Aucune de ces idées n'est retenue : voir [decisions.md](decisions.md).
 
 Principe : sur chaque objet, les nouveaux enchantements sont **en concurrence** entre eux et avec ceux qui
 existent. On n'en garde qu'un par « duel », donc chaque choix a un prix. Les chiffres sont des
@@ -39,8 +41,18 @@ propositions. Coût de développement : S (petit), M (moyen), L (gros).
 | 19 | **Moisson féconde** | Houe | I-III | 15, 25 ou 35 % de chance de doubler la récolte d'un plant | Récolte plant par plant | Green Hand (rendement ou vitesse) | S |
 | 20 | **Grosse prise** | Canne à pêche | I-II | La pêche remonte plus souvent des trésors (+2 ou +4 %), mais un Noyé armé peut mordre à la place | Risque d'embuscade (5 ou 10 %) | Chance de la mer, Appât | M |
 
-## Ma recommandation
+## Deuxième série (21 à 28), refusée en entier
 
-Commencer par un lot qui crée de vrais duels dès le début : **8 Duelliste et 9 Frénésie** (duel ou horde),
-**2 Onde de choc et 3 Adrénaline** (face à Second souffle : trois façons de survivre), **4 Roulade**
-(face à Rapidité) et **13 Translocation** (la plus amusante).
+Celles-ci changent surtout
+**la façon de se battre ou de se déplacer**.
+
+| # | Nom | Objet | Niv. | Effet | Contrepartie / contre-jeu | En concurrence avec | Coût |
+|---|---|---|---|---|---|---|---|
+| 21 | **Discorde** | Arc, arbalète | I-III | Le monstre touché attaque les autres monstres pendant 4, 6 ou 8 s | Recharge 20 s ; sans effet sur les boss ; moitié moins long sur les élites | Traque, Ricochet | M |
+| 22 | **Chaînes** | Arbalète | I-III | Relie les deux prochains monstres touchés pendant 6 s : l'autre subit 30, 45 ou 60 % des dégâts du premier | Les deux doivent être à moins de 10 blocs ; il faut toucher deux fois | Discorde, Ricochet, Traque | M |
+| 23 | **Écho** | Épée | I-III | Une seconde après ton coup, il se répète au même endroit à 40, 60 ou 80 % | Ne touche que ce qui est encore (ou arrivé) à cet endroit | Duelliste, Frénésie, Affilage | M |
+| 24 | **Rancune** | Plastron | I-III | 20, 30 ou 40 % des dégâts reçus sont mis en réserve et ajoutés à ton prochain coup | Réserve perdue après 5 s, plafonnée à 10 dégâts | Second souffle, Onde de choc, Adrénaline | S |
+| 25 | **Leurre** | Plastron | I-II | S'accroupir deux fois laisse un double de toi qui attire les monstres 4 ou 6 s | Recharge 45 s ; les boss ne se font pas avoir | les autres enchantements de plastron | L |
+| 26 | **Lancer** | Hache | I-III | Clic droit : la hache part à 8, 12 ou 16 blocs et revient | Tu es désarmé pendant le vol ; 3 de durabilité par lancer. Existe déjà dans d'autres mods | Exécution | L |
+| 27 | **Escalade** | Bottes | I-II | Accroupi contre un mur : tu t'y accroches 3 ou 5 s, et tu peux sauter depuis la paroi | Retombe ensuite ; il faut toucher le sol pour recommencer | Bourrasque, Chute amortie | M |
+| 28 | **Surchauffe** | Pioche | I-III | Après 30, 24 ou 18 blocs minés à la suite, le suivant explose en 3×3×3 et laisse tomber les blocs | La chauffe retombe après 3 s de pause ; 10 de durabilité par explosion | Efficacité | M |
