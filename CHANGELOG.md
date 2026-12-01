@@ -2,6 +2,15 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.18.0 — Lot 6 : 6 nouveaux enchantements
+- **Pêche au trésor** (canne à pêche, I à III) : 5/10/15 % de prises remplacées par un rubis, un éclat d'écho ou un livre de la table en rubis (5 de durabilité en plus).
+- **Atterrissage en douceur** (élytres, I à III) : −25/−50/−75 % des dégâts quand on percute un mur en vol.
+- **Collectionneur** (armes, I) : butin dans l'inventaire et expérience directe.
+- **Gourmandise** (plastron, I à II) : blessé, l'expérience ramassée soigne ¼ ou ½ cœur par point.
+- **Absorption** (plastron, I à III) : explosions −40/−60/−80 %, puis une onde de choc au prochain coup reçu (4/6/8 dégâts, recul).
+- **Contre nature** (arc, I) : flèches droites sur 40 blocs, −15 % de dégâts ; Prémonition suit la ligne droite.
+- Tous les six : table en rubis, butin, livres de bibliothécaire et commerce.
+
 ## 0.17.2 — Lancée se charge comme un arc
 - **Lancée** : accroupi, on maintient le clic droit puis on relâche. L'arme se lève en arrière comme un trident, on est ralenti, et la puissance monte jusqu'à environ 1 s (rien sous 0,25 s).
 - La lance lancée vole droite, pointe vers l'avant, et se plante ainsi ; l'épée et la hache sont mieux orientées (pointe en avant une fois plantées).

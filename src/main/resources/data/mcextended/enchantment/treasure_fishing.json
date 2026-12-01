@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.mcextended.treasure_fishing"
+  },
+  "supported_items": "#minecraft:enchantable/fishing",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "exclusive_set": "#mcextended:exclusive_set/treasure_fishing"
+}

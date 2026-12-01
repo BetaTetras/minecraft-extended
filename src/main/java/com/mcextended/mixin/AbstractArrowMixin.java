@@ -4,15 +4,17 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mcextended.enchant.Ricochet;
+import com.mcextended.enchant.Unnatural;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Enchantement Ricochet. */
+/** Enchantements Ricochet et Contre nature. */
 @Mixin(AbstractArrow.class)
 public abstract class AbstractArrowMixin {
 	@WrapOperation(method = "onHitEntity", at = @At(value = "INVOKE",
@@ -30,6 +32,15 @@ public abstract class AbstractArrowMixin {
 	@ModifyReturnValue(method = "canHitEntity", at = @At("RETURN"))
 	private boolean mcextended$skipAlreadyHit(boolean original, Entity entity) {
 		return original && !Ricochet.alreadyHit((AbstractArrow) (Object) this, entity);
+	}
+
+	@Shadow
+	protected abstract boolean isInGround();
+
+	/** Contre nature : tout droit sur 40 blocs. */
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void mcextended$unnatural(CallbackInfo info) {
+		Unnatural.tick((AbstractArrow) (Object) this, this.isInGround());
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))

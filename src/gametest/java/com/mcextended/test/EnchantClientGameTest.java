@@ -75,8 +75,8 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(5);
 			if (ONLY_NEW) {
-				LOGGER.info("[mcextended-test] Seulement les tests du lot 5 (-PonlyNew)");
-				testLot5(context, server);
+				LOGGER.info("[mcextended-test] Seulement les tests du lot 6 (-PonlyNew)");
+				testLot6(context, server);
 				return;
 			}
 			testTable(context, server);
@@ -103,11 +103,12 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			testMegaJump(context, server);
 			testHotAir(context, server);
 			testLot5(context, server);
+			testLot6(context, server);
 		}
 		LOGGER.info("[mcextended-test] ENCHANTEMENTS : TOUS LES TESTS SONT PASSÉS");
 	}
 
-	/** Les tests du lot 5 (0.17.0) : lancés seuls avec {@code gradlew runClientGameTest -PonlyNew}. */
+	/** Les tests du lot 5 (0.17.0). */
 	private void testLot5(ClientGameTestContext context, TestServerContext server) {
 		testLot5Rules(server);
 		testThrowingCharge(context, server);
@@ -157,7 +158,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.DIAMOND_BOOTS),
 					new ItemStack(Items.CROSSBOW), new ItemStack(Items.TRIDENT),
 					new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_LEGGINGS),
-					new ItemStack(Items.ELYTRA), new ItemStack(Items.SHIELD))) {
+					new ItemStack(Items.ELYTRA), new ItemStack(Items.SHIELD), new ItemStack(Items.FISHING_ROD))) {
 				for (int attempt = 0; attempt < 30; attempt++) {
 					player.setExperienceLevels(60);
 					menu.getSlot(1).set(new ItemStack(Items.ECHO_SHARD, 8));
@@ -174,7 +175,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(menu.getSlot(1).getItem().getCount() == 5, "la 3e proposition doit coûter 3 éclats");
 				}
 			}
-			check(seen.size() == 33, "les 33 enchantements doivent pouvoir sortir, trouvé " + seen);
+			check(seen.size() == 39, "les 39 enchantements doivent pouvoir sortir, trouvé " + seen);
 
 			// La table normale ne doit jamais proposer les nouveaux.
 			EnchantmentMenu vanilla = new EnchantmentMenu(99, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level(mc), player.blockPosition()));
@@ -1743,6 +1744,323 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 		context.waitTicks(80);
 		check(context.computeOnClient(mc -> mc.player.isFallFlying()), "Affinité aérienne : le joueur doit planer");
 		return context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+	}
+
+	// ---------------------------------------------------------------- Lot 6 (0.18.0)
+
+	/** Les tests du lot 6 (0.18.0) : lancés seuls avec {@code gradlew runClientGameTest -PonlyNew}. */
+	private void testLot6(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		testLot6Rules(server);
+		testTreasureFishing(server);
+		testSoftLanding(server);
+		testCollector(context, server);
+		testGluttony(context, server);
+		testAbsorption(context, server);
+		testUnnatural(context, server);
+		LOGGER.info("[mcextended-test] LOT 6 : TOUS LES TESTS SONT PASSÉS");
+	}
+
+	private void testLot6Rules(TestServerContext server) {
+		server.runOnServer(mc -> {
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.TREASURE_FISHING, ModEnchantments.SOFT_LANDING,
+					ModEnchantments.COLLECTOR, ModEnchantments.GLUTTONY, ModEnchantments.ABSORPTION, ModEnchantments.UNNATURAL)) {
+				Holder<Enchantment> added = holder(mc, key);
+				check(added.is(ModEnchantments.RUBY_TABLE) && added.is(EnchantmentTags.ON_RANDOM_LOOT) && added.is(EnchantmentTags.TRADEABLE)
+						&& added.is(EnchantmentTags.ON_TRADED_EQUIPMENT) && !added.is(EnchantmentTags.IN_ENCHANTING_TABLE)
+						&& !added.is(EnchantmentTags.CURSE), key.identifier() + " : table en rubis, butin et commerce");
+			}
+			forbid(mc, ModEnchantments.TREASURE_FISHING, Enchantments.LUCK_OF_THE_SEA);
+			forbid(mc, ModEnchantments.SOFT_LANDING, ModEnchantments.AIR_AFFINITY);
+			forbid(mc, ModEnchantments.COLLECTOR, ModEnchantments.THROWING);
+			forbid(mc, ModEnchantments.GLUTTONY, Enchantments.MENDING, ModEnchantments.ABSORPTION);
+			forbid(mc, ModEnchantments.ABSORPTION, Enchantments.BLAST_PROTECTION, ModEnchantments.SECOND_WIND, ModEnchantments.GLUTTONY);
+			forbid(mc, ModEnchantments.UNNATURAL, Enchantments.MULTISHOT);
+			check(Enchantment.areCompatible(holder(mc, ModEnchantments.UNNATURAL), holder(mc, ModEnchantments.PREMONITION)),
+					"Contre nature reste compatible avec Prémonition");
+			Enchantment collector = holder(mc, ModEnchantments.COLLECTOR).value();
+			for (net.minecraft.world.item.Item item : List.of(Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.BOW, Items.CROSSBOW,
+					Items.TRIDENT, Items.IRON_SPEAR)) {
+				check(collector.isSupportedItem(new ItemStack(item)), "Collectionneur sur " + item);
+			}
+			check(!collector.isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE)), "Collectionneur : pas sur la pioche");
+			Enchantment unnatural = holder(mc, ModEnchantments.UNNATURAL).value();
+			check(unnatural.isSupportedItem(new ItemStack(Items.BOW)) && !unnatural.isSupportedItem(new ItemStack(Items.CROSSBOW)),
+					"Contre nature : arc seulement");
+			check(holder(mc, ModEnchantments.TREASURE_FISHING).value().isSupportedItem(new ItemStack(Items.FISHING_ROD)),
+					"Pêche au trésor : canne à pêche");
+			LOGGER.info("[mcextended-test] Lot 6 : obtention et incompatibilités OK");
+		});
+	}
+
+	private void testTreasureFishing(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			player.getInventory().clearContent();
+			int[] found = new int[2];
+			for (int enchanted = 0; enchanted < 2; enchanted++) {
+				ItemStack rod = new ItemStack(Items.FISHING_ROD);
+				rod.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 100000);
+				if (enchanted == 1) {
+					rod.enchant(holder(mc, ModEnchantments.TREASURE_FISHING), 3);
+				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, rod);
+				net.minecraft.world.entity.projectile.FishingHook hook = new net.minecraft.world.entity.projectile.FishingHook(player, level, 0, 0);
+				var table = mc.reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING);
+				for (int i = 0; i < 400; i++) {
+					var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+							.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, player.position())
+							.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, rod)
+							.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, hook)
+							.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
+					for (ItemStack drop : table.getRandomItems(params)) {
+						if (drop.is(com.mcextended.ruby.RubyContent.RUBY) || drop.is(Items.ECHO_SHARD)) {
+							found[enchanted]++;
+						}
+					}
+				}
+				if (enchanted == 1) {
+					int treasures = rod.getDamageValue() / com.mcextended.enchant.TreasureFishing.EXTRA_DURABILITY;
+					check(rod.getDamageValue() % 5 == 0 && treasures >= 30 && treasures <= 100,
+							"Pêche au trésor III : environ 15 % de trésors (60 sur 400), trouvé " + treasures);
+					check(found[1] > 0 && found[1] <= treasures, "Pêche au trésor : rubis et éclats d'écho parmi les trésors");
+					LOGGER.info("[mcextended-test] Pêche au trésor OK : {} trésors sur 400 (dont {} rubis ou éclats)", treasures, found[1]);
+				}
+				hook.discard();
+			}
+			check(found[0] == 0, "Pêche au trésor : rien sans l'enchantement");
+			player.getInventory().clearContent();
+		});
+	}
+
+	private void testSoftLanding(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack elytra = new ItemStack(Items.ELYTRA);
+			elytra.enchant(holder(mc, ModEnchantments.SOFT_LANDING), 2);
+			player.setItemSlot(EquipmentSlot.CHEST, elytra);
+			float wall = damage(mc, level(mc).damageSources().flyIntoWall(), 10.0F);
+			float fall = damage(mc, level(mc).damageSources().fall(), 10.0F);
+			player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+			float plain = damage(mc, level(mc).damageSources().flyIntoWall(), 10.0F);
+			check(Math.abs(wall - 5.0F) < 0.01F && Math.abs(fall - 10.0F) < 0.01F && Math.abs(plain - 10.0F) < 0.01F,
+					"Atterrissage en douceur II : choc 5 au lieu de 10, chute inchangée ; trouvé " + wall + ", " + fall + ", " + plain);
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player.setHealth(20.0F);
+			LOGGER.info("[mcextended-test] Atterrissage en douceur OK");
+		});
+	}
+
+	/** Vie perdue par le joueur (mis à 20 PV) pour ces dégâts. */
+	private static float damage(MinecraftServer mc, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		ServerPlayer player = player(mc);
+		player.setHealth(20.0F);
+		player.invulnerableTime = 0;
+		player.hurtServer(level(mc), source, amount);
+		return 20.0F - player.getHealth();
+	}
+
+	private void testCollector(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			toSurface(mc);
+			player.getInventory().clearContent();
+			player.setExperiencePoints(0);
+			player.setExperienceLevels(0);
+			hold(mc, Items.DIAMOND_SWORD, ModEnchantments.COLLECTOR, 1);
+			LivingEntity cow = spawn(mc, EntityType.COW);
+			cow.hurtServer(level, level.damageSources().playerAttack(player), 100.0F);
+			check(!cow.isAlive(), "Collectionneur : la vache doit mourir");
+			check(player.getInventory().countItem(Items.BEEF) >= 1, "Collectionneur : le bœuf doit être dans l'inventaire");
+			check(level.getEntitiesOfClass(ItemEntity.class, cow.getBoundingBox().inflate(3)).isEmpty(), "Collectionneur : rien au sol");
+			check(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, cow.getBoundingBox().inflate(3)).isEmpty()
+					&& player.totalExperience > 0, "Collectionneur : l'expérience arrive directement (" + player.totalExperience + ")");
+
+			// Inventaire plein : le butin tombe au sol.
+			for (int slot = 1; slot < 36; slot++) {
+				player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+			}
+			LivingEntity full = spawn(mc, EntityType.COW);
+			full.hurtServer(level, level.damageSources().playerAttack(player), 100.0F);
+			check(!level.getEntitiesOfClass(ItemEntity.class, full.getBoundingBox().inflate(3), item -> item.getItem().is(Items.BEEF)).isEmpty(),
+					"Collectionneur : ce qui ne rentre pas tombe au sol");
+			level.getEntitiesOfClass(ItemEntity.class, full.getBoundingBox().inflate(4)).forEach(Entity::discard);
+			level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, full.getBoundingBox().inflate(4)).forEach(Entity::discard);
+			player.getInventory().clearContent();
+
+			// Sans l'enchantement : butin au sol, comme d'habitude.
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+			LivingEntity plain = spawn(mc, EntityType.COW);
+			plain.hurtServer(level, level.damageSources().playerAttack(player), 100.0F);
+			check(player.getInventory().countItem(Items.BEEF) == 0
+					&& !level.getEntitiesOfClass(ItemEntity.class, plain.getBoundingBox().inflate(3)).isEmpty(),
+					"Collectionneur : sans l'enchantement, le butin reste au sol");
+			level.getEntitiesOfClass(ItemEntity.class, plain.getBoundingBox().inflate(4)).forEach(Entity::discard);
+			level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, plain.getBoundingBox().inflate(4)).forEach(Entity::discard);
+		});
+		// À l'arc : la flèche tue, le butin arrive aussi dans l'inventaire.
+		LivingEntity[] cow = new LivingEntity[1];
+		server.runOnServer(mc -> {
+			player(mc).getInventory().clearContent();
+			cow[0] = spawn(mc, EntityType.COW);
+			((Mob) cow[0]).setNoAi(true);
+			cow[0].setHealth(1.0F);
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(holder(mc, ModEnchantments.COLLECTOR), 1);
+			Arrow arrow = new Arrow(level(mc), player(mc), new ItemStack(Items.ARROW), bow);
+			Vec3 target = cow[0].getBoundingBox().getCenter();
+			arrow.setPos(target.x, target.y + 0.3, target.z + 2);
+			arrow.shoot(0, -0.1, -1, 2.0F, 0.0F);
+			level(mc).addFreshEntity(arrow);
+		});
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			check(!cow[0].isAlive() && player(mc).getInventory().countItem(Items.BEEF) >= 1, "Collectionneur à l'arc : bœuf dans l'inventaire");
+			player(mc).getInventory().clearContent();
+			level(mc).getEntitiesOfClass(Arrow.class, player(mc).getBoundingBox().inflate(10)).forEach(Entity::discard);
+			LOGGER.info("[mcextended-test] Collectionneur OK");
+		});
+	}
+
+	private void testGluttony(ClientGameTestContext context, TestServerContext server) {
+		int[] xpBefore = new int[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			// Pas de régénération naturelle pendant le test.
+			player.getFoodData().setFoodLevel(10);
+			player.getFoodData().setSaturation(0.0F);
+			xpBefore[0] = player.totalExperience;
+			ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			chest.enchant(holder(mc, ModEnchantments.GLUTTONY), 2);
+			player.setItemSlot(EquipmentSlot.CHEST, chest);
+			player.setHealth(10.0F);
+			player.takeXpDelay = 0;
+			level(mc).addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(level(mc), player.getX(), player.getY() + 0.5, player.getZ(), 3));
+		});
+		context.waitTicks(15);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			int gained = player.totalExperience - xpBefore[0];
+			check(Math.abs(player.getHealth() - 13.0F) < 0.01F && gained == 0,
+					"Gourmandise II : 3 points d'XP = 3 PV, pas d'XP ; trouvé " + player.getHealth() + " PV et " + gained + " XP");
+			ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			chest.enchant(holder(mc, ModEnchantments.GLUTTONY), 1);
+			player.setItemSlot(EquipmentSlot.CHEST, chest);
+			player.setHealth(19.0F);
+			int left = com.mcextended.enchant.Gluttony.heal(player, 5);
+			check(left == 3 && Math.abs(player.getHealth() - 20.0F) < 0.01F, "Gourmandise I : 2 points soignent 1 PV, 3 vont dans la barre ; reste " + left);
+			check(com.mcextended.enchant.Gluttony.heal(player, 4) == 4, "Gourmandise : à vie pleine, l'XP va dans la barre");
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player.getFoodData().setFoodLevel(20);
+			LOGGER.info("[mcextended-test] Gourmandise OK");
+		});
+	}
+
+	private void testAbsorption(ClientGameTestContext context, TestServerContext server) {
+		LivingEntity[] pig = new LivingEntity[1];
+		Vec3[] pigStart = new Vec3[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack chest = new ItemStack(Items.LEATHER_CHESTPLATE);
+			chest.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+					net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+			chest.enchant(holder(mc, ModEnchantments.ABSORPTION), 3);
+			player.setItemSlot(EquipmentSlot.CHEST, chest);
+		});
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			float lost = damage(mc, level.damageSources().explosion(null, null), 10.0F);
+			check(Math.abs(lost - 2.0F) < 0.01F, "Absorption III : explosion de 10 réduite à 2, trouvé " + lost);
+			check(com.mcextended.enchant.Absorption.isCharged(player), "Absorption : le plastron doit être chargé");
+			pig[0] = EntityType.PIG.spawn(level, player.blockPosition().east(2), EntitySpawnReason.COMMAND);
+			((Mob) pig[0]).setNoAi(true);
+			pigStart[0] = pig[0].position();
+			// Le coup suivant libère l'onde.
+			float hit = damage(mc, level.damageSources().generic(), 1.0F);
+			check(Math.abs(hit - 1.0F) < 0.01F, "Absorption : l'onde ne blesse pas le joueur, trouvé " + hit);
+			check(Math.abs(pig[0].getHealth() - 2.0F) < 0.01F, "Absorption III : 8 dégâts à 4 blocs, cochon à " + pig[0].getHealth());
+			check(!com.mcextended.enchant.Absorption.isCharged(player), "Absorption : la charge est consommée");
+			// Le cochon immobile (sans IA) ne bouge pas : on regarde l'élan reçu.
+			double moved = pig[0].getDeltaMovement().horizontalDistance();
+			check(moved > 1.0 && pig[0].getX() > player.getX(), "Absorption : fort recul vers l'extérieur attendu, élan " + moved);
+			pigStart[0] = new Vec3(moved, 0, 0);
+		});
+		server.runOnServer(mc -> {
+			double moved = pigStart[0].x;
+			pig[0].discard();
+			player(mc).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player(mc).setHealth(20.0F);
+			LOGGER.info("[mcextended-test] Absorption OK (élan de recul {})", moved);
+		});
+	}
+
+	private void testUnnatural(ClientGameTestContext context, TestServerContext server) {
+		Arrow[] arrows = new Arrow[3];
+		double[] startY = new double[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(holder(mc, ModEnchantments.UNNATURAL), 1);
+			startY[0] = player.getY() + 60;
+			double[] speeds = {1.0, 3.0};
+			for (int i = 0; i < 3; i++) {
+				Arrow arrow = new Arrow(level(mc), player, new ItemStack(Items.ARROW), i < 2 ? bow : new ItemStack(Items.BOW));
+				arrow.setPos(player.getX() + 3 * i, startY[0], player.getZ());
+				arrow.shoot(0, 0, -1, (float) (i < 2 ? speeds[i] : 1.0), 0.0F);
+				level(mc).addFreshEntity(arrow);
+				arrows[i] = arrow;
+			}
+			var source = level(mc).damageSources().arrow(arrows[0], player);
+			float damage = ModEnchantments.modifyDamage(spawn(mc, EntityType.IRON_GOLEM), source, 10.0F);
+			check(Math.abs(damage - 8.5F) < 0.01F, "Contre nature : −15 % de dégâts, trouvé " + damage);
+			level(mc).getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, player.getBoundingBox().inflate(3)).forEach(Entity::discard);
+		});
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			check(Math.abs(arrows[0].getY() - startY[0]) < 0.01 && arrows[0].isNoGravity(),
+					"Contre nature : la flèche va tout droit, dénivelé " + (arrows[0].getY() - startY[0]));
+			check(arrows[2].getY() < startY[0] - 1.0, "Sans Contre nature : la flèche retombe");
+			check(!arrows[1].isNoGravity() && arrows[1].getY() < startY[0] - 0.05
+					&& arrows[1].position().distanceTo(new Vec3(arrows[1].getX(), startY[0], player(mc).getZ() - 0.0)) > 0,
+					"Contre nature : après 40 blocs, la gravité revient");
+			for (Arrow arrow : arrows) {
+				arrow.discard();
+			}
+		});
+		// Prémonition suit la ligne droite.
+		LivingEntity[] golem = new LivingEntity[1];
+		server.runOnServer(mc -> {
+			player(mc).getInventory().clearContent();
+			golem[0] = golemInFront(mc, 30);
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(holder(mc, ModEnchantments.PREMONITION), 1);
+			bow.enchant(holder(mc, ModEnchantments.UNNATURAL), 1);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, bow);
+			player(mc).getInventory().add(new ItemStack(Items.ARROW, 4));
+		});
+		context.waitTicks(5);
+		int golemId = server.computeOnServer(mc -> golem[0].getId());
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(25);
+		boolean straight = context.computeOnClient(mc -> {
+			Entity target = com.mcextended.client.PremonitionClient.predictTarget(mc.player);
+			return target != null && target.getId() == golemId;
+		});
+		context.getInput().releaseKey(options -> options.keyUse);
+		check(straight, "Prémonition + Contre nature : la trajectoire droite vise le golem à 30 blocs");
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			check(golem[0].getHealth() < golem[0].getMaxHealth(), "Contre nature : la flèche droite touche le golem à 30 blocs");
+			golem[0].discard();
+			player(mc).getInventory().clearContent();
+			level(mc).getEntitiesOfClass(Arrow.class, player(mc).getBoundingBox().inflate(40)).forEach(Entity::discard);
+			LOGGER.info("[mcextended-test] Contre nature OK");
+		});
 	}
 
 	@SafeVarargs

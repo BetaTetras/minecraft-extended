@@ -6,6 +6,8 @@
 		"AbstractArrowMixin",
 		"BlockMixin",
 		"EnchantmentMenuMixin",
+		"EntityMixin",
+		"ExperienceOrbMixin",
 		"FoodPropertiesMixin",
 		"InventoryMixin",
 		"ItemStackMixin",

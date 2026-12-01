@@ -1,6 +1,7 @@
 package com.mcextended.client;
 
 import com.mcextended.enchant.ModEnchantments;
+import com.mcextended.enchant.Unnatural;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +53,10 @@ public final class PremonitionClient {
 	public static @Nullable Entity predictTarget(Player player) {
 		float speed = 0.0F;
 		boolean gravity = true;
+		double straight = 0.0;
 		if (player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem && hasPremonition(player.getUseItem())) {
+			// Contre nature : tout droit sur les 40 premiers blocs.
+			straight = Unnatural.has(player.getUseItem()) ? Unnatural.STRAIGHT_DISTANCE : 0.0;
 			float power = BowItem.getPowerForTime(player.getTicksUsingItem());
 			// En dessous, l'arc ne tire pas.
 			speed = power < 0.1F ? 0.0F : power * 3.0F;
@@ -72,7 +76,7 @@ public final class PremonitionClient {
 			return null;
 		}
 		return simulate(player, player.getEyePosition().subtract(0.0, 0.1, 0.0),
-				player.getLookAngle().scale(speed), gravity);
+				player.getLookAngle().scale(speed), gravity, straight);
 	}
 
 	private static boolean hasPremonition(ItemStack stack) {
@@ -80,8 +84,9 @@ public final class PremonitionClient {
 	}
 
 	/** Suit la flèche tick par tick (comme le jeu : déplacement, freinage de 1 %, chute de 0,05). */
-	private static @Nullable Entity simulate(Player player, Vec3 position, Vec3 velocity, boolean gravity) {
+	private static @Nullable Entity simulate(Player player, Vec3 position, Vec3 velocity, boolean gravity, double straight) {
 		Level level = player.level();
+		Vec3 start = position;
 		for (int tick = 0; tick < MAX_TICKS && position.y > level.getMinY(); tick++) {
 			Vec3 next = position.add(velocity);
 			HitResult block = level.clip(new ClipContext(position, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -106,7 +111,7 @@ public final class PremonitionClient {
 			}
 			position = next;
 			velocity = velocity.scale(0.99);
-			if (gravity) {
+			if (gravity && position.distanceToSqr(start) > straight * straight) {
 				velocity = velocity.subtract(0.0, 0.05, 0.0);
 			}
 		}

@@ -22,6 +22,12 @@
     "mcextended:monolith",
     "mcextended:premonition",
     "mcextended:fragility",
-    "mcextended:instability"
+    "mcextended:instability",
+    "mcextended:treasure_fishing",
+    "mcextended:soft_landing",
+    "mcextended:collector",
+    "mcextended:gluttony",
+    "mcextended:absorption",
+    "mcextended:unnatural"
   ]
 }

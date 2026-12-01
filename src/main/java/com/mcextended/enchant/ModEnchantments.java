@@ -8,6 +8,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,6 +66,14 @@ public final class ModEnchantments {
 	/** Malédictions : seulement dans le butin. */
 	public static final ResourceKey<Enchantment> FRAGILITY = key("fragility");
 	public static final ResourceKey<Enchantment> INSTABILITY = key("instability");
+	public static final ResourceKey<Enchantment> TREASURE_FISHING = key("treasure_fishing");
+	public static final ResourceKey<Enchantment> SOFT_LANDING = key("soft_landing");
+	public static final ResourceKey<Enchantment> COLLECTOR = key("collector");
+	public static final ResourceKey<Enchantment> GLUTTONY = key("gluttony");
+	public static final ResourceKey<Enchantment> ABSORPTION = key("absorption");
+	public static final ResourceKey<Enchantment> UNNATURAL = key("unnatural");
+	/** Atterrissage en douceur : dégâts de choc en vol en moins par niveau (0.25 = −25 %). */
+	public static final float SOFT_LANDING_PER_LEVEL = 0.25F;
 	/** Voracité : seulement sur le livre lâché par le Dévoreur des Profondeurs. */
 	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
 
@@ -95,6 +105,8 @@ public final class ModEnchantments {
 		HotAir.register();
 		Throwing.register();
 		Photosynthesis.register();
+		TreasureFishing.register();
+		Absorption.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
 				freeze(target, meleeLevel(source, FROST_ASPECT));
@@ -139,11 +151,18 @@ public final class ModEnchantments {
 		return 0;
 	}
 
-	/** Les enchantements qui changent les dégâts reçus : Chargement, Traque, Monolithe et Exécution. */
+	/** Les enchantements qui changent les dégâts reçus : Chargement, Traque, Monolithe, Absorption, Contre nature,
+	 * Atterrissage en douceur et Exécution. */
 	public static float modifyDamage(LivingEntity target, DamageSource source, float amount) {
 		amount = ChargedStrike.modifyDamage(source, amount);
 		amount = HuntersMark.modifyDamage(target, source, amount);
 		amount = Monolith.modifyDamage(target, source, amount);
+		amount = Absorption.modifyDamage(target, source, amount);
+		amount = Unnatural.modifyDamage(source, amount);
+		if (source.is(DamageTypes.FLY_INTO_WALL)) {
+			int soft = level(target.getItemBySlot(EquipmentSlot.CHEST), SOFT_LANDING);
+			amount *= 1.0F - SOFT_LANDING_PER_LEVEL * Math.min(soft, 3);
+		}
 		// Exécution : plus de dégâts sur une cible presque morte.
 		int level = meleeLevel(source, EXECUTION);
 		if (level > 0 && target.getHealth() <= target.getMaxHealth() * EXECUTION_THRESHOLD) {
