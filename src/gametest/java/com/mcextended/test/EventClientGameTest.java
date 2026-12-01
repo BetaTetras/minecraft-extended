@@ -3,6 +3,8 @@ package com.mcextended.test;
 import com.mcextended.elite.EliteManager;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.event.BreachEvent;
+import com.mcextended.client.DevourerRenderer;
+import com.mcextended.event.DevourerEntity;
 import com.mcextended.event.DevourerEvent;
 import com.mcextended.event.EventManager;
 import com.mcextended.event.EventSpawns;
@@ -310,6 +312,18 @@ public class EventClientGameTest implements FabricClientGameTest {
 		face(server, devourer.boss());
 		context.waitTicks(3);
 		context.takeScreenshot("event_6_devoreur");
+		// Son propre modèle : nouveau type d'entité, dessiné par son propre renderer sans planter.
+		server.runOnServer(mc -> check(devourer.boss().getType() == DevourerEntity.TYPE, "dévoreur : il doit être du type mcextended:devoreur"));
+		context.waitTicks(40);
+		check(context.computeOnClient(mc -> {
+			for (var entity : mc.level.entitiesForRendering()) {
+				if (entity.getType() == DevourerEntity.TYPE) {
+					return (Object) mc.getEntityRenderDispatcher().getRenderer(entity) instanceof DevourerRenderer;
+				}
+			}
+			return false;
+		}), "dévoreur : le client doit le voir avec son propre modèle");
+		LOGGER.info("[mcextended-test] Dévoreur : modèle mille-pattes affiché sans erreur");
 		server.runOnServer(mc -> devourer.boss().setHealth(300.0F));
 		context.waitTicks(12);
 		server.runOnServer(mc -> {

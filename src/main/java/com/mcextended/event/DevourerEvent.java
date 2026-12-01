@@ -41,7 +41,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -63,7 +62,7 @@ import net.minecraft.core.Holder;
  * <p>Prélude (1 minute, sans aucun message) : les minerais autour du joueur disparaissent un à un,
  * des battements de cœur, de la poussière qui tombe, l'obscurité… Puis il émerge.
  *
- * <p>Combat : un poisson d'argent colossal qui fait remonter des filons et les dévore pour se soigner
+ * <p>Combat : un mille-pattes cuirassé colossal (IA de poisson d'argent) qui fait remonter des filons et les dévore pour se soigner
  * (mine-les avant lui). Sous 60 % : il appelle sa couvée et jaillit sous tes pieds (le sol tremble
  * 1,5 seconde avant). Sous 30 % : il entre en rage.
  */
@@ -84,7 +83,7 @@ public class DevourerEvent extends WorldEvent {
 	private boolean darkened;
 	private long nextPreludeBite;
 	private long nextHeartbeat;
-	private Silverfish boss;
+	private DevourerEntity boss;
 	private int stage = 1;
 	private final List<BlockPos> veins = new ArrayList<>();
 	private long nextDevour;
@@ -207,7 +206,7 @@ public class DevourerEvent extends WorldEvent {
 		}
 		carve(spot.above(), 3);
 
-		boss = EntityType.SILVERFISH.create(level, EntitySpawnReason.TRIGGERED);
+		boss = DevourerEntity.TYPE.create(level, EntitySpawnReason.TRIGGERED);
 		if (boss == null) {
 			finish(false, null);
 			return;
@@ -489,7 +488,7 @@ public class DevourerEvent extends WorldEvent {
 		player.spawnAtLocation(level, new ItemStack(Items.TOTEM_OF_UNDYING));
 	}
 
-	public Silverfish boss() {
+	public DevourerEntity boss() {
 		return boss;
 	}
 

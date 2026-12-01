@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.11.0 : la table d’enchantement en rubis et ses 22 enchantements** (en plus du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.12.0 : le Dévoreur des Profondeurs a son propre modèle 3D** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -245,7 +245,8 @@ tout seuls… ne reste pas planté là.
 
 - **Conditions** : sous la couche 0 dans l'Overworld, avoir tué l'Ender Dragon, menace 70+. Toutes les 5 minutes passées là : 2 % de chance. Au plus une fois tous les 5 jours.
 - **Prélude (1 min, sans message)** : les minerais autour de toi disparaissent un à un, battements de cœur, poussière qui tombe, obscurité.
-- **Combat** : un poisson d'argent colossal (600 PV, armure 12). Il fait remonter des filons (diamant, émeraude, or, débris antiques) et **les dévore pour se soigner** : mine-les avant lui.
+- **Apparence** : un mille-pattes cuirassé géant (environ 7 blocs de long) avec son propre modèle : plaques de roche sombre semées d'éclats de minerais, une paire de pattes par segment qui avancent en vague, un corps qui ondule, deux grosses pinces qui claquent et s'ouvrent grand pour mordre, des antennes et des yeux violets qui brillent dans le noir.
+- **Combat** : un monstre colossal qui se bat comme un poisson d'argent (600 PV, armure 12, taille ×5 : boîte de collision de 2 × 1,5 blocs). Il fait remonter des filons (diamant, émeraude, or, débris antiques) et **les dévore pour se soigner** : mine-les avant lui.
 - **Sous 60 %** : il appelle sa couvée (poissons d'argent élites, roche infestée) et **jaillit sous tes pieds** (le sol tremble 1,5 s avant : écarte-toi).
 - **Sous 30 %** : rage (plus rapide, se soigne plus, obscurité).
 - **Récompense** : la **Mâchoire du Dévoreur** (pioche en netherite Efficacité VI, Fortune IV, Solidité V, Raccommodage), le **Cœur du Dévoreur** (clic droit : **+2 cœurs de vie pour toujours**), lingots de netherite, diamants, 2 pommes enchantées, un totem, beaucoup d'XP.
@@ -281,7 +282,7 @@ Textures :
 
 Il faut un JDK 21.
 
-- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.11.0.jar` ;
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.12.0.jar` ;
 - `gradlew runClient` : lance un Minecraft de test avec le mod ;
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 

@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.12.0 — Le Dévoreur prend forme
+- Le Dévoreur des Profondeurs n’est plus un poisson d’argent géant : il a son **propre modèle**, un mille-pattes cuirassé en roche sombre avec des éclats de minerais.
+- Ses pattes avancent en vague, son corps ondule, ses pinces claquent (et s’ouvrent grand pour mordre), ses yeux violets brillent dans le noir.
+- Combat, statistiques et récompenses inchangés.
+
 ## 0.11.0 — Mineur de veine, Discrétion et Lien d’âme
 - 3 nouveaux enchantements, à la table en rubis mais aussi en butin et chez les villageois.
 - **Mineur de veine** (pioche) mine toute une veine, **Discrétion** (jambières) te rend plus difficile à repérer, **Lien d’âme** garde ton équipement à la mort.

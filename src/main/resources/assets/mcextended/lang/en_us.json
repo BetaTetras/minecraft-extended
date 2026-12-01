@@ -125,6 +125,7 @@
 	"mcextended.event.eclipse.win": "The sun returns: the eclipse is over.",
 	"mcextended.event.eclipse.timeout": "The sun returns.",
 
+	"entity.mcextended.devoreur": "Devourer of the Depths",
 	"mcextended.event.devoreur": "The Devourer of the Depths",
 	"mcextended.event.devoreur.rising": "Something is rising from the depths…",
 	"mcextended.event.devoreur.start": "☠ The Devourer of the Depths has emerged!",
