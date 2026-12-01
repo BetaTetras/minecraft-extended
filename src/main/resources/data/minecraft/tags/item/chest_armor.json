@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_chestplate"
+    "mcextended:ruby_chestplate",
+    "mcextended:asterite_chestplate"
   ]
 }

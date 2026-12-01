@@ -2,6 +2,13 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.19.0 — Pluie de météorites et astérite
+- **Pluie d'étoiles filantes** : 10 % des nuits claires, des étoiles filantes toute la nuit. Pas un combat : elle ne bloque pas les autres événements.
+- **Météorite** : une pluie sur 4, une boule de feu s'écrase à 40-80 blocs du joueur. Explosion, puis une boule de roche météorique d'environ 9 blocs à moitié enfoncée, avec une colonne de fumée jusqu'à l'aube. Une sur 3 est vide ; les autres cachent 2 à 4 minerais d'astérite au cœur.
+- **Astérite** : 2 fragments par minerai, lingot = 4 fragments + 4 or, modèle d'amélioration dans les cités de l'End (12 % par coffre). Améliore l'équipement en diamant à la table de forge.
+- **Set en astérite** : armure entre le rubis et la netherite ; outils les plus solides du jeu (2500). Armure complète : insensible au feu et à la lave. Casque : vue claire sous la lave.
+- Commande : `/elite evenement meteorites` (météorite garantie au bout de 10 s).
+
 ## 0.18.1 — Arme lancée dessinée une seule fois
 - **Lancée** : l'arme lancée n'est plus dessinée deux fois en croix, mais une seule fois, comme le trident. Elle tourne autour de son axe de vol pour rester de face pour la caméra. Même orientation qu'avant : la lance vole droite, pointe en avant ; l'épée et la hache tournoient, puis se plantent pointe en avant.
 

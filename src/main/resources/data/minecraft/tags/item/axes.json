@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_axe"
+    "mcextended:ruby_axe",
+    "mcextended:asterite_axe"
   ]
 }

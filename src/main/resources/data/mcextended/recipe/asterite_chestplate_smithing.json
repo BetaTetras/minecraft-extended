@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mcextended:asterite_ingot",
+  "base": "minecraft:diamond_chestplate",
+  "result": {
+    "id": "mcextended:asterite_chestplate"
+  },
+  "template": "mcextended:asterite_upgrade_smithing_template"
+}

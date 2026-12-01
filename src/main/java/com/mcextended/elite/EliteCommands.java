@@ -62,12 +62,10 @@ public final class EliteCommands {
 		for (String id : EventManager.definitions().keySet()) {
 			root.then(Commands.literal(id).executes(ctx -> {
 				ServerPlayer player = ctx.getSource().getPlayerOrException();
-				if (EventManager.hasEvent(player)) {
-					ctx.getSource().sendFailure(Component.translatable("mcextended.command.event.already"));
-					return 0;
-				}
 				if (EventManager.start(id, player, true) == null) {
-					ctx.getSource().sendFailure(Component.translatable("mcextended.command.event.cannot_start." + id));
+					ctx.getSource().sendFailure(EventManager.hasEvent(player) && !"meteorites".equals(id)
+							? Component.translatable("mcextended.command.event.already")
+							: Component.translatable("mcextended.command.event.cannot_start." + id));
 					return 0;
 				}
 				ctx.getSource().sendSuccess(() -> Component.translatable("mcextended.command.event.started", Component.translatable("mcextended.event." + id)), true);

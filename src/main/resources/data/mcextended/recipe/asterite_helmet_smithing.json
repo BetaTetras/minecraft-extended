@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mcextended:asterite_ingot",
+  "base": "minecraft:diamond_helmet",
+  "result": {
+    "id": "mcextended:asterite_helmet"
+  },
+  "template": "mcextended:asterite_upgrade_smithing_template"
+}

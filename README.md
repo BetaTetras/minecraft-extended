@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.18.1 : l’arme lancée est dessinée une seule fois** (lot 6 en 0.18.0) (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.19.0 : pluie de météorites et équipement en astérite** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -247,6 +247,53 @@ Quand un monstre te tue, il devient ton **ennemi juré** :
 
 Si la règle `keep_inventory` est activée, il ne vole rien mais devient quand même ton ennemi juré.
 
+## Météorites et astérite
+
+### Pluie d'étoiles filantes
+
+Événement à part : **10 % de chance à chaque tombée d'une nuit claire** (sans pluie), à partir du 3e jour,
+sans condition de menace. Ce n'est pas un combat : il ne prend pas la place d'une horde ou d'un siège,
+et il touche toute la dimension. Toute la nuit, des étoiles filantes traversent le ciel (boss bar bleue
+jusqu'à l'aube).
+
+**Une pluie sur 4**, une **vraie météorite** tombe (environ une fois tous les 40 jours de jeu) :
+- une boule de feu descend du ciel pendant 5 secondes (annoncée dans le chat, avec sa direction) ;
+- elle s'écrase **entre 40 et 80 blocs du joueur**, jamais dans l'eau, jamais à moins de 48 blocs de son lit,
+  jamais dans un village ;
+- l'impact est une **explosion** (puissance 5, un peu moins qu'un creeper chargé) ;
+- il reste une **boule d'environ 9 blocs de large**, à moitié enfoncée : surtout de la **roche météorique**,
+  un peu de **roche météorique brûlante** (éclaire et brûle comme le magma), de basalte, d'obsidienne et
+  quelques minerais de fer, avec quelques flammes autour ;
+- **une météorite sur 3 est vide**. Les autres cachent **2 à 4 minerais d'astérite au cœur** : il faut creuser ;
+- une **colonne de fumée** la signale jusqu'à l'aube.
+
+### L'astérite
+
+- **Minerai d'astérite** : pioche en diamant minimum, très dur et résistant aux explosions (comme les débris
+  antiques). Donne **2 fragments d'astérite** (Toucher de soie : le minerai lui-même ; Fortune sans effet).
+- **Lingot d'astérite** = 4 fragments + 4 lingots d'or (comme la netherite).
+- **Modèle d'amélioration en astérite** : **12 % de chance dans chaque coffre de cité de l'End**. Se copie
+  comme celui de la netherite : modèle + pierre de l'End + 7 diamants = 2 modèles.
+- **Fabrication** : à la table de forge, modèle + pièce **en diamant** + 1 lingot d'astérite.
+  Le set complet (5 outils + 4 pièces d'armure) coûte 9 lingots, soit 36 fragments.
+- Tout l'équipement en astérite (et les fragments, lingots, minerai) **ne brûle pas** dans la lave.
+
+| | Rubis | **Astérite** | Netherite |
+|---|---|---|---|
+| Protection (armure complète) | 20 | **20** | 20 |
+| Solidité (armure complète) | 10 | **11** | 12 |
+| Résistance au recul | — | **20 %** | 40 % |
+| Durabilité (plastron) | 560 | **576** | 592 |
+| Enchantabilité de l'armure | 25 | **15** | 15 |
+| Bonus | +3 dégâts (armure complète) | **armure complète : insensible au feu et à la lave ; casque : vue claire sous la lave** | — |
+| Durabilité des outils | 1800 | **2500** (les plus solides) | 2031 |
+| Vitesse de minage | 10 | **10** | 9 |
+| Dégâts de l'épée / de la hache | 7,5 / 9,5 | **9 / 10** | 8 / 10 |
+
+**Insensible au feu** : avec les 4 pièces, aucun dégât de lave, de feu, de blocs en feu, de flèches enflammées
+ni de boules de feu, et on ne prend pas feu. **Le casque seul** permet de voir clair sous la lave
+(comme un spectateur), sans protéger de la chaleur.
+
 ## Événements aléatoires
 
 À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
@@ -352,7 +399,7 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
 - `/elite evoluer` : fait évoluer l'élite le plus proche (16 blocs).
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
-- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`). Les conditions de lit, de Nether et d'heure sont ignorées.
+- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
@@ -364,6 +411,7 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/elite/EliteRewards.java` : butin ;
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
+- `src/main/java/com/mcextended/meteor/MeteorContent.java` : stats de l'astérite et chance du modèle dans l'End ; `MeteorFall.java` : explosion, taille de la boule, minerais, chance d'être vide, distance de chute ; `event/MeteorShowerEvent.java` : chance de pluie et de météorite ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
 - `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
 - `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
@@ -374,7 +422,11 @@ Textures :
   skill `minecraft-textures` (voir plus bas) ;
 - le **minerai** est la deepslate de Minecraft avec des éclats de rubis (fragments du minerai de diamant
   recolorés et réarrangés), pour se fondre dans les mines comme les minerais vanilla ;
-- les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis.
+- les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis ;
+- l'**astérite** suit la même méthode en bleu nuit : outils et armure du diamant recolorés, lingot, fragment et
+  modèle d'amélioration recolorés depuis le lingot de fer, les débris de netherite et le modèle de netherite ;
+  la roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma, le minerai ajoute
+  des cristaux bleu glacé sur la roche météorique.
 
 ## Compiler et tester
 

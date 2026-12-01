@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_sword"
+    "mcextended:ruby_sword",
+    "mcextended:asterite_sword"
   ]
 }

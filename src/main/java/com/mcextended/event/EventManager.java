@@ -38,7 +38,7 @@ public final class EventManager {
 	private static final long GRACE_DAYS = 2;
 
 	/** Quand un événement peut se déclencher tout seul. */
-	public enum When { NIGHT, NOON }
+	public enum When { NIGHT, NOON, OWN_ROLL }
 
 	public record Definition(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {
 	}
@@ -60,6 +60,8 @@ public final class EventManager {
 		define("lune_de_sang", EventTier.TRES_RARE, 50, When.NIGHT, BloodMoonEvent::new);
 		define("revanche", EventTier.TRES_RARE, 30, When.NIGHT, RevengeEvent::new);
 		define("eclipse", EventTier.TRES_RARE, 50, When.NOON, EclipseEvent::new);
+		// Pas un combat : son propre tirage (10 % par nuit claire), voir rollMeteorShower.
+		define("meteorites", EventTier.RARE, 0, When.OWN_ROLL, MeteorShowerEvent::new);
 	}
 
 	private static void define(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {
@@ -92,10 +94,13 @@ public final class EventManager {
 	 */
 	public static WorldEvent start(String id, ServerPlayer player, boolean forced) {
 		Definition definition = DEFINITIONS.get(id);
-		if (definition == null || !(player.level() instanceof ServerLevel level) || hasEvent(player)) {
+		if (definition == null || !(player.level() instanceof ServerLevel level)) {
 			return null;
 		}
 		WorldEvent event = definition.factory().get();
+		if (event.exclusive() && hasEvent(player)) {
+			return null;
+		}
 		if (event.levelWide() && hasLevelWide(level, event.getClass())) {
 			return null;
 		}
@@ -130,7 +135,7 @@ public final class EventManager {
 
 	public static boolean hasEvent(ServerPlayer player) {
 		for (WorldEvent event : ACTIVE) {
-			if (!event.isFinished() && event.playerId().equals(player.getUUID())) {
+			if (!event.isFinished() && event.exclusive() && event.playerId().equals(player.getUUID())) {
 				return true;
 			}
 		}
@@ -190,6 +195,7 @@ public final class EventManager {
 		if (previous != null && level.getDayTime() / 24000L >= GRACE_DAYS) {
 			if (previous < 13000 && timeOfDay >= 13000) {
 				rollFor(level, When.NIGHT);
+				rollMeteorShower(level);
 			}
 			if (previous < 6000 && timeOfDay >= 6000) {
 				rollFor(level, When.NOON);
@@ -221,6 +227,23 @@ public final class EventManager {
 					break;
 				}
 			}
+		}
+	}
+
+	/** La pluie de météorites : 10 % de chance par nuit claire, sur un joueur au hasard (elle touche toute la dimension). */
+	private static void rollMeteorShower(ServerLevel level) {
+		RandomSource random = level.getRandom();
+		if (level.isRaining() || random.nextDouble() >= MeteorShowerEvent.CHANCE) {
+			return;
+		}
+		List<ServerPlayer> players = new ArrayList<>();
+		for (ServerPlayer player : level.players()) {
+			if (!player.isSpectator()) {
+				players.add(player);
+			}
+		}
+		if (!players.isEmpty()) {
+			start("meteorites", players.get(random.nextInt(players.size())), false);
 		}
 	}
 

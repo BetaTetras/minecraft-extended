@@ -8,6 +8,7 @@
 		"EntityRendererMixin",
 		"GuiGraphicsMixin",
 		"ItemInHandRendererMixin",
+		"LavaFogEnvironmentMixin",
 		"ItemInHandThrowMixin",
 		"MinecraftMixin",
 		"MultiPlayerGameModeMixin"
