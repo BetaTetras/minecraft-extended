@@ -11,13 +11,17 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
- * L'arme lancée (Lancée). L'objet est dessiné deux fois en croix (comme une flèche), pour se voir sous tous les
- * angles, la pointe dans le sens du vol. Une lance vole bien droite ; une épée ou une hache tourne sur elle-même
- * en vol, puis se plante pointe en avant.
+ * L'arme lancée (Lancée), dessinée une seule fois comme le trident, la pointe dans le sens du vol. L'objet est
+ * plat : on le fait tourner autour de son axe de vol pour qu'il soit toujours de face pour la caméra. Une lance
+ * vole bien droite ; une épée ou une hache tournoie en vol, puis se plante pointe en avant.
  */
 public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeapon, ThrownWeaponRenderer.State> {
 	private static final float SPIN_DEGREES_PER_TICK = 40.0F;
@@ -42,6 +46,31 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeapon, ThrownWea
 		return !weapon.is(ItemTags.SPEARS);
 	}
 
+	/** Direction du vol d'après les angles du projectile (inclinaison positive vers le haut). */
+	public static Vector3f forward(float yRot, float xRot) {
+		float yaw = yRot * Mth.DEG_TO_RAD;
+		float pitch = xRot * Mth.DEG_TO_RAD;
+		return new Vector3f(Mth.sin(yaw) * Mth.cos(pitch), Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
+	}
+
+	/**
+	 * L'orientation de l'objet : son axe X suit le vol, sa face (axe Z) regarde au mieux vers la caméra en
+	 * tournant seulement autour de l'axe de vol.
+	 */
+	public static Quaternionf facing(Vector3f forward, Vector3f toCamera) {
+		Vector3f normal = new Vector3f(toCamera).sub(new Vector3f(forward).mul(toCamera.dot(forward)));
+		if (normal.lengthSquared() < 1.0E-6F) {
+			// Caméra dans l'axe du vol : face à l'horizontale.
+			normal = new Vector3f(forward).cross(0.0F, 1.0F, 0.0F);
+			if (normal.lengthSquared() < 1.0E-6F) {
+				normal.set(0.0F, 0.0F, 1.0F);
+			}
+		}
+		normal.normalize();
+		Vector3f up = new Vector3f(normal).cross(forward).normalize();
+		return new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(forward).normalize(), up, normal));
+	}
+
 	@Override
 	public State createRenderState() {
 		return new State();
@@ -62,20 +91,16 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeapon, ThrownWea
 	@Override
 	public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
 		pose.pushPose();
-		// Comme une flèche : l'axe X local suit la direction du vol (cap puis inclinaison).
-		pose.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-		pose.mulPose(Axis.ZP.rotationDegrees(state.xRot - state.spin));
+		Vector3f toCamera = new Vector3f((float) (camera.pos.x - state.x), (float) (camera.pos.y - state.y), (float) (camera.pos.z - state.z));
+		pose.mulPose(facing(forward(state.yRot, state.xRot), toCamera));
+		// Épée et hache : elles tournoient dans le plan où on les voit.
+		pose.mulPose(Axis.ZP.rotationDegrees(-state.spin));
 		pose.scale(SCALE, SCALE, SCALE);
-		for (int copy = 0; copy < 2; copy++) {
-			pose.pushPose();
-			pose.mulPose(Axis.XP.rotationDegrees(90.0F * copy));
-			// La pointe (en haut à droite de la texture) sur l'axe X.
-			pose.mulPose(Axis.ZP.rotationDegrees(-45.0F));
-			// Le modèle « au sol » est décalé d'un huitième de bloc vers le haut : on le recentre.
-			pose.translate(0.0F, -0.125F, 0.0F);
-			state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-			pose.popPose();
-		}
+		// La pointe (en haut à droite de la texture) sur l'axe X.
+		pose.mulPose(Axis.ZP.rotationDegrees(-45.0F));
+		// Le modèle « au sol » est décalé d'un huitième de bloc vers le haut : on le recentre.
+		pose.translate(0.0F, -0.125F, 0.0F);
+		state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		pose.popPose();
 		super.submit(state, pose, collector, camera);
 	}

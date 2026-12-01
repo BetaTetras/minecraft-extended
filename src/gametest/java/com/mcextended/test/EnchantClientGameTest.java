@@ -1753,6 +1753,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 		server.runCommand("time set noon");
 		server.runCommand("weather clear");
 		testLot6Rules(server);
+		testThrownWeaponRender(context, server);
 		testTreasureFishing(server);
 		testSoftLanding(server);
 		testCollector(context, server);
@@ -1760,6 +1761,38 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 		testAbsorption(context, server);
 		testUnnatural(context, server);
 		LOGGER.info("[mcextended-test] LOT 6 : TOUS LES TESTS SONT PASSÉS");
+	}
+
+	/** 0.18.1 : l'arme lancée est dessinée une seule fois, pointe dans le sens du vol, de face pour la caméra. */
+	private void testThrownWeaponRender(ClientGameTestContext context, TestServerContext server) {
+		org.joml.Vector3f north = com.mcextended.client.ThrownWeaponRenderer.forward(180.0F, 0.0F);
+		check(north.distance(0.0F, 0.0F, -1.0F) < 1.0E-4F, "Lancée : direction du vol vers le nord, trouvé " + north);
+		org.joml.Vector3f up = com.mcextended.client.ThrownWeaponRenderer.forward(0.0F, 90.0F);
+		check(up.distance(0.0F, 1.0F, 0.0F) < 1.0E-4F, "Lancée : direction du vol vers le haut, trouvé " + up);
+		for (org.joml.Vector3f camera : List.of(new org.joml.Vector3f(5, 1, 2), new org.joml.Vector3f(0, 8, -3),
+				new org.joml.Vector3f(-4, -2, 0), new org.joml.Vector3f(0, 0, -6))) {
+			org.joml.Quaternionf rotation = com.mcextended.client.ThrownWeaponRenderer.facing(north, camera);
+			org.joml.Vector3f tip = rotation.transform(new org.joml.Vector3f(1, 0, 0));
+			org.joml.Vector3f face = rotation.transform(new org.joml.Vector3f(0, 0, 1));
+			check(tip.distance(north) < 1.0E-4F, "Lancée : la pointe suit le vol (" + tip + ")");
+			check(Math.abs(face.dot(north)) < 1.0E-4F && face.dot(camera) >= -1.0E-4F,
+					"Lancée : l'arme doit être de face pour la caméra " + camera + " (face " + face + ")");
+		}
+		// Une épée et une lance lancées sous les yeux du joueur : le rendu doit tourner sans erreur.
+		server.runOnServer(mc -> {
+			toSurface(mc);
+			for (net.minecraft.world.item.Item item : List.of(Items.DIAMOND_SWORD, Items.IRON_SPEAR)) {
+				com.mcextended.enchant.ThrownWeapon thrown = new com.mcextended.enchant.ThrownWeapon(level(mc), player(mc), new ItemStack(item), 5.0F);
+				thrown.setPos(player(mc).getX() + (item == Items.IRON_SPEAR ? 1.5 : -1.5), player(mc).getEyeY(), player(mc).getZ() - 4);
+				thrown.shoot(0, 0.3, -1, 0.3F, 0.0F);
+				level(mc).addFreshEntity(thrown);
+			}
+		});
+		context.waitTicks(30);
+		server.runOnServer(mc -> thrownWeapons(mc).forEach(com.mcextended.enchant.ThrownWeapon::giveBack));
+		context.waitTicks(2);
+		server.runOnServer(mc -> player(mc).getInventory().clearContent());
+		LOGGER.info("[mcextended-test] Lancée : rendu unique, pointe en avant, de face pour la caméra OK");
 	}
 
 	private void testLot6Rules(TestServerContext server) {

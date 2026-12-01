@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.18.1 — Arme lancée dessinée une seule fois
+- **Lancée** : l'arme lancée n'est plus dessinée deux fois en croix, mais une seule fois, comme le trident. Elle tourne autour de son axe de vol pour rester de face pour la caméra. Même orientation qu'avant : la lance vole droite, pointe en avant ; l'épée et la hache tournoient, puis se plantent pointe en avant.
+
 ## 0.18.0 — Lot 6 : 6 nouveaux enchantements
 - **Pêche au trésor** (canne à pêche, I à III) : 5/10/15 % de prises remplacées par un rubis, un éclat d'écho ou un livre de la table en rubis (5 de durabilité en plus).
 - **Atterrissage en douceur** (élytres, I à III) : −25/−50/−75 % des dégâts quand on percute un mur en vol.
