@@ -2,10 +2,12 @@ package com.mcextended.test;
 
 import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerContent;
+import com.mcextended.boss.DevourerEggBlock;
 import com.mcextended.boss.DevourerEntity;
 import com.mcextended.boss.DevourerHeadBlock;
 import com.mcextended.boss.DevourerNestPiece;
 import com.mcextended.boss.DevourerPartEntity;
+import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.world.phys.Vec3;
@@ -13,8 +15,10 @@ import com.mcextended.boss.DevourerRewards;
 import com.mcextended.client.DevourerRenderer;
 import com.mcextended.elite.EliteManager;
 import com.mcextended.enchant.ModEnchantments;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -74,11 +78,9 @@ public class BossClientGameTest implements FabricClientGameTest {
 			if (ONLY_NEW) {
 				testNest(context, server);
 				testWake(context, server);
-				testHitbox(context, server);
-				testEggsAlwaysThree(context, server);
-				testRegen(context, server);
-				testBurrowAnimation(context, server);
-				testRewards(context, server);
+				testBrood(context, server);
+				testBroodLimit(context, server);
+				testBossBar(context, server);
 			} else {
 				testSummon(server);
 				testNest(context, server);
@@ -89,14 +91,18 @@ public class BossClientGameTest implements FabricClientGameTest {
 				testBurrowAnimation(context, server);
 				testBrood(context, server);
 				testEggsAlwaysThree(context, server);
+				testBroodLimit(context, server);
 				testRegen(context, server);
 				testRenderer(context);
+				testBossBar(context, server);
 				testRewards(context, server);
 				testVoracity(context, server);
 				testHead(context, server);
 			}
 		}
-		testStructure(context);
+		if (!ONLY_NEW) {
+			testStructure(context);
+		}
 		LOGGER.info("[mcextended-test] TOUT LE BOSS EST PASSÉ");
 	}
 
@@ -499,11 +505,34 @@ public class BossClientGameTest implements FabricClientGameTest {
 			}
 			check(eggs.size() == DevourerEntity.EGGS, "ponte : 3 œufs attendus, trouvé " + eggs.size() + ", phase " + boss.get().phase() + " en " + boss.get().blockPosition().toShortString());
 		});
-		context.waitTicks(70);
+		// La ponte se termine, puis on l'empêche d'attaquer de nouveau pendant qu'on regarde les œufs.
+		context.waitTicks(20);
+		server.runOnServer(mc -> boss.get().setCooldown(HOLD));
+		// ~5 s : les œufs sont toujours là, et ne craquent pas encore.
+		context.waitTicks(80);
 		server.runOnServer(mc -> {
 			ServerLevel level = level(mc);
 			for (BlockPos pos : eggs) {
-				check(!level.getBlockState(pos).is(DevourerContent.EGG), "ponte : les œufs doivent éclore en 3 s");
+				check(level.getBlockState(pos).is(DevourerContent.EGG) && !level.getBlockState(pos).getValue(DevourerEggBlock.CRACKING),
+						"éclosion : à ~5 s, l'œuf doit être encore là et pas encore en train de craquer");
+			}
+		});
+		// ~6,1 s : dernière seconde, ils craquent.
+		context.waitTicks(18);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			for (BlockPos pos : eggs) {
+				check(level.getBlockState(pos).is(DevourerContent.EGG) && level.getBlockState(pos).getValue(DevourerEggBlock.CRACKING),
+						"éclosion : dans la dernière seconde, l'œuf doit craquer");
+			}
+			LOGGER.info("[mcextended-test] Éclosion : œufs encore là à ~6 s, et ils craquent dans la dernière seconde");
+		});
+		// ~7,4 s : éclos.
+		context.waitTicks(25);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			for (BlockPos pos : eggs) {
+				check(!level.getBlockState(pos).is(DevourerContent.EGG), "ponte : les œufs doivent éclore en ~7 s");
 			}
 			List<BabyDevourerEntity> babies = level.getEntitiesOfClass(BabyDevourerEntity.class, boss.get().getBoundingBox().inflate(20));
 			check(babies.size() == eggs.size(), "ponte : un bébé par œuf attendu, trouvé " + babies.size());
@@ -525,9 +554,165 @@ public class BossClientGameTest implements FabricClientGameTest {
 			check(!level.getBlockState(pos).is(DevourerContent.EGG), "œuf : cassé par le joueur");
 		});
 		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
-		context.waitTicks(70);
+		context.waitTicks(DevourerEggBlock.HATCH_TICKS + 10);
 		server.runOnServer(mc -> check(level(mc).getEntitiesOfClass(BabyDevourerEntity.class, boss.get().getBoundingBox().inflate(20)).isEmpty(),
 				"œuf : un œuf cassé ne doit pas éclore"));
+	}
+
+	/** Au plus 2 pontes ; ensuite il attend que tous ses bébés et ses œufs aient disparu, puis il peut repondre. */
+	private void testBroodLimit(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
+		context.waitTicks(3);
+		AtomicInteger eggsBefore = new AtomicInteger();
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			DevourerEntity devourer = boss.get();
+			devourer.setCooldown(HOLD);
+			check(devourer.canBrood(level), "limite : sans bébé ni œuf, il doit pouvoir pondre");
+			while (devourer.broods() < DevourerEntity.MAX_BROODS) {
+				devourer.layEggs(level);
+			}
+			check(!devourer.canBrood(level), "limite : après 2 pontes, il ne doit plus pouvoir pondre");
+			check(!devourer.availableAttacks(level, null).contains(DevourerEntity.Attack.BROOD), "limite : après 2 pontes, la ponte ne doit plus être choisie");
+			check(devourer.availableAttacks(level, null).size() == 2, "limite : il doit choisir une des 2 autres attaques");
+			eggsBefore.set(eggsAround(level, devourer).size());
+			devourer.startAttack(level, DevourerEntity.Attack.BROOD);
+		});
+		// Même forcée, la ponte ne donne aucun œuf de plus.
+		context.waitTicks(15);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			int now = eggsAround(level, boss.get()).size();
+			check(now == eggsBefore.get(), "limite : une 3e ponte ne doit pas pondre d'œuf (avant " + eggsBefore.get() + ", après " + now + ")");
+			LOGGER.info("[mcextended-test] Limite de ponte : 2 pontes ({} œufs), puis plus de ponte", now);
+		});
+		context.waitTicks(20);
+		// Un œuf éclot (le bébé est rattaché à lui), les autres sont cassés : il attend que le bébé meure.
+		AtomicReference<BabyDevourerEntity> baby = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			DevourerEntity devourer = boss.get();
+			devourer.setCooldown(HOLD);
+			List<BlockPos> eggs = eggsAround(level, devourer);
+			DevourerEggBlock.hatch(level, eggs.getFirst());
+			for (BlockPos pos : eggs.subList(1, eggs.size())) {
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			}
+			List<BabyDevourerEntity> babies = level.getEntitiesOfClass(BabyDevourerEntity.class, devourer.getBoundingBox().inflate(30));
+			check(babies.size() == 1, "limite : un seul bébé attendu, trouvé " + babies.size());
+			check(devourer.getUUID().equals(babies.getFirst().owner()), "limite : le bébé doit être rattaché à son Dévoreur");
+			baby.set(babies.getFirst());
+			check(devourer.offspring(level) == 1, "limite : il doit rester 1 descendant (le bébé), trouvé " + devourer.offspring(level));
+			check(!devourer.canBrood(level), "limite : tant qu'un bébé vit, il ne doit pas repondre");
+		});
+		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			DevourerEntity devourer = boss.get();
+			check(!baby.get().isAlive(), "limite : le bébé doit être mort");
+			check(devourer.canBrood(level), "limite : tous ses bébés et œufs ont disparu, il doit pouvoir repondre");
+			check(devourer.broods() == 0, "limite : le compteur de pontes doit repartir de zéro");
+			check(devourer.availableAttacks(level, null).contains(DevourerEntity.Attack.BROOD), "limite : la ponte doit de nouveau être possible");
+			int laid = devourer.layEggs(level);
+			check(laid == DevourerEntity.EGGS && devourer.canBrood(level), "limite : il doit repondre (1re ponte du nouveau tour)");
+			for (BlockPos pos : eggsAround(level, devourer)) {
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			}
+			LOGGER.info("[mcextended-test] Limite de ponte : reprise OK après la mort des bébés");
+		});
+	}
+
+	private static List<BlockPos> eggsAround(ServerLevel level, DevourerEntity devourer) {
+		List<BlockPos> eggs = new ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(devourer.blockPosition().offset(-10, -8, -10), devourer.blockPosition().offset(10, 8, 10))) {
+			if (level.getBlockState(pos).is(DevourerContent.EGG)) {
+				eggs.add(pos.immutable());
+			}
+		}
+		return eggs;
+	}
+
+	/**
+	 * La barre de boss n'apparaît jamais en double : près du boss, après une mort et une réapparition, et
+	 * après que son tronçon a été déchargé puis rechargé (on part très loin et on revient).
+	 */
+	private void testBossBar(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
+		server.runCommand("gamemode creative @a");
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			devourer.setCooldown(HOLD);
+			player(mc).teleportTo(devourer.getX() + 8, devourer.getY(), devourer.getZ());
+		});
+		context.waitTicks(20);
+		checkOneBar(context, server, "près du boss");
+
+		// Le scénario de l'auteur : il meurt près du boss et réapparaît loin (le jeu crée un nouvel objet joueur),
+		// le tronçon du Dévoreur est déchargé, puis il revient.
+		AtomicReference<Vec3> at = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			at.set(devourer.position());
+		});
+		server.runCommand("execute as @p at @e[type=mcextended:devoreur,limit=1] run spawnpoint @s ~3000 200 ~");
+		server.runCommand("kill @p");
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			mc.player.respawn();
+			mc.setScreen(null);
+		});
+		waitUntil(context, server, mc -> boss.get().isRemoved(), 2400);
+		server.runOnServer(mc -> {
+			check(player(mc).distanceToSqr(at.get()) > 1000.0 * 1000.0, "barre : le joueur doit réapparaître loin du boss");
+			check(boss.get().isRemoved(), "barre : le Dévoreur doit être déchargé quand on est loin");
+		});
+		context.waitTicks(5);
+		int away = clientBars(context);
+		check(away == 0, "barre : mort puis réapparu loin, plus aucune barre ne doit s'afficher, trouvé " + away);
+		LOGGER.info("[mcextended-test] Barre : mort, réapparu loin, Dévoreur déchargé, plus de barre affichée");
+
+		// On revient : il est rechargé, une seule barre et un seul Dévoreur.
+		server.runOnServer(mc -> player(mc).teleportTo(at.get().x + 8, at.get().y, at.get().z));
+		waitUntil(context, server, mc -> !devourers(level(mc)).isEmpty(), 1200);
+		context.waitTicks(40);
+		server.runOnServer(mc -> {
+			List<? extends DevourerEntity> all = devourers(level(mc));
+			check(all.size() == 1, "barre : un seul Dévoreur attendu après le retour, trouvé " + all.size());
+			boss.set(all.getFirst());
+			boss.get().setCooldown(HOLD);
+		});
+		checkOneBar(context, server, "après la mort, la réapparition loin et le retour");
+		server.runCommand("execute as @p at @s run spawnpoint @s ~ ~ ~");
+	}
+
+	private void checkOneBar(ClientGameTestContext context, TestServerContext server, String when) {
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			check(devourer.bossEvent().getPlayers().size() == 1 && devourer.bossEvent().getPlayers().contains(player(mc)),
+					"barre (" + when + ") : le joueur doit être le seul inscrit à la barre, trouvé " + devourer.bossEvent().getPlayers().size());
+			check(devourers(level(mc)).size() == 1, "barre (" + when + ") : un seul Dévoreur attendu, trouvé " + devourers(level(mc)).size());
+		});
+		int bars = clientBars(context);
+		check(bars == 1, "barre (" + when + ") : une seule barre visible attendue, trouvé " + bars);
+		LOGGER.info("[mcextended-test] Barre de boss {} : une seule barre, un seul Dévoreur", when);
+	}
+
+	private static List<? extends DevourerEntity> devourers(ServerLevel level) {
+		return level.getEntities(DevourerEntity.TYPE, DevourerEntity::isAlive);
+	}
+
+	/** Le nombre de barres de boss affichées à l'écran du joueur. */
+	private static int clientBars(ClientGameTestContext context) {
+		return context.computeOnClient(mc -> {
+			try {
+				Field events = BossHealthOverlay.class.getDeclaredField("events");
+				events.setAccessible(true);
+				return ((Map<?, ?>) events.get(mc.gui.getBossOverlay())).size();
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
 	}
 
 	private void testRegen(ClientGameTestContext context, TestServerContext server) {

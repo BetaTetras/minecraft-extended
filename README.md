@@ -254,7 +254,8 @@ aller chercher dès le début de la partie (aucune condition à remplir).
   émeraude et rubis y sont aussi, mais en quantité normale. Le nid et ses minerais restent après le combat.
 - **Le Dévoreur** y dort **enroulé sur lui-même**, immobile. Un seul par nid : une fois tué, il ne revient pas.
 - **Réveil** : quand un joueur (hors créatif/spectateur) s'approche à **moins de 15 blocs**, mine un **minerai
-  du nid**, ou le frappe. Il rugit, sa **barre de boss rouge** apparaît (visible jusqu'à 48 blocs).
+  du nid**, ou le frappe. Il rugit, sa **barre de boss rouge** apparaît (visible jusqu'à 48 blocs) ; une seule barre par Dévoreur,
+  retirée quand tu t'éloignes, meurs, te déconnectes ou changes de dimension.
 - **Apparence** : un mille-pattes cuirassé géant (environ 7 blocs de long) **rouge rubis** : plaques de rubis
   semées d'éclats de minerais, pattes qui avancent en vague, grosses pinces, antennes, **yeux ambre** qui
   brillent dans le noir. Ses **8 segments suivent le chemin de sa tête** : son corps se courbe dans les virages.
@@ -271,8 +272,11 @@ aller chercher dès le début de la partie (aucune condition à remplir).
     environ 1,75 s après, il **surgit** à cet endroit et **sort du sol en montant** (0,75 s). Resté dans la
     zone : **20 dégâts** et tu es projeté en l'air. Sorti à temps : rien ;
   - **Ponte** : il pond **toujours 3 œufs** (à 3 places différentes) qui se cassent en **un coup** ; s'ils ne sont pas cassés, ils **éclosent en
-    3 s** et libèrent chacun un **bébé Dévoreur** (petit mille-pattes, 10 PV, rapide, il fonce sur toi ;
-    jamais élite). Au plus 9 bébés en même temps.
+    7 s** et libèrent chacun un **bébé Dévoreur** (petit mille-pattes, 10 PV, rapide, il fonce sur toi ;
+    jamais élite). Pendant la **dernière seconde**, l'œuf **craque** (bruit de coquille, spores rouges) : dernier
+    moment pour le casser. **Au plus 2 pontes** : ensuite il ne pond plus tant que **tous** les bébés et œufs
+    qu'il a créés ne sont pas morts ou cassés ; il choisit alors une autre attaque. Quand il n'en reste plus,
+    il peut de nouveau pondre (2 fois au plus, et ainsi de suite).
 - **Régénération** : s'il est blessé, il va parfois **manger un minerai** du nid (le bloc disparaît) pour se
   soigner de **5 %** de sa vie (8 % en rage), **au plus un minerai toutes les 20 s**, et jamais sous terre.
   Il ne mange que les minerais qu'il peut atteindre (au sol ou en bas des parois). Mine-les avant lui !

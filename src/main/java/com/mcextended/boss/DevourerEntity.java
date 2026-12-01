@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -65,7 +66,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li><b>Charge</b> : il fonce, mord (Poison II 8 s), puis s'éloigne quelques secondes ;</li>
  *   <li><b>Enfouissement</b> : il disparaît sous terre, le sol tremble là où tu étais, puis il surgit ;</li>
- *   <li><b>Ponte</b> : 3 œufs qui éclosent en 3 s, chacun libère un bébé Dévoreur.</li>
+ *   <li><b>Ponte</b> : 3 œufs qui éclosent en 7 s, chacun libère un bébé Dévoreur. Au plus 2 pontes : ensuite il
+ *   attend que tous ses bébés (et ses œufs) soient morts ou cassés avant de pouvoir pondre à nouveau.</li>
  * </ul>
  * S'il est blessé, il va parfois manger un minerai du nid pour se soigner (au plus un toutes les 20 s).
  * Sous 30 % de vie : rage.
@@ -116,6 +118,8 @@ public class DevourerEntity extends Monster {
 	private static final float ERUPT_DAMAGE = 20.0F;
 	public static final int EGGS = 3;
 	private static final int MAX_BABIES = 9;
+	/** Au plus 2 pontes, puis il attend que tous ses bébés et œufs aient disparu. */
+	public static final int MAX_BROODS = 2;
 	private static final float RAGE_THRESHOLD = 0.3F;
 	/** 20 s minimum entre deux minerais mangés. */
 	public static final int REGEN_COOLDOWN = 20 * 20;
@@ -147,6 +151,12 @@ public class DevourerEntity extends Monster {
 	private @Nullable BlockPos retreatTo;
 	private int regenCooldown;
 	private int orbitDir = 1;
+	/** Pontes faites depuis que sa descendance a disparu pour la dernière fois. */
+	private int broods;
+	/** Ses œufs pas encore éclos (ceux qui ont été cassés sont oubliés au prochain comptage). */
+	private final List<BlockPos> eggs = new ArrayList<>();
+	/** Vrai s'il est né dans un nid (un nid n'a qu'un seul Dévoreur). */
+	private boolean fromNest;
 
 	/** Les points du corps : 0 = la tête (sa position), 1 à 8 = les segments. Calculés des deux côtés (serveur et client). */
 	private final Vec3[] joints = new Vec3[SEGMENTS + 1];
@@ -216,6 +226,11 @@ public class DevourerEntity extends Monster {
 		this.home = home.immutable();
 	}
 
+	/** Le Dévoreur du nid (sert à éviter qu'un même nid en ait deux). */
+	public void markFromNest() {
+		this.fromNest = true;
+	}
+
 	/** Il se réveille : rugissement, et il cible le joueur qui l'a dérangé. */
 	public void wakeUp(ServerLevel level, @Nullable Player player) {
 		if (!isDormant()) {
@@ -240,6 +255,11 @@ public class DevourerEntity extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (tickCount % 40 == 1 && isDuplicate(level)) {
+			// Un autre Dévoreur garde déjà ce nid : on n'en garde qu'un.
+			discard();
+			return;
+		}
 		bossEvent.setProgress(getHealth() / getMaxHealth());
 		if (tickCount % 10 == 0) {
 			updateBar(level);
@@ -295,11 +315,18 @@ public class DevourerEntity extends Monster {
 			cooldown = 40;
 			return;
 		}
-		Attack attack;
-		do {
-			attack = Attack.values()[random.nextInt(Attack.values().length)];
-		} while (attack == lastAttack);
-		startAttack(level, attack);
+		List<Attack> choices = availableAttacks(level, lastAttack);
+		startAttack(level, choices.get(random.nextInt(choices.size())));
+	}
+
+	/** Les attaques possibles : pas deux fois la même de suite, et pas de ponte s'il n'a pas le droit de pondre. */
+	public List<Attack> availableAttacks(ServerLevel level, @Nullable Attack last) {
+		List<Attack> choices = new ArrayList<>(List.of(Attack.values()));
+		choices.remove(last);
+		if (!canBrood(level)) {
+			choices.remove(Attack.BROOD);
+		}
+		return choices;
 	}
 
 	/**
@@ -547,7 +574,7 @@ public class DevourerEntity extends Monster {
 	// --- Attaque 3 : la ponte ---
 
 	private void brood(ServerLevel level) {
-		if (phaseTicks == 10) {
+		if (phaseTicks == 10 && canBrood(level)) {
 			layEggs(level);
 		}
 		if (phaseTicks >= 30) {
@@ -563,7 +590,11 @@ public class DevourerEntity extends Monster {
 		for (BlockPos pos : eggSpots(level, wanted)) {
 			level.setBlockAndUpdate(pos, DevourerContent.EGG.defaultBlockState());
 			level.sendParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 5, 0.2, 0.2, 0.2, 0.02);
+			eggs.add(pos.immutable());
 			laid++;
+		}
+		if (laid > 0) {
+			broods++;
 		}
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.TURTLE_LAY_EGG, SoundSource.HOSTILE, 3.0F, 0.5F);
 		return laid;
@@ -610,6 +641,36 @@ public class DevourerEntity extends Monster {
 			}
 		}
 		return chosen;
+	}
+
+	/**
+	 * Peut-il pondre ? Oui tant qu'il a fait moins de 2 pontes. Ensuite il doit attendre que tous ses bébés
+	 * soient morts et tous ses œufs éclos ou cassés : alors le compteur repart de zéro.
+	 */
+	public boolean canBrood(ServerLevel level) {
+		if (broods >= MAX_BROODS && offspring(level) == 0) {
+			broods = 0;
+		}
+		return broods < MAX_BROODS;
+	}
+
+	/** Le nombre de ses œufs encore en place et de ses bébés encore vivants. */
+	public int offspring(ServerLevel level) {
+		eggs.removeIf(pos -> level.isLoaded(pos) && !level.getBlockState(pos).is(DevourerContent.EGG));
+		UUID me = getUUID();
+		int babies = level.getEntitiesOfClass(BabyDevourerEntity.class, getBoundingBox().inflate(96.0),
+				baby -> baby.isAlive() && me.equals(baby.owner())).size();
+		return eggs.size() + babies;
+	}
+
+	/** Un de ses œufs éclot : il l'oublie, et le bébé comptera comme le sien. Renvoie faux si ce n'est pas son œuf. */
+	public boolean claimEgg(BlockPos pos) {
+		return eggs.remove(pos);
+	}
+
+	/** Le nombre de pontes faites depuis la dernière remise à zéro. */
+	public int broods() {
+		return broods;
 	}
 
 	// --- Régénération : il mange un minerai du nid ---
@@ -719,9 +780,18 @@ public class DevourerEntity extends Monster {
 		}
 	}
 
+	/**
+	 * La barre de vie : visible des joueurs vivants à moins de 48 blocs. Un joueur mort, déconnecté, parti dans
+	 * une autre dimension ou réapparu (le jeu crée alors un nouvel objet joueur) est retiré de la barre.
+	 */
 	private void updateBar(ServerLevel level) {
+		for (ServerPlayer player : new ArrayList<>(bossEvent.getPlayers())) {
+			if (player.isRemoved() || player.hasDisconnected() || !player.isAlive() || player.level() != level) {
+				bossEvent.removePlayer(player);
+			}
+		}
 		for (ServerPlayer player : level.players()) {
-			boolean show = !isDormant() && isAlive() && player.distanceToSqr(this) < BAR_RANGE * BAR_RANGE;
+			boolean show = !isDormant() && isAlive() && player.isAlive() && player.distanceToSqr(this) < BAR_RANGE * BAR_RANGE;
 			if (show && !bossEvent.getPlayers().contains(player)) {
 				bossEvent.addPlayer(player);
 			} else if (!show && bossEvent.getPlayers().contains(player)) {
@@ -732,6 +802,35 @@ public class DevourerEntity extends Monster {
 
 	public ServerBossEvent bossEvent() {
 		return bossEvent;
+	}
+
+	/** Le joueur ne voit plus l'entité (trop loin, mort, déconnecté, autre dimension) : on lui retire la barre. */
+	@Override
+	public void stopSeenByPlayer(ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		bossEvent.removePlayer(player);
+	}
+
+	/**
+	 * Appelé pour TOUTE disparition de l'entité, y compris quand son tronçon est déchargé (le jeu ne passe alors
+	 * pas par {@link #remove}). Sans ça, la barre restait affichée chez le joueur, et une deuxième apparaissait
+	 * quand le Dévoreur était rechargé (entité rechargée = nouvelle barre).
+	 */
+	@Override
+	public void onRemoval(RemovalReason reason) {
+		bossEvent.removeAllPlayers();
+		super.onRemoval(reason);
+	}
+
+	/** Un autre Dévoreur du même nid existe déjà (des deux, c'est toujours le même qui reste). */
+	private boolean isDuplicate(ServerLevel level) {
+		if (!fromNest || home == null) {
+			return false;
+		}
+		BlockPos nest = home;
+		UUID me = getUUID();
+		return !level.getEntitiesOfClass(DevourerEntity.class, new AABB(nest).inflate(HOME_RADIUS * 2.0),
+				other -> other != this && other.isAlive() && other.fromNest && nest.equals(other.home) && other.getUUID().compareTo(me) < 0).isEmpty();
 	}
 
 	public Phase phase() {
@@ -799,6 +898,9 @@ public class DevourerEntity extends Monster {
 		super.addAdditionalSaveData(output);
 		output.putBoolean("Dormant", isDormant());
 		output.storeNullable("Home", BlockPos.CODEC, home);
+		output.putBoolean("Nest", fromNest);
+		output.putInt("Broods", broods);
+		output.store("Eggs", BlockPos.CODEC.listOf(), List.copyOf(eggs));
 	}
 
 	@Override
@@ -807,6 +909,10 @@ public class DevourerEntity extends Monster {
 		setDormant(input.getBooleanOr("Dormant", false));
 		entityData.set(DATA_SINK, 0.0F);
 		home = input.read("Home", BlockPos.CODEC).orElse(null);
+		fromNest = input.getBooleanOr("Nest", false);
+		broods = input.getIntOr("Broods", 0);
+		eggs.clear();
+		eggs.addAll(input.read("Eggs", BlockPos.CODEC.listOf()).orElse(List.of()));
 		// S'il a été sauvegardé sous terre, il ressort.
 		setInvisible(false);
 		setInvulnerable(false);

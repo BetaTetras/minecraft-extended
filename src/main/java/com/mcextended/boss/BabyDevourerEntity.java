@@ -1,8 +1,10 @@
 package com.mcextended.boss;
 
 import com.mcextended.MinecraftExtended;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,6 +24,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Bébé Dévoreur : sort des œufs pondus par le Dévoreur. Un petit mille-pattes (même modèle que le grand),
@@ -38,9 +43,32 @@ public class BabyDevourerEntity extends Monster {
 					.clientTrackingRange(8)
 					.build(KEY));
 
+	/** Le Dévoreur qui a pondu son œuf (il ne repond pas tant que ses bébés sont en vie). */
+	private @Nullable UUID owner;
+
 	public BabyDevourerEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
 		xpReward = 3;
+	}
+
+	public @Nullable UUID owner() {
+		return owner;
+	}
+
+	public void setOwner(@Nullable UUID owner) {
+		this.owner = owner;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.storeNullable("Owner", UUIDUtil.CODEC, owner);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		owner = input.read("Owner", UUIDUtil.CODEC).orElse(null);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {

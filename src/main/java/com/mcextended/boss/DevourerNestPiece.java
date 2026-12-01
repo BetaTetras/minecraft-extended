@@ -163,6 +163,7 @@ public class DevourerNestPiece extends StructurePiece {
 		devourer.snapTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, RandomSource.create(seed).nextFloat() * 360.0F, 0.0F);
 		devourer.setDormant(true);
 		devourer.setHome(center);
+		devourer.markFromNest();
 		level.addFreshEntity(devourer);
 		return devourer;
 	}

@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.15.1 — Corrections du Dévoreur
+- **Ponte limitée** : au plus 2 pontes, puis il attend que tous ses bébés et œufs soient morts ou cassés avant de pondre à nouveau (il choisit une autre attaque en attendant).
+- **Œufs plus lents** : ils éclosent en **7 s** (au lieu de 3) et **craquent** pendant la dernière seconde.
+- **Barre de boss en double corrigée** : après une mort loin du nid puis un retour, une deuxième barre restait affichée.
+
 ## 0.15.0 — Un vrai combat contre le Dévoreur
 - **Nid bien plus grand** : une arène d'environ 35 blocs de large et 13 de haut, avec un grand sol plat pour se battre (mêmes minerais, en proportion).
 - **On le touche sur tout le corps** : chaque segment a sa boîte de collision, un coup sur la queue blesse le boss.

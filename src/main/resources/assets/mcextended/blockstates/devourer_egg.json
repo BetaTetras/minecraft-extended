@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "cracking=false": {
+      "model": "mcextended:block/devourer_egg"
+    },
+    "cracking=true": {
       "model": "mcextended:block/devourer_egg"
     }
   }
