@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.14.0 — Le nid devient une vraie structure
+- Le nid du Dévoreur est maintenant une **vraie structure** du monde, comme un village ou une cité antique : on peut le trouver avec `/locate structure mcextended:nid_devoreur`.
+- Toujours environ **un nid tous les 1 000 blocs**, sous la couche 0, dans tout l’Overworld, avec les mêmes minerais et **un seul Dévoreur endormi** par nid. Seules les zones pas encore explorées en auront.
+- Un tag de structure `mcextended:nids_devoreur` est prêt pour une future carte au trésor.
+
 ## 0.13.0 — Le Dévoreur devient un boss
 - Le Dévoreur des Profondeurs n’est **plus un événement aléatoire** : il **dort dans son nid**, une grande caverne très rare sous la couche 0, aux parois couvertes de minerais (charbon, fer, cuivre, redstone, or et lapis en double ; diamant, émeraude et rubis en quantité normale). Plus aucune condition pour le trouver.
 - Il se réveille quand on approche à 15 blocs ou qu’on mine un minerai du nid. Barre de boss **rouge**.

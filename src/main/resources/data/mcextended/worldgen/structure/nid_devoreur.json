@@ -1,0 +1,7 @@
+{
+  "type": "mcextended:nid_devoreur",
+  "biomes": "#mcextended:has_structure/nid_devoreur",
+  "spawn_overrides": {},
+  "step": "underground_decoration",
+  "terrain_adaptation": "none"
+}

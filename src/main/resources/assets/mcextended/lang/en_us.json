@@ -133,6 +133,7 @@
 	"entity.mcextended.bebe_devoreur": "Devourer Hatchling",
 	"block.mcextended.devourer_egg": "Devourer Egg",
 	"block.mcextended.devourer_head": "Devourer Head",
+	"structure.mcextended.nid_devoreur": "Devourer's Nest",
 	"enchantment.mcextended.voracity": "Voracity",
 	"mcextended.command.nest.created": "Devourer nest dug: the Devourer sleeps at %s %s %s.",
 	"mcextended.command.nest.failed": "Could not dig a nest here.",

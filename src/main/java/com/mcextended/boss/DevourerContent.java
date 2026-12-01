@@ -1,8 +1,6 @@
 package com.mcextended.boss;
 
 import com.mcextended.MinecraftExtended;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -12,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -22,10 +21,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
@@ -41,9 +39,14 @@ public final class DevourerContent {
 					.pushReaction(PushReaction.DESTROY));
 	public static final Item HEAD_ITEM = Items.registerBlock(HEAD, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1));
 
-	public static final Feature<NoneFeatureConfiguration> NEST = Registry.register(BuiltInRegistries.FEATURE,
-			MinecraftExtended.id("devourer_nest"), new DevourerNestFeature(NoneFeatureConfiguration.CODEC));
-	public static final ResourceKey<PlacedFeature> NEST_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, MinecraftExtended.id("devourer_nest"));
+	/** Le nid : une vraie structure, trouvable avec {@code /locate structure mcextended:nid_devoreur}. */
+	public static final StructurePieceType NEST_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
+			MinecraftExtended.id("nid_devoreur"), (StructurePieceType.ContextlessType) DevourerNestPiece::new);
+	public static final StructureType<DevourerNestStructure> NEST_STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			MinecraftExtended.id("nid_devoreur"), () -> DevourerNestStructure.CODEC);
+	public static final ResourceKey<Structure> NEST = ResourceKey.create(Registries.STRUCTURE, MinecraftExtended.id("nid_devoreur"));
+	/** Tag des nids, prêt pour une future carte au trésor. */
+	public static final TagKey<Structure> NESTS = TagKey.create(Registries.STRUCTURE, MinecraftExtended.id("nids_devoreur"));
 
 	private DevourerContent() {
 	}
@@ -51,8 +54,6 @@ public final class DevourerContent {
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(DevourerEntity.TYPE, DevourerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BabyDevourerEntity.TYPE, BabyDevourerEntity.createAttributes());
-		// Après les minerais, pour que rien ne vienne remplir le nid.
-		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_DECORATION, NEST_PLACED);
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.addAfter(Items.DRAGON_HEAD, HEAD_ITEM));
 		// Miner un minerai du nid réveille le Dévoreur endormi.
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
@@ -77,6 +78,7 @@ public final class DevourerContent {
 
 	/** Pour la commande de test : un nid sous les pieds du joueur. */
 	public static DevourerEntity generateNest(ServerLevel level, BlockPos center) {
-		return DevourerNestFeature.generate(level, center, level.getRandom());
+		DevourerNestPiece nest = new DevourerNestPiece(center, level.getRandom().nextLong(), level.getMinY());
+		return nest.place(level, nest.getBoundingBox());
 	}
 }

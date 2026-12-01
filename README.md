@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.13.0 : le Dévoreur des Profondeurs devient un vrai boss qui dort dans son nid** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.14.0 : le nid du Dévoreur des Profondeurs devient une vraie structure (trouvable avec `/locate`)** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -245,7 +245,9 @@ aller chercher dès le début de la partie (aucune condition à remplir).
 
 - **Le nid** : une grosse poche d'air souterraine (environ 20 blocs de large, forme irrégulière), **uniquement
   sous la couche 0** dans l'Overworld, dans tous les biomes. Très rare : environ **un nid tous les 1 000 blocs**
-  (1 chance sur 4 000 par tronçon de 16 × 16 blocs).
+  (une case de 64 × 64 tronçons, soit 1 024 blocs de côté, contient un nid). C'est une **vraie structure** :
+  `/locate structure mcextended:nid_devoreur` donne le plus proche. Seules les zones encore jamais explorées
+  peuvent en recevoir un.
 - **Les parois** sont couvertes de minerais (version ardoise des abîmes) en **génération ×2** : charbon, fer,
   cuivre, redstone, or et lapis sont **deux fois plus fréquents** que dans une grotte normale ; diamant,
   émeraude et rubis y sont aussi, mais en quantité normale. Le nid et ses minerais restent après le combat.
@@ -308,8 +310,8 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
-- `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestFeature.java` : forme et minerais du nid ; `DevourerRewards.java` : ses récompenses ;
-- `src/main/resources/data/mcextended/worldgen/placed_feature/devourer_nest.json` : rareté des nids (`"chance": 4000`).
+- `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (couches -48 à -14) ; `DevourerRewards.java` : ses récompenses ;
+- `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
 
 Textures :
 - la **gemme** (rubis taille carrée) et le **bloc** sont dessinés pour le mod ; leurs sources sont dans
@@ -323,7 +325,7 @@ Textures :
 
 Il faut un JDK 21.
 
-- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.13.0.jar` ;
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.14.0.jar` ;
 - `gradlew runClient` : lance un Minecraft de test avec le mod ;
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 

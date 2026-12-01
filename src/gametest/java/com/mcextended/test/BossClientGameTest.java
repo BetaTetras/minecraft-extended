@@ -4,6 +4,7 @@ import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerContent;
 import com.mcextended.boss.DevourerEntity;
 import com.mcextended.boss.DevourerHeadBlock;
+import com.mcextended.boss.DevourerNestPiece;
 import com.mcextended.boss.DevourerRewards;
 import com.mcextended.client.DevourerRenderer;
 import com.mcextended.elite.EliteManager;
@@ -19,6 +20,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +37,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +73,68 @@ public class BossClientGameTest implements FabricClientGameTest {
 			testRewards(context, server);
 			testVoracity(context, server);
 			testHead(context, server);
-			LOGGER.info("[mcextended-test] TOUT LE BOSS EST PASSÉ");
+		}
+		testStructure(context);
+		LOGGER.info("[mcextended-test] TOUT LE BOSS EST PASSÉ");
+	}
+
+	/** Dans un vrai monde (pas plat) : /locate trouve un nid, et le nid généré a sa poche, ses minerais et son Dévoreur endormi. */
+	private void testStructure(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("4242")).create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("gamemode creative @a");
+			server.runCommand("locate structure mcextended:nid_devoreur");
+			AtomicReference<BlockPos> found = new AtomicReference<>();
+			server.runOnServer(mc -> {
+				ServerLevel level = level(mc);
+				Holder<Structure> nest = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(DevourerContent.NEST);
+				check(nest.is(DevourerContent.NESTS), "structure : le nid doit être dans le tag nids_devoreur");
+				var result = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(nest), player(mc).blockPosition(), 100, false);
+				check(result != null, "structure : /locate doit trouver un nid");
+				found.set(result.getFirst());
+				LOGGER.info("[mcextended-test] /locate : nid trouvé en {} (à {} blocs)", result.getFirst().toShortString(),
+						(int) Math.sqrt(result.getFirst().distSqr(player(mc).blockPosition().atY(0))));
+			});
+
+			// On va voir sur place : le tronçon de départ se génère, on lit la pièce pour connaître le centre.
+			AtomicReference<BlockPos> center = new AtomicReference<>();
+			server.runOnServer(mc -> {
+				ServerLevel level = level(mc);
+				Structure nest = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValueOrThrow(DevourerContent.NEST);
+				StructureStart start = level.getChunk(found.get()).getStartForStructure(nest);
+				check(start != null && start.isValid(), "structure : le nid doit exister au point donné par /locate");
+				check(start.getPieces().size() == 1 && start.getPieces().getFirst() instanceof DevourerNestPiece, "structure : une seule pièce de nid attendue");
+				BlockPos c = ((DevourerNestPiece) start.getPieces().getFirst()).center();
+				check(c.getY() < 0, "structure : le nid doit être sous la couche 0, trouvé y=" + c.getY());
+				center.set(c);
+				player(mc).teleportTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+			});
+			waitUntil(context, server, mc -> !level(mc).getEntitiesOfClass(DevourerEntity.class, new AABB(center.get()).inflate(16)).isEmpty(), 600);
+			server.runOnServer(mc -> {
+				ServerLevel level = level(mc);
+				BlockPos home = center.get();
+				List<DevourerEntity> devourers = level.getEntitiesOfClass(DevourerEntity.class, new AABB(home).inflate(16));
+				check(devourers.size() == 1, "structure : un seul Dévoreur par nid attendu, trouvé " + devourers.size());
+				DevourerEntity devourer = devourers.getFirst();
+				check(devourer.isDormant(), "structure : le Dévoreur du nid doit dormir");
+				check(home.equals(devourer.home()), "structure : le Dévoreur doit connaître son nid");
+				int ores = 0;
+				for (BlockPos pos : BlockPos.betweenClosed(home.offset(-14, -6, -14), home.offset(14, 11, 14))) {
+					if (DevourerEntity.isEdibleOre(level.getBlockState(pos))) {
+						ores++;
+					}
+				}
+				int air = 0;
+				for (BlockPos pos : BlockPos.betweenClosed(home.offset(-10, -4, -10), home.offset(10, 6, 10))) {
+					if (level.getBlockState(pos).isAir()) {
+						air++;
+					}
+				}
+				check(ores >= 20, "structure : les parois doivent être couvertes de minerais, trouvé " + ores);
+				check(air >= 1500, "structure : une grosse poche d'air attendue, trouvé " + air);
+				LOGGER.info("[mcextended-test] Nid généré en {} : {} blocs d'air, {} minerais, Dévoreur endormi", home.toShortString(), air, ores);
+			});
 		}
 	}
 
