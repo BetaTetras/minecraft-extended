@@ -19,6 +19,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		DoubleJumpClient.register();
 		NightOwlClient.register();
 		LiftoffClient.register();
+		MegaJumpClient.register();
 		ChargedStrikeClient.register();
 		CooldownDisplay.register();
 		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);

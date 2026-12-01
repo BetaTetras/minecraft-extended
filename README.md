@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.15.0 : le Dévoreur des Profondeurs se bat mieux (nid plus grand, touché sur tout le corps, mouvements fluides, enfouissement visible, Mandibule)** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.16.0 : 4 nouveaux enchantements (Long bras, Méga saut, Légèreté, Air chaud)** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 26 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -56,7 +56,7 @@ Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérien
 - elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
 - elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
 
-Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion et Lien d’âme se trouvent aussi **ailleurs** : butin (coffres, pêche),
+Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion, Lien d’âme, Long bras, Méga saut, Légèreté et Air chaud se trouvent aussi **ailleurs** : butin (coffres, pêche),
 livres des bibliothécaires et équipement enchanté vendu par les villageois. Les autres ne viennent que
 de la table en rubis.
 
@@ -84,8 +84,12 @@ de la table en rubis.
 | Mineur de veine | Pioche | I à III | Casser un minerai casse jusqu'à 8, 16 ou 32 blocs du même minerai qui se touchent (pierre et ardoise des abîmes ensemble). Accroupi : un seul bloc. 1 durabilité par bloc. Rien avec une pioche trop faible pour ce minerai |
 | Discrétion | Jambières | I à III | Les monstres te repèrent de 20, 35 ou 50 % moins loin. Frapper annule l'effet 5 s. Sans effet sur le Warden et sur les ennemis jurés |
 | Lien d'âme | Tout objet avec une durabilité | I | L'objet reste avec toi à la mort, l'ennemi juré ne peut pas le voler. Chaque mort retire 25 % de la durabilité maximale ; s'il en reste moins, l'objet tombe à 1 sans casser. Sans coût si `keep_inventory` est activé |
+| Long bras | Pioche, pelle, hache | I à III | +1, +2 ou +3 blocs de portée **pour miner seulement** : au-delà de la portée normale, on ne pose rien et on n’ouvre rien |
+| Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son et « saute ! »), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
+| Légèreté | Épée, hache | I à III | Vitesse d’attaque +10, +20 ou +30 % |
+| Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion). Recharge de 5 minutes |
 
-**Temps de recharge** (Second souffle, Résonance, Envol) : passe la souris sur l'objet pour voir le temps
+**Temps de recharge** (Second souffle, Résonance, Envol, Méga saut, Air chaud) : passe la souris sur l'objet pour voir le temps
 restant ; une barre bleue se remplit aussi sur son icône.
 
 ### Incompatibilités
@@ -106,6 +110,10 @@ restant ; une barre bleue se remplit aussi sur son icône.
 | Mineur de veine | Fonderie |
 | Discrétion | Rapidité |
 | Lien d'âme | Raccommodage |
+| Long bras | Mineur de veine, Excavation, Timber |
+| Méga saut | Bourrasque, Chute amortie |
+| Légèreté | Chargement, Exécution, Affilage |
+| Air chaud | Envol (reste compatible avec Raccommodage) |
 
 ## Les mobs élites
 

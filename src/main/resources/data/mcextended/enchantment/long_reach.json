@@ -1,0 +1,35 @@
+{
+  "description": {
+    "translate": "enchantment.mcextended.long_reach"
+  },
+  "supported_items": "#mcextended:long_reach_tools",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#mcextended:exclusive_set/long_reach",
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "mcextended:enchantment.long_reach",
+        "attribute": "minecraft:block_interaction_range",
+        "operation": "add_value",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 1,
+          "per_level_above_first": 1
+        }
+      }
+    ]
+  }
+}

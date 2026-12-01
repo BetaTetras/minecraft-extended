@@ -1,0 +1,35 @@
+{
+  "description": {
+    "translate": "enchantment.mcextended.lightness"
+  },
+  "supported_items": "#mcextended:lightness_weapons",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#mcextended:exclusive_set/lightness",
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "mcextended:enchantment.lightness",
+        "attribute": "minecraft:attack_speed",
+        "operation": "add_multiplied_total",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.1,
+          "per_level_above_first": 0.1
+        }
+      }
+    ]
+  }
+}

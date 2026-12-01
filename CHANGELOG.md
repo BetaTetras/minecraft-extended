@@ -2,6 +2,13 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.16.0 — 4 nouveaux enchantements
+- **Long bras** (pioche, pelle, hache, I à III) : +1/+2/+3 blocs de portée, pour miner seulement.
+- **Méga saut** (bottes, I à II) : accroupi 3 s puis saut, environ 2 ou 3 blocs plus haut ; recharge 10 s.
+- **Légèreté** (épée, hache, I à III) : vitesse d’attaque +10/+20/+30 %.
+- **Air chaud** (élytres, I à III) : s’accroupir en vol plané donne une poussée de fusée courte, moyenne ou longue ; recharge 5 min.
+- Tous les quatre : table en rubis, butin, livres de bibliothécaire et commerce.
+
 ## 0.15.1 — Corrections du Dévoreur
 - **Ponte limitée** : au plus 2 pontes, puis il attend que tous ses bébés et œufs soient morts ou cassés avant de pondre à nouveau (il choisit une autre attaque en attendant).
 - **Œufs plus lents** : ils éclosent en **7 s** (au lieu de 3) et **craquent** pendant la dernière seconde.

@@ -31,6 +31,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -89,6 +90,10 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			testVeinMiner(server);
 			testDiscretion(context, server);
 			testSoulBond(context, server);
+			testLightness(context, server);
+			testLongReach(context, server);
+			testMegaJump(context, server);
+			testHotAir(context, server);
 		}
 		LOGGER.info("[mcextended-test] ENCHANTEMENTS : TOUS LES TESTS SONT PASSÉS");
 	}
@@ -146,7 +151,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(menu.getSlot(1).getItem().getCount() == 5, "la 3e proposition doit coûter 3 éclats");
 				}
 			}
-			check(seen.size() == 22, "les 22 enchantements doivent pouvoir sortir, trouvé " + seen);
+			check(seen.size() == 26, "les 26 enchantements doivent pouvoir sortir, trouvé " + seen);
 
 			// La table normale ne doit jamais proposer les nouveaux.
 			EnchantmentMenu vanilla = new EnchantmentMenu(99, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level(mc), player.blockPosition()));
@@ -187,7 +192,23 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			forbid(mc, ModEnchantments.VEIN_MINER, ModEnchantments.SMELTING);
 			forbid(mc, ModEnchantments.DISCRETION, ModEnchantments.SWIFTNESS);
 			forbid(mc, ModEnchantments.SOUL_BOND, Enchantments.MENDING);
-			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.VEIN_MINER, ModEnchantments.DISCRETION,
+			forbid(mc, ModEnchantments.LONG_REACH, ModEnchantments.VEIN_MINER, ModEnchantments.EXCAVATION, ModEnchantments.TIMBER);
+			forbid(mc, ModEnchantments.MEGA_JUMP, ModEnchantments.GUST, Enchantments.FEATHER_FALLING);
+			forbid(mc, ModEnchantments.LIGHTNESS, ModEnchantments.CHARGED_STRIKE, ModEnchantments.EXECUTION, Enchantments.SWEEPING_EDGE);
+			forbid(mc, ModEnchantments.HOT_AIR, ModEnchantments.LIFTOFF);
+			check(Enchantment.areCompatible(holder(mc, ModEnchantments.HOT_AIR), holder(mc, Enchantments.MENDING)),
+					"Air chaud reste compatible avec Raccommodage");
+			for (var pair : List.of(List.of(Items.DIAMOND_PICKAXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_AXE), List.of(Items.DIAMOND_HOE, Items.DIAMOND_SWORD))) {
+				for (net.minecraft.world.item.Item tool : pair) {
+					boolean supported = holder(mc, ModEnchantments.LONG_REACH).value().isSupportedItem(new ItemStack(tool));
+					check(supported == (pair.size() == 3), "Long bras sur " + tool + " : " + supported);
+				}
+			}
+			check(holder(mc, ModEnchantments.LIGHTNESS).value().isSupportedItem(new ItemStack(Items.DIAMOND_AXE))
+					&& !holder(mc, ModEnchantments.LIGHTNESS).value().isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE)),
+					"Légèreté : épée et hache seulement");
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.LONG_REACH, ModEnchantments.MEGA_JUMP,
+					ModEnchantments.LIGHTNESS, ModEnchantments.HOT_AIR, ModEnchantments.VEIN_MINER, ModEnchantments.DISCRETION,
 					ModEnchantments.SOUL_BOND, ModEnchantments.LIFTOFF, ModEnchantments.CHARGED_STRIKE,
 					ModEnchantments.PARRY, ModEnchantments.NIGHT_OWL, ModEnchantments.SWIFTNESS,
 					ModEnchantments.RESONANCE, ModEnchantments.HUNTERS_MARK)) {
@@ -921,6 +942,210 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			LOGGER.info("[mcextended-test] Lien d'âme OK");
 		});
 		context.setScreen(() -> null);
+	}
+
+	private void testLightness(ClientGameTestContext context, TestServerContext server) {
+		for (net.minecraft.world.item.Item weapon : List.of(Items.DIAMOND_SWORD, Items.DIAMOND_AXE)) {
+			server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon)));
+			context.waitTicks(3);
+			double base = server.computeOnServer(mc -> player(mc).getAttributeValue(Attributes.ATTACK_SPEED));
+			for (int level = 1; level <= 3; level++) {
+				int lvl = level;
+				server.runOnServer(mc -> hold(mc, weapon, ModEnchantments.LIGHTNESS, lvl));
+				context.waitTicks(3);
+				double speed = server.computeOnServer(mc -> player(mc).getAttributeValue(Attributes.ATTACK_SPEED));
+				check(Math.abs(speed / base - (1 + 0.1 * lvl)) < 0.001,
+						"Légèreté " + lvl + " (" + weapon + ") : +" + 10 * lvl + " % attendus, trouvé " + speed / base);
+			}
+		}
+		server.runOnServer(mc -> player(mc).getInventory().clearContent());
+		LOGGER.info("[mcextended-test] Légèreté OK");
+	}
+
+	private void testLongReach(ClientGameTestContext context, TestServerContext server) {
+		BlockPos[] targets = new BlockPos[2];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			player.teleportTo(level(mc), Math.floor(player.getX()) + 0.5, player.getY(), Math.floor(player.getZ()) + 0.5, Set.of(), 180.0F, 0.0F, true);
+		});
+		server.runCommand("execute at @a run fill ~-3 ~ ~-9 ~3 ~4 ~-1 air");
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			BlockPos eye = BlockPos.containing(player.getEyePosition());
+			targets[0] = eye.north(7);
+			targets[1] = eye.north(3).east();
+			level(mc).setBlockAndUpdate(targets[0], Blocks.STONE.defaultBlockState());
+			level(mc).setBlockAndUpdate(targets[1], Blocks.STONE.defaultBlockState());
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+		});
+		context.waitTicks(5);
+		check(!aimsAt(context, targets[0]), "Long bras : sans enchantement, le bloc à 7 blocs est trop loin");
+		server.runOnServer(mc -> {
+			hold(mc, Items.DIAMOND_PICKAXE, ModEnchantments.LONG_REACH, 3);
+			player(mc).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT, 4));
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(Math.abs(player.blockInteractionRange() - 7.5) < 0.001, "Long bras III : portée 7,5 attendue, trouvé " + player.blockInteractionRange());
+			// Côté serveur : le bloc proche s'utilise, le bloc lointain non.
+			ItemStack dirt = player.getOffhandItem();
+			InteractionResult far = player.gameMode.useItemOn(player, level(mc), dirt, InteractionHand.OFF_HAND,
+					new BlockHitResult(Vec3.atCenterOf(targets[0]).add(0, 0, 0.5), Direction.SOUTH, targets[0], false));
+			check(!far.consumesAction() && level(mc).getBlockState(targets[0].south()).isAir(), "Long bras : pas de pose au-delà de la portée normale");
+			InteractionResult near = player.gameMode.useItemOn(player, level(mc), dirt, InteractionHand.OFF_HAND,
+					new BlockHitResult(Vec3.atCenterOf(targets[1]).add(0, 0, 0.5), Direction.SOUTH, targets[1], false));
+			check(near.consumesAction() && level(mc).getBlockState(targets[1].south()).is(Blocks.DIRT), "Long bras : la pose reste normale de près");
+			level(mc).setBlockAndUpdate(targets[1].south(), Blocks.AIR.defaultBlockState());
+			level(mc).setBlockAndUpdate(targets[1], Blocks.AIR.defaultBlockState());
+			player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DIRT, 4));
+		});
+		context.waitTicks(3);
+		check(aimsAt(context, targets[0]), "Long bras III : le bloc à 7 blocs doit être visé");
+		// Clic droit pour de vrai : rien n'est posé.
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(5);
+		server.runOnServer(mc -> check(level(mc).getBlockState(targets[0].south()).isAir()
+				&& player(mc).getOffhandItem().getCount() == 4, "Long bras : le clic droit lointain ne doit rien poser"));
+		// Clic gauche maintenu : le bloc lointain se mine.
+		context.getInput().holdKey(options -> options.keyAttack);
+		context.waitTicks(40);
+		context.getInput().releaseKey(options -> options.keyAttack);
+		server.runOnServer(mc -> {
+			check(level(mc).getBlockState(targets[0]).isAir(), "Long bras : le bloc à 7 blocs doit se miner");
+			player(mc).getInventory().clearContent();
+			level(mc).getEntitiesOfClass(ItemEntity.class, player(mc).getBoundingBox().inflate(10)).forEach(Entity::discard);
+		});
+		LOGGER.info("[mcextended-test] Long bras OK");
+	}
+
+	private static boolean aimsAt(ClientGameTestContext context, BlockPos pos) {
+		return context.computeOnClient(mc -> mc.hitResult instanceof BlockHitResult hit
+				&& hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(pos));
+	}
+
+	private void testMegaJump(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("execute at @a run fill ~-2 ~ ~-2 ~2 ~8 ~2 air");
+		server.runOnServer(mc -> {
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.MEGA_JUMP), 2);
+			player(mc).setItemSlot(EquipmentSlot.FEET, boots);
+			player(mc).setHealth(20.0F);
+		});
+		context.waitTicks(10);
+		double shortCharge = crouchJump(context, 25);
+		check(shortCharge < 1.4, "Méga saut : rien avant 3 s accroupi, trouvé " + shortCharge);
+		double level2 = crouchJump(context, 65);
+		check(Math.abs(level2 - 4.25) < 0.4, "Méga saut II : environ 4,25 blocs attendus, trouvé " + level2);
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			check(player(mc).getHealth() == 20.0F, "Méga saut : pas de dégâts de chute, PV " + player(mc).getHealth());
+			check(Cooldowns.MEGA_JUMP.remaining(player(mc)) > 0, "Méga saut : recharge attendue");
+		});
+		double cooling = crouchJump(context, 65);
+		check(cooling < 1.4, "Méga saut : pas de second méga saut pendant la recharge, trouvé " + cooling);
+		server.runOnServer(mc -> {
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.MEGA_JUMP), 1);
+			player(mc).setItemSlot(EquipmentSlot.FEET, boots);
+			player(mc).removeAttached(Cooldowns.MEGA_JUMP.readyAt());
+		});
+		context.waitTicks(10);
+		double level1 = crouchJump(context, 65);
+		check(Math.abs(level1 - 3.25) < 0.4, "Méga saut I : environ 3,25 blocs attendus, trouvé " + level1);
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			long left = Cooldowns.MEGA_JUMP.remaining(player(mc));
+			// 3 s se sont écoulées depuis le saut.
+			check(left > 120 && left <= 140, "Méga saut : recharge de 10 s, reste " + left);
+			player(mc).setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Méga saut OK : court {}, II {}, recharge {}, I {}", shortCharge, level2, cooling, level1);
+	}
+
+	/** Reste accroupi {@code ticks}, saute et renvoie la hauteur atteinte. */
+	private static double crouchJump(ClientGameTestContext context, int ticks) {
+		context.waitTicks(10);
+		double start = context.computeOnClient(mc -> mc.player.getY());
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(ticks);
+		context.getInput().holdKey(options -> options.keyJump);
+		context.waitTicks(2);
+		context.getInput().releaseKey(options -> options.keyJump);
+		context.getInput().releaseKey(options -> options.keyShift);
+		double best = 0;
+		for (int tick = 0; tick < 40; tick++) {
+			context.waitTick();
+			best = Math.max(best, context.computeOnClient(mc -> mc.player.getY()) - start);
+		}
+		return best;
+	}
+
+	private void testHotAir(ClientGameTestContext context, TestServerContext server) {
+		double[] start = new double[3];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack elytra = new ItemStack(Items.ELYTRA);
+			elytra.enchant(holder(mc, ModEnchantments.HOT_AIR), 2);
+			player.setItemSlot(EquipmentSlot.CHEST, elytra);
+			player.setHealth(20.0F);
+			start[0] = player.getX();
+			start[1] = player.getY();
+			start[2] = player.getZ();
+			// Accroupi au sol : rien.
+			player.setShiftKeyDown(true);
+		});
+		context.waitTicks(3);
+		server.runOnServer(mc -> {
+			player(mc).setShiftKeyDown(false);
+			check(Cooldowns.HOT_AIR.remaining(player(mc)) == 0, "Air chaud : rien hors du vol plané");
+			player(mc).teleportTo(level(mc), start[0], start[1] + 60, start[2], Set.of(), 180.0F, -10.0F, true);
+		});
+		context.waitTicks(8);
+		context.runOnClient(mc -> {
+			if (mc.player.tryToStartFallFlying()) {
+				mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(mc.player,
+						net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+			}
+		});
+		context.waitTicks(5);
+		check(server.computeOnServer(mc -> player(mc).isFallFlying()), "Air chaud : le joueur doit planer");
+		double before = context.computeOnClient(mc -> mc.player.getDeltaMovement().length());
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(3);
+		context.getInput().releaseKey(options -> options.keyShift);
+		server.runOnServer(mc -> {
+			List<net.minecraft.world.entity.projectile.FireworkRocketEntity> rockets = level(mc).getEntitiesOfClass(
+					net.minecraft.world.entity.projectile.FireworkRocketEntity.class, player(mc).getBoundingBox().inflate(4));
+			check(rockets.size() == 1, "Air chaud : une poussée attendue, trouvé " + rockets.size());
+			var fireworks = rockets.getFirst().getItem().get(net.minecraft.core.component.DataComponents.FIREWORKS);
+			check(fireworks != null && fireworks.flightDuration() == 2 && fireworks.explosions().isEmpty(),
+					"Air chaud II : poussée de durée 2 sans explosion, trouvé " + fireworks);
+			check(Cooldowns.HOT_AIR.remaining(player(mc)) > 5 * 60 * 20 - 20, "Air chaud : recharge de 5 min");
+		});
+		context.waitTicks(12);
+		double boosted = context.computeOnClient(mc -> mc.player.getDeltaMovement().length());
+		check(boosted > before + 0.5, "Air chaud : le joueur doit accélérer, " + before + " puis " + boosted);
+		context.waitTicks(40);
+		// Pendant la recharge : plus rien.
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(3);
+		context.getInput().releaseKey(options -> options.keyShift);
+		server.runOnServer(mc -> {
+			check(level(mc).getEntitiesOfClass(net.minecraft.world.entity.projectile.FireworkRocketEntity.class,
+					player(mc).getBoundingBox().inflate(8)).isEmpty(), "Air chaud : pas de seconde poussée pendant la recharge");
+			ServerPlayer player = player(mc);
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player.teleportTo(level(mc), start[0], start[1], start[2], Set.of(), 180.0F, 0.0F, true);
+			player.resetFallDistance();
+			player.setDeltaMovement(Vec3.ZERO);
+			player.hurtMarked = true;
+			player.setHealth(20.0F);
+		});
+		context.waitTicks(10);
+		LOGGER.info("[mcextended-test] Air chaud OK : vitesse {} -> {}", before, boosted);
 	}
 
 	@SafeVarargs

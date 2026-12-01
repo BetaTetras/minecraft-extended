@@ -47,6 +47,10 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> VEIN_MINER = key("vein_miner");
 	public static final ResourceKey<Enchantment> DISCRETION = key("discretion");
 	public static final ResourceKey<Enchantment> SOUL_BOND = key("soul_bond");
+	public static final ResourceKey<Enchantment> LONG_REACH = key("long_reach");
+	public static final ResourceKey<Enchantment> MEGA_JUMP = key("mega_jump");
+	public static final ResourceKey<Enchantment> LIGHTNESS = key("lightness");
+	public static final ResourceKey<Enchantment> HOT_AIR = key("hot_air");
 	/** Voracité : seulement sur le livre lâché par le Dévoreur des Profondeurs. */
 	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
 
@@ -74,6 +78,8 @@ public final class ModEnchantments {
 		Discretion.register();
 		SoulBond.register();
 		Voracity.register();
+		MegaJump.register();
+		HotAir.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
 				freeze(target, source);
