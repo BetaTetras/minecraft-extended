@@ -167,5 +167,40 @@ public class DevourerModel extends EntityModel<DevourerRenderState> {
 		rightAntenna.yRot = -0.35F + Mth.cos(age * 0.07F) * 0.15F;
 		leftAntenna.xRot = -0.45F + Mth.sin(age * 0.11F + 1.7F) * 0.15F;
 		leftAntenna.yRot = 0.35F + Mth.cos(age * 0.07F + 1.1F) * 0.15F;
+
+		if (state.dormant) {
+			coil(age);
+		}
+	}
+
+	/**
+	 * Endormi : le corps s'enroule en spirale autour de la tête, pattes repliées, pinces fermées,
+	 * avec une lente respiration. Chaque morceau est placé sur la spirale et tourné dans son sens.
+	 */
+	private void coil(float age) {
+		float breath = Mth.sin(age * 0.05F) * 0.3F;
+		for (int k = 0; k <= SEGMENTS; k++) {
+			float angle = k * 0.62F;
+			float radius = 9.0F - k * 0.4F;
+			ModelPart part = k == 0 ? head : segments[k - 1];
+			part.x = Mth.cos(angle) * radius;
+			part.z = Mth.sin(angle) * radius;
+			part.yRot = -angle;
+			if (k > 0) {
+				part.y += breath * (k % 2 == 0 ? 1 : -1) * 0.5F;
+			}
+		}
+		head.xRot = 0.25F;
+		head.y += 0.5F;
+		for (int i = 0; i < SEGMENTS; i++) {
+			rightLegs[i].yRot = 0.0F;
+			rightLegs[i].zRot = LEG_DOWN + 0.4F;
+			leftLegs[i].yRot = 0.0F;
+			leftLegs[i].zRot = -LEG_DOWN - 0.4F;
+		}
+		rightMandible.yRot = -0.05F;
+		leftMandible.yRot = 0.05F;
+		rightAntenna.xRot = 0.2F;
+		leftAntenna.xRot = 0.2F;
 	}
 }

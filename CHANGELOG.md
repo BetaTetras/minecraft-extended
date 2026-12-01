@@ -2,6 +2,14 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.13.0 — Le Dévoreur devient un boss
+- Le Dévoreur des Profondeurs n’est **plus un événement aléatoire** : il **dort dans son nid**, une grande caverne très rare sous la couche 0, aux parois couvertes de minerais (charbon, fer, cuivre, redstone, or et lapis en double ; diamant, émeraude et rubis en quantité normale). Plus aucune condition pour le trouver.
+- Il se réveille quand on approche à 15 blocs ou qu’on mine un minerai du nid. Barre de boss **rouge**.
+- 3 attaques : **charge** (morsure, Poison II), **enfouissement** (il surgit là où le sol tremble), **ponte** (3 œufs qui libèrent des **bébés Dévoreurs**). Blessé, il **mange les minerais** du nid pour se soigner. Rage sous 30 %.
+- Il est maintenant **rouge rubis** avec des yeux **ambre** (bébés et trophée aussi).
+- Nouvelles récompenses : Mâchoire, livre **Voracité** (nouvel enchantement de pioche : un peu d’XP en minant la roche), **Tête du Dévoreur** (trophée posable, les pinces claquent avec la redstone), minerais divers, XP. Le Cœur n’est plus lâché (ceux déjà obtenus marchent toujours).
+- Commande de test : `/elite devoreur nid`.
+
 ## 0.12.1 — Le Dévoreur garde sa taille
 - Un Dévoreur appelé avec `/summon mcextended:devoreur` est maintenant aussi grand et aussi fort que celui de l’événement (taille ×5, 600 PV…). Avant, il était tout petit.
 

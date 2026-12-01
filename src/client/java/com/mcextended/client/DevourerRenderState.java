@@ -6,4 +6,6 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 public class DevourerRenderState extends LivingEntityRenderState {
 	/** Avancement de la morsure (0 → 1), pour ouvrir grand les pinces. */
 	public float attackAnim;
+	/** Endormi dans son nid : enroulé sur lui-même. */
+	public boolean dormant;
 }

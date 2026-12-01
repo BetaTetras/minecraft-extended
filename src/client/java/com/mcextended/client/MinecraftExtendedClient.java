@@ -1,7 +1,8 @@
 package com.mcextended.client;
 
 import com.mcextended.enchant.RubyEnchanting;
-import com.mcextended.event.DevourerEntity;
+import com.mcextended.boss.BabyDevourerEntity;
+import com.mcextended.boss.DevourerEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.api.ClientModInitializer;
@@ -20,5 +21,6 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		CooldownDisplay.register();
 		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);
 		EntityRenderers.register(DevourerEntity.TYPE, DevourerRenderer::new);
+		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);
 	}
 }

@@ -59,16 +59,17 @@ box("tail", 40, 44, 1, 1, 6)
 box("leg_upper", 54, 44, 6, 1, 1)
 box("leg_lower", 68, 44, 1, 4, 1)
 
-# Palette ardoise des abîmes (lumière en haut à gauche).
-DS = ["#141419", "#1D1D23", "#26262D", "#303038", "#3B3B44", "#474751", "#55555F"]
+# Palette rubis (lumière en haut à gauche) : rouges profonds dans les creux, rubis vif sur les plaques.
+# Mêmes teintes que la gemme du mod (art/textures/item/ruby.sprite.txt).
+DS = ["#250006", "#3F000B", "#5E0008", "#7A0009", "#AA0001", "#C50010", "#ED1930"]
 ORES = [
     ["#1B7F78", "#3FD6C6", "#A6F6EC"],  # diamant
     ["#8A6A12", "#E3C23A", "#FFF2A0"],  # or
     ["#0C6B32", "#22B95A", "#8EF0AE"],  # émeraude
-    ["#4A1D73", "#8E46C9", "#D3A4FF"],  # améthyste (le violet du Dévoreur)
+    ["#8A4A00", "#FFB020", "#FFF1A8"],  # ambre (la couleur des yeux du Dévoreur)
 ]
-BONE = ["#1A1520", "#2A2232", "#3C3248", "#55476A", "#7B6A97"]
-EYE = ["#5A1580", "#B13CFF", "#F2C8FF"]
+BONE = ["#1A0508", "#2E0A10", "#4A1218", "#6E2028", "#9A3A40"]
+EYE = ["#8A4A00", "#FFB020", "#FFF1A8"]
 
 rng = random.Random(1337)
 
@@ -200,7 +201,7 @@ fill(f["bottom"], DS[0:2])
 for k in ("east", "west"):
     side(f[k], 2, 4)
 side(f["back"], 1, 2)
-# Face avant : front cuirassé, bouche sombre, yeux violets.
+# Face avant : front cuirassé, bouche sombre, yeux ambre.
 x0, y0, w, h = f["front"]
 stone(f["front"], 3, 4)
 for x in range(w):
@@ -260,7 +261,7 @@ for name in ("antenna", "tail"):
     for k in f:
         fill(f[k], [DS[2], DS[3]])
     x0, y0, w, d = f["top"]
-    put(x0, y0, ORES[3][1])  # pointe violette
+    put(x0, y0, ORES[3][1])  # pointe ambre
     x0, y0, w, h = f["front"]
     put(x0, y0, ORES[3][1])
 

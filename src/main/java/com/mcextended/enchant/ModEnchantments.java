@@ -47,6 +47,8 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> VEIN_MINER = key("vein_miner");
 	public static final ResourceKey<Enchantment> DISCRETION = key("discretion");
 	public static final ResourceKey<Enchantment> SOUL_BOND = key("soul_bond");
+	/** Voracité : seulement sur le livre lâché par le Dévoreur des Profondeurs. */
+	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
 
 	/** Exécution : la cible doit être sous cette part de sa vie maximale. */
 	public static final float EXECUTION_THRESHOLD = 0.3F;
@@ -71,6 +73,7 @@ public final class ModEnchantments {
 		Parry.register();
 		Discretion.register();
 		SoulBond.register();
+		Voracity.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
 				freeze(target, source);

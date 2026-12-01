@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
  *
  * <p>À chaque tombée de la nuit, chaque joueur a une chance de subir un événement :
  * commun (25 %), rare (8 %, menace 20+), très rare (3 %, menace 50+).
- * L'éclipse se tire à midi. L'événement secret a ses propres règles.
+ * L'éclipse se tire à midi.
  */
 public final class EventManager {
 	private static final double COMMON_CHANCE = 0.25;
@@ -38,7 +38,7 @@ public final class EventManager {
 	private static final long GRACE_DAYS = 2;
 
 	/** Quand un événement peut se déclencher tout seul. */
-	public enum When { NIGHT, NOON, NEVER }
+	public enum When { NIGHT, NOON }
 
 	public record Definition(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {
 	}
@@ -60,7 +60,6 @@ public final class EventManager {
 		define("lune_de_sang", EventTier.TRES_RARE, 50, When.NIGHT, BloodMoonEvent::new);
 		define("revanche", EventTier.TRES_RARE, 30, When.NIGHT, RevengeEvent::new);
 		define("eclipse", EventTier.TRES_RARE, 50, When.NOON, EclipseEvent::new);
-		define("devoreur", EventTier.SECRET, 70, When.NEVER, DevourerEvent::new);
 	}
 
 	private static void define(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {
@@ -75,7 +74,6 @@ public final class EventManager {
 		ServerTickEvents.END_WORLD_TICK.register(EventManager::onWorldTick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(EventManager::afterDeath);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> stopAll());
-		DevourerEvent.registerItems();
 	}
 
 	// ------------------------------------------------------------------
@@ -89,7 +87,7 @@ public final class EventManager {
 
 	/**
 	 * Lance un événement. {@code forced} (commande) contourne les conditions qui peuvent l'être
-	 * (lit pour le siège, Nether pour la brèche, heure pour la lune de sang et l'éclipse, profondeur pour le secret).
+	 * (lit pour le siège, Nether pour la brèche, heure pour la lune de sang et l'éclipse).
 	 * Renvoie l'événement lancé, ou {@code null}.
 	 */
 	public static WorldEvent start(String id, ServerPlayer player, boolean forced) {
@@ -195,13 +193,6 @@ public final class EventManager {
 			}
 			if (previous < 6000 && timeOfDay >= 6000) {
 				rollFor(level, When.NOON);
-			}
-		}
-		if (time % DevourerEvent.CHECK_INTERVAL == 0) {
-			for (ServerPlayer player : level.players()) {
-				if (!hasEvent(player) && DevourerEvent.shouldAwaken(level, player)) {
-					start("devoreur", player);
-				}
 			}
 		}
 	}

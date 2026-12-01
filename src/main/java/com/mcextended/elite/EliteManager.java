@@ -1,5 +1,7 @@
 package com.mcextended.elite;
 
+import com.mcextended.boss.BabyDevourerEntity;
+import com.mcextended.boss.DevourerEntity;
 import com.mcextended.MinecraftExtended;
 import com.mcextended.event.EventManager;
 import java.util.ArrayList;
@@ -138,7 +140,8 @@ public final class EliteManager {
 				&& !(entity instanceof WitherBoss)
 				&& !(entity instanceof Warden)
 				&& !(entity instanceof ElderGuardian)
-				&& !entity.getTags().contains("mcextended.devourer");
+				&& !(entity instanceof DevourerEntity)
+				&& !(entity instanceof BabyDevourerEntity);
 	}
 
 	// ------------------------------------------------------------------

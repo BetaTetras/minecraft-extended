@@ -3,9 +3,6 @@ package com.mcextended.test;
 import com.mcextended.elite.EliteManager;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.event.BreachEvent;
-import com.mcextended.client.DevourerRenderer;
-import com.mcextended.event.DevourerEntity;
-import com.mcextended.event.DevourerEvent;
 import com.mcextended.event.EventManager;
 import com.mcextended.event.EventSpawns;
 import com.mcextended.event.FeastEvent;
@@ -15,31 +12,23 @@ import com.mcextended.event.RegimentEvent;
 import com.mcextended.event.RevengeEvent;
 import com.mcextended.event.SiegeEvent;
 import com.mcextended.event.WorldEvent;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.InfestedBlock;
 import org.slf4j.Logger;
@@ -69,7 +58,6 @@ public class EventClientGameTest implements FabricClientGameTest {
 			testBloodMoon(context, server);
 			testRevenge(context, server);
 			testEclipse(context, server);
-			testDevourer(context, server);
 			LOGGER.info("[mcextended-test] TOUS LES ÉVÉNEMENTS SONT PASSÉS");
 		}
 	}
@@ -281,88 +269,6 @@ public class EventClientGameTest implements FabricClientGameTest {
 			LOGGER.info("[mcextended-test] Éclipse OK");
 		});
 		server.runCommand("time set midnight");
-		reset(context, server);
-	}
-
-	private void testDevourer(ClientGameTestContext context, TestServerContext server) {
-		// Comme un /summon : créé directement, il doit déjà être géant, avec 600 PV et la vie pleine.
-		server.runOnServer(mc -> {
-			DevourerEntity summoned = DevourerEntity.TYPE.create(level(mc), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-			check(summoned != null && summoned.getScale() >= 4.9F, "dévoreur invoqué : taille ×5 attendue");
-			check(summoned.getMaxHealth() == 600.0F && summoned.getHealth() == 600.0F, "dévoreur invoqué : 600 PV pleins attendus, trouvé " + summoned.getHealth());
-			LOGGER.info("[mcextended-test] Dévoreur invoqué : taille {} et {} PV", summoned.getScale(), summoned.getHealth());
-		});
-		// Une arène de pierre (pour les filons) et un minerai de diamant que le prélude doit faire disparaître.
-		server.runCommand("execute at @p run fill ~-14 ~-1 ~-14 ~14 ~-1 ~14 minecraft:stone");
-		server.runCommand("execute at @p run setblock ~6 ~-1 ~ minecraft:diamond_ore");
-		context.waitTicks(2);
-		DevourerEvent devourer = (DevourerEvent) start(server, "devoreur");
-		context.waitTicks(15);
-		server.runOnServer(mc -> {
-			ServerPlayer player = player(mc);
-			check(!level(mc).getBlockState(player.blockPosition().offset(6, -1, 0)).is(Blocks.DIAMOND_ORE), "dévoreur : le prélude doit dévorer les minerais proches");
-			check(!devourer.isFighting(), "dévoreur : pas encore de combat pendant le prélude");
-			devourer.skipPrelude();
-		});
-		context.waitTicks(12);
-		server.runOnServer(mc -> {
-			check(devourer.isFighting() && devourer.boss() != null && devourer.boss().isAlive(), "dévoreur : il doit avoir émergé");
-			check(devourer.boss().getMaxHealth() == 600.0F, "dévoreur : 600 PV attendus");
-			check(devourer.boss().getScale() >= 4.9F, "dévoreur : il doit être gigantesque");
-			check(devourer.veins().size() >= 5, "dévoreur : des filons doivent remonter, trouvé " + devourer.veins().size());
-			LOGGER.info("[mcextended-test] Dévoreur émergé : {} filons", devourer.veins().size());
-		});
-		server.runCommand("effect clear @a minecraft:darkness");
-		server.runCommand("time set noon");
-		face(server, devourer.boss());
-		context.waitTicks(10);
-		face(server, devourer.boss());
-		context.waitTicks(3);
-		context.takeScreenshot("event_6_devoreur");
-		// Son propre modèle : nouveau type d'entité, dessiné par son propre renderer sans planter.
-		server.runOnServer(mc -> check(devourer.boss().getType() == DevourerEntity.TYPE, "dévoreur : il doit être du type mcextended:devoreur"));
-		context.waitTicks(40);
-		check(context.computeOnClient(mc -> {
-			for (var entity : mc.level.entitiesForRendering()) {
-				if (entity.getType() == DevourerEntity.TYPE) {
-					return (Object) mc.getEntityRenderDispatcher().getRenderer(entity) instanceof DevourerRenderer;
-				}
-			}
-			return false;
-		}), "dévoreur : le client doit le voir avec son propre modèle");
-		LOGGER.info("[mcextended-test] Dévoreur : modèle mille-pattes affiché sans erreur");
-		server.runOnServer(mc -> devourer.boss().setHealth(300.0F));
-		context.waitTicks(12);
-		server.runOnServer(mc -> {
-			check(devourer.stage() == 2, "dévoreur : phase 2 attendue à 50 %");
-			devourer.boss().setHealth(150.0F);
-		});
-		context.waitTicks(12);
-		server.runOnServer(mc -> {
-			check(devourer.stage() == 3, "dévoreur : phase 3 attendue à 25 %");
-			check(devourer.boss().getAttribute(Attributes.MOVEMENT_SPEED).getModifiers().size() > 0, "dévoreur : la rage doit l'accélérer");
-			devourer.boss().setInvulnerable(false);
-			kill(mc, devourer.boss());
-		});
-		context.waitTicks(5);
-		server.runOnServer(mc -> {
-			ServerPlayer player = player(mc);
-			ServerLevel level = level(mc);
-			check(devourer.isFinished() && devourer.won(), "dévoreur : le tuer doit gagner l'événement");
-			List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4));
-			ItemStack jaw = drops.stream().map(ItemEntity::getItem).filter(s -> s.is(Items.NETHERITE_PICKAXE)).findFirst().orElse(ItemStack.EMPTY);
-			var efficiency = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
-			check(EnchantmentHelper.getItemEnchantmentLevel(efficiency, jaw) == 6, "dévoreur : la Mâchoire doit avoir Efficacité VI");
-			check(drops.stream().anyMatch(e -> DevourerEvent.isHeart(e.getItem())), "dévoreur : le Cœur doit tomber");
-
-			// Le Cœur donne 2 cœurs de vie pour toujours.
-			float before = player.getMaxHealth();
-			player.setItemInHand(InteractionHand.MAIN_HAND, DevourerEvent.createHeart());
-			player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
-			check(player.getMaxHealth() == before + 4.0F, "dévoreur : le Cœur doit donner +4 PV max (" + before + " -> " + player.getMaxHealth() + ")");
-			check(player.getMainHandItem().isEmpty(), "dévoreur : le Cœur doit être consommé");
-			LOGGER.info("[mcextended-test] Dévoreur OK : PV max {} -> {}", before, player.getMaxHealth());
-		});
 		reset(context, server);
 	}
 
