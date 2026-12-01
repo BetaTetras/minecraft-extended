@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.17.1 : Photosynthèse ne répare plus les élytres en vol** (lot 5 en 0.17.0 : 7 enchantements et 2 malédictions) (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 33 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.17.2 : Lancée se charge comme un arc** (lot 5 en 0.17.0 : 7 enchantements et 2 malédictions) (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 33 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -88,7 +88,7 @@ de la table en rubis.
 | Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son et « saute ! »), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
 | Légèreté | Épée, hache | I à III | Vitesse d’attaque +10, +20 ou +30 % |
 | Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion), avec le bruit d’une boule de feu de blaze et une traînée de flammes. Recharge de 5 minutes |
-| Lancée | Épée, hache, lance | I à III | **Accroupi + clic droit** : lance l’arme, qui fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
+| Lancée | Épée, hache, lance | I à III | **Accroupi, maintiens le clic droit puis relâche**, comme un arc : l’arme se lève en arrière comme un trident et tu es ralenti. La puissance (vitesse et portée) monte jusqu’à environ 1 s de charge ; sous 0,25 s, rien ne part. Se relever annule. Une lance vole bien droite, pointe en avant ; une épée ou une hache tournoie, puis se plante pointe en avant. L’arme lancée fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
 | Givre | Arc, arbalète | I à II | Les flèches gèlent et ralentissent la cible 3 ou 6 s, comme Aura de glace |
 | Gourmet | Casque | I à III | La nourriture rassasie +20, +40 ou +60 % (faim et saturation) |
 | Photosynthèse | Tout objet avec une durabilité | I | L’objet tenu ou porté se répare de 1 point par seconde, sous le ciel, en plein jour et sans pluie. Les élytres ne se réparent pas pendant le vol plané (seulement au sol ou en marchant) |

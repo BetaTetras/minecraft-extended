@@ -2,6 +2,10 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.17.2 — Lancée se charge comme un arc
+- **Lancée** : accroupi, on maintient le clic droit puis on relâche. L'arme se lève en arrière comme un trident, on est ralenti, et la puissance monte jusqu'à environ 1 s (rien sous 0,25 s).
+- La lance lancée vole droite, pointe vers l'avant, et se plante ainsi ; l'épée et la hache sont mieux orientées (pointe en avant une fois plantées).
+
 ## 0.17.1 — Photosynthèse et élytres
 - **Photosynthèse** ne répare plus les élytres pendant le vol plané (sinon elles ne s'usaient jamais en volant de jour). Toujours 1 point par seconde partout ailleurs, élytres comprises hors du vol.
 

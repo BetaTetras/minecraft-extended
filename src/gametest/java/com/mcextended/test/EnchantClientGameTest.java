@@ -4,6 +4,7 @@ import com.mcextended.MinecraftExtended;
 import com.mcextended.client.ChargedStrikeClient;
 import com.mcextended.enchant.Liftoff;
 import com.mcextended.enchant.Parry;
+import com.mcextended.enchant.Throwing;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -109,6 +110,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 	/** Les tests du lot 5 (0.17.0) : lancés seuls avec {@code gradlew runClientGameTest -PonlyNew}. */
 	private void testLot5(ClientGameTestContext context, TestServerContext server) {
 		testLot5Rules(server);
+		testThrowingCharge(context, server);
 		testThrowing(context, server);
 		testFrostbite(context, server);
 		testGourmet(server);
@@ -1230,6 +1232,79 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 
 	private static List<com.mcextended.enchant.ThrownWeapon> thrownWeapons(MinecraftServer mc) {
 		return level(mc).getEntitiesOfClass(com.mcextended.enchant.ThrownWeapon.class, player(mc).getBoundingBox().inflate(40));
+	}
+
+	/** Lancée 0.17.2 : la charge (accroupi + clic droit maintenu, puis relâché) avec les vraies touches. */
+	private void testThrowingCharge(ClientGameTestContext context, TestServerContext server) {
+		check(Throwing.power(4) == 0.0F && Throwing.power(5) > 0.0F && Throwing.power(20) == 1.0F
+				&& Throwing.power(10) < Throwing.power(15), "Lancée : puissance qui monte jusqu'à 1 s, rien sous 0,25 s");
+		check(com.mcextended.client.ThrownWeaponRenderer.spins(new ItemStack(Items.DIAMOND_SWORD))
+				&& !com.mcextended.client.ThrownWeaponRenderer.spins(new ItemStack(Items.IRON_SPEAR)),
+				"Lancée : la lance vole droit, l'épée tourne");
+		LivingEntity[] golem = new LivingEntity[1];
+		server.runOnServer(mc -> {
+			player(mc).getInventory().clearContent();
+			golem[0] = golemInFront(mc, 12);
+			ItemStack spear = new ItemStack(Items.IRON_SPEAR);
+			spear.enchant(holder(mc, ModEnchantments.THROWING), 1);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, spear);
+		});
+		context.waitTicks(5);
+		// Sans s'accroupir : la lance garde son utilisation normale (pas de lancer).
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(12);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(server.computeOnServer(mc -> thrownWeapons(mc).isEmpty() && !player(mc).getMainHandItem().isEmpty()),
+				"Lancée : debout, le clic droit ne lance pas");
+		// Accroupi, charge trop courte (2 ticks) : rien ne part.
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(3);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(2);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(server.computeOnServer(mc -> thrownWeapons(mc).isEmpty() && !player(mc).getMainHandItem().isEmpty()),
+				"Lancée : une charge de moins de 0,25 s ne lance rien");
+		// Charge de 8 ticks : lancer faible.
+		double weak = chargedThrow(context, server, 8);
+		server.runOnServer(mc -> {
+			thrownWeapons(mc).forEach(com.mcextended.enchant.ThrownWeapon::giveBack);
+			player(mc).getCooldowns().removeCooldown(player(mc).getCooldowns().getCooldownGroup(player(mc).getMainHandItem()));
+		});
+		context.waitTicks(15);
+		double strong = chargedThrow(context, server, 25);
+		context.getInput().releaseKey(options -> options.keyShift);
+		check(Math.abs(strong - Throwing.SPEED) < 0.2 && weak < strong * 0.6,
+				"Lancée : la puissance monte avec la charge, " + weak + " puis " + strong);
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			check(golem[0].getHealth() < golem[0].getMaxHealth(), "Lancée : le lancer chargé doit toucher la cible");
+			thrownWeapons(mc).forEach(com.mcextended.enchant.ThrownWeapon::giveBack);
+			golem[0].discard();
+			player(mc).getInventory().clearContent();
+			LOGGER.info("[mcextended-test] Lancée chargée OK : vitesse {} (0,4 s) puis {} (1,25 s)", weak, strong);
+		});
+	}
+
+	/** Maintient le clic droit {@code ticks} ticks (déjà accroupi) et renvoie la vitesse de l'arme lancée. */
+	private static double chargedThrow(ClientGameTestContext context, TestServerContext server, int ticks) {
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(server.computeOnServer(mc -> player(mc).isUsingItem() && Throwing.isCharging(player(mc))),
+				"Lancée : la charge doit avoir commencé (comme un arc)");
+		check(context.computeOnClient(mc -> mc.player.isUsingItem() && Throwing.showsThrowPose(mc.player, mc.player.getMainHandItem())),
+				"Lancée : pose de lancer (trident) pendant la charge");
+		context.waitTicks(ticks - 3);
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(2);
+		return server.computeOnServer(mc -> {
+			List<com.mcextended.enchant.ThrownWeapon> weapons = thrownWeapons(mc);
+			check(weapons.size() == 1, "Lancée : une arme doit partir au relâchement, trouvé " + weapons.size()
+					+ " (en main : " + player(mc).getMainHandItem() + ", utilise : " + player(mc).isUsingItem()
+					+ ", accroupi : " + player(mc).isShiftKeyDown() + ")");
+			return weapons.getFirst().getDeltaMovement().length();
+		});
 	}
 
 	private void testThrowing(ClientGameTestContext context, TestServerContext server) {

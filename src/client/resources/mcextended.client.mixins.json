@@ -3,10 +3,12 @@
 	"package": "com.mcextended.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AvatarRendererMixin",
 		"EnchantmentScreenMixin",
 		"EntityRendererMixin",
 		"GuiGraphicsMixin",
 		"ItemInHandRendererMixin",
+		"ItemInHandThrowMixin",
 		"MinecraftMixin",
 		"MultiPlayerGameModeMixin"
 	],
