@@ -1,5 +1,6 @@
 package com.mcextended.enchant;
 
+import com.mcextended.MinecraftExtended;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -10,21 +11,30 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** Les enchantements qui agissent quand un joueur casse un bloc : Magnétisme, Excavation et Timber. */
+/** Les enchantements qui agissent quand un joueur casse un bloc : Magnétisme, Excavation, Timber et Mineur de veine. */
 public final class MiningEnchantments {
 	/** Timber : nombre maximum de bûches coupées d'un coup, par niveau. */
 	private static final int[] TIMBER_LOGS = {16, 48, 128};
 	/** Timber : jusqu'où on cherche des feuilles pour reconnaître un arbre. */
 	private static final int TREE_SEARCH_LIMIT = 256;
+
+	/** Mineur de veine : nombre maximum de blocs cassés d'un coup (le premier compris), par niveau. */
+	private static final int[] VEIN_BLOCKS = {8, 16, 32};
+	/** Les blocs considérés comme des minerais. */
+	private static final TagKey<Block> VEIN_ORES = TagKey.create(Registries.BLOCK, MinecraftExtended.id("vein_ores"));
 
 	/** Le joueur qui reçoit directement les objets et l'expérience des blocs en train d'être cassés. */
 	private static ServerPlayer collector;
@@ -70,6 +80,11 @@ public final class MiningEnchantments {
 			int timber = ModEnchantments.level(tool, ModEnchantments.TIMBER);
 			if (timber > 0 && state.is(BlockTags.LOGS)) {
 				extra = tree(level, pos, state, TIMBER_LOGS[Math.min(timber, TIMBER_LOGS.length) - 1] - 1);
+			}
+			int vein = ModEnchantments.level(tool, ModEnchantments.VEIN_MINER);
+			// Avec une pioche trop faible, la veine ne donnerait rien : on ne la détruit pas.
+			if (vein > 0 && state.is(VEIN_ORES) && player.hasCorrectToolForDrops(state)) {
+				extra = vein(level, pos, state, VEIN_BLOCKS[Math.min(vein, VEIN_BLOCKS.length) - 1] - 1);
 			}
 		}
 		List<BlockPos> others = extra;
@@ -148,5 +163,32 @@ public final class MiningEnchantments {
 			}
 		}
 		return natural ? logs : new ArrayList<>();
+	}
+
+	/** Mineur de veine : les blocs du même minerai qui touchent {@code start} (coins compris), les plus proches d'abord. */
+	private static List<BlockPos> vein(ServerLevel level, BlockPos start, BlockState ore, int max) {
+		String kind = oreKind(ore.getBlock());
+		List<BlockPos> blocks = new ArrayList<>();
+		Set<BlockPos> seen = new HashSet<>();
+		Deque<BlockPos> queue = new ArrayDeque<>();
+		seen.add(start);
+		queue.add(start);
+		while (!queue.isEmpty() && blocks.size() < max) {
+			BlockPos current = queue.poll();
+			for (BlockPos near : BlockPos.betweenClosed(current.offset(-1, -1, -1), current.offset(1, 1, 1))) {
+				if (blocks.size() < max && !seen.contains(near) && oreKind(level.getBlockState(near).getBlock()).equals(kind)) {
+					BlockPos found = near.immutable();
+					seen.add(found);
+					queue.add(found);
+					blocks.add(found);
+				}
+			}
+		}
+		return blocks;
+	}
+
+	/** Le minerai sans sa roche : le fer de la pierre et celui de l'ardoise des abîmes forment une même veine. */
+	private static String oreKind(Block block) {
+		return BuiltInRegistries.BLOCK.getKey(block).toString().replace("deepslate_", "");
 	}
 }

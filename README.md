@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.10.1 : la table d’enchantement en rubis et ses 19 enchantements** (en plus du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.11.0 : la table d’enchantement en rubis et ses 22 enchantements** (en plus du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -56,7 +56,7 @@ Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérien
 - elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
 - elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
 
-Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement et Parade se trouvent aussi **ailleurs** : butin (coffres, pêche),
+Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion et Lien d’âme se trouvent aussi **ailleurs** : butin (coffres, pêche),
 livres des bibliothécaires et équipement enchanté vendu par les villageois. Les autres ne viennent que
 de la table en rubis.
 
@@ -81,6 +81,9 @@ de la table en rubis.
 | Envol | Élytres | I à III | Accroupi au sol 1 s puis saut : propulsion d'environ 15, 25 ou 35 blocs, les élytres s'ouvrent en haut. Coûte 30 de durabilité (Solidité n'y change rien), recharge de 5 s |
 | Chargement | Épée | I à III | Maintiens le **clic droit** puis relâche. Un palier toutes les 0,5 s, un par niveau : dégâts ×1,5, ×1,75 puis ×2. L'arme descend régulièrement et un son marque chaque palier. Ralenti de moitié ; un coup reçu annule. L'épée prend le clic droit (pas de bouclier dans l'autre main), sauf sur les coffres, portes et villageois |
 | Parade | Bouclier | I à II | Bloquer dans les premiers 0,15 s où le bouclier protège : un projectile repart vers son tireur, un attaquant au contact est étourdi 1 ou 2 s (moitié moins pour les boss) |
+| Mineur de veine | Pioche | I à III | Casser un minerai casse jusqu'à 8, 16 ou 32 blocs du même minerai qui se touchent (pierre et ardoise des abîmes ensemble). Accroupi : un seul bloc. 1 durabilité par bloc. Rien avec une pioche trop faible pour ce minerai |
+| Discrétion | Jambières | I à III | Les monstres te repèrent de 20, 35 ou 50 % moins loin. Frapper annule l'effet 5 s. Sans effet sur le Warden et sur les ennemis jurés |
+| Lien d'âme | Tout objet avec une durabilité | I | L'objet reste avec toi à la mort, l'ennemi juré ne peut pas le voler. Chaque mort retire 25 % de la durabilité maximale ; s'il en reste moins, l'objet tombe à 1 sans casser. Sans coût si `keep_inventory` est activé |
 
 **Temps de recharge** (Second souffle, Résonance, Envol) : passe la souris sur l'objet pour voir le temps
 restant ; une barre bleue se remplit aussi sur son icône.
@@ -100,6 +103,9 @@ restant ; une barre bleue se remplit aussi sur son icône.
 | Rapidité | Furtivité rapide |
 | Traque | Ricochet |
 | Chargement | Affilage |
+| Mineur de veine | Fonderie |
+| Discrétion | Rapidité |
+| Lien d'âme | Raccommodage |
 
 ## Les mobs élites
 
@@ -275,7 +281,7 @@ Textures :
 
 Il faut un JDK 21.
 
-- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.10.1.jar` ;
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.11.0.jar` ;
 - `gradlew runClient` : lance un Minecraft de test avec le mod ;
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 

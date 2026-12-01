@@ -86,6 +86,9 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			testChargedStrike(context, server);
 			testParry(context, server);
 			testLiftoff(context, server);
+			testVeinMiner(server);
+			testDiscretion(context, server);
+			testSoulBond(context, server);
 		}
 		LOGGER.info("[mcextended-test] ENCHANTEMENTS : TOUS LES TESTS SONT PASSÉS");
 	}
@@ -143,7 +146,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(menu.getSlot(1).getItem().getCount() == 5, "la 3e proposition doit coûter 3 éclats");
 				}
 			}
-			check(seen.size() == 19, "les 19 enchantements doivent pouvoir sortir, trouvé " + seen);
+			check(seen.size() == 22, "les 22 enchantements doivent pouvoir sortir, trouvé " + seen);
 
 			// La table normale ne doit jamais proposer les nouveaux.
 			EnchantmentMenu vanilla = new EnchantmentMenu(99, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level(mc), player.blockPosition()));
@@ -181,7 +184,11 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			forbid(mc, ModEnchantments.SWIFTNESS, Enchantments.SWIFT_SNEAK);
 			forbid(mc, ModEnchantments.HUNTERS_MARK, ModEnchantments.RICOCHET);
 			forbid(mc, ModEnchantments.CHARGED_STRIKE, Enchantments.SWEEPING_EDGE);
-			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.LIFTOFF, ModEnchantments.CHARGED_STRIKE,
+			forbid(mc, ModEnchantments.VEIN_MINER, ModEnchantments.SMELTING);
+			forbid(mc, ModEnchantments.DISCRETION, ModEnchantments.SWIFTNESS);
+			forbid(mc, ModEnchantments.SOUL_BOND, Enchantments.MENDING);
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.VEIN_MINER, ModEnchantments.DISCRETION,
+					ModEnchantments.SOUL_BOND, ModEnchantments.LIFTOFF, ModEnchantments.CHARGED_STRIKE,
 					ModEnchantments.PARRY, ModEnchantments.NIGHT_OWL, ModEnchantments.SWIFTNESS,
 					ModEnchantments.RESONANCE, ModEnchantments.HUNTERS_MARK)) {
 				Holder<Enchantment> added = holder(mc, key);
@@ -801,6 +808,119 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			});
 			LOGGER.info("[mcextended-test] Envol {} OK : {} blocs", level, best);
 		}
+	}
+
+	private void testVeinMiner(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = level(mc);
+			player.getInventory().clearContent();
+			BlockPos start = player.blockPosition().offset(3, 3, 0);
+			for (int[] limit : new int[][] {{1, 8}, {2, 16}, {3, 20}}) {
+				// Une veine de 20 blocs qui mélange pierre et ardoise, et un minerai différent au bout.
+				for (int i = 0; i < 20; i++) {
+					level.setBlockAndUpdate(start.east(i), (i % 2 == 0 ? Blocks.IRON_ORE : Blocks.DEEPSLATE_IRON_ORE).defaultBlockState());
+				}
+				level.setBlockAndUpdate(start.above(), Blocks.GOLD_ORE.defaultBlockState());
+				hold(mc, Items.DIAMOND_PICKAXE, ModEnchantments.VEIN_MINER, limit[0]);
+				player.gameMode.destroyBlock(start);
+				int broken = 0;
+				for (int i = 0; i < 20; i++) {
+					broken += level.getBlockState(start.east(i)).isAir() ? 1 : 0;
+				}
+				check(broken == limit[1], "Mineur de veine " + limit[0] + " : " + limit[1] + " blocs attendus, trouvé " + broken);
+				check(level.getBlockState(start.above()).is(Blocks.GOLD_ORE), "Mineur de veine : un autre minerai doit rester");
+				check(player.getMainHandItem().getDamageValue() == limit[1], "Mineur de veine : 1 durabilité par bloc, trouvé " + player.getMainHandItem().getDamageValue());
+			}
+			// Accroupi, ou avec une pioche trop faible : un seul bloc.
+			for (boolean sneaking : new boolean[] {true, false}) {
+				level.setBlockAndUpdate(start, Blocks.DIAMOND_ORE.defaultBlockState());
+				level.setBlockAndUpdate(start.east(), Blocks.DIAMOND_ORE.defaultBlockState());
+				hold(mc, sneaking ? Items.DIAMOND_PICKAXE : Items.STONE_PICKAXE, ModEnchantments.VEIN_MINER, 3);
+				player.setShiftKeyDown(sneaking);
+				player.gameMode.destroyBlock(start);
+				player.setShiftKeyDown(false);
+				check(level.getBlockState(start.east()).is(Blocks.DIAMOND_ORE), "Mineur de veine : un seul bloc attendu (accroupi " + sneaking + ")");
+			}
+			level.setBlockAndUpdate(start.east(), Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(start.above(), Blocks.AIR.defaultBlockState());
+			player.getInventory().clearContent();
+			LOGGER.info("[mcextended-test] Mineur de veine OK");
+		});
+	}
+
+	private void testDiscretion(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			LivingEntity husk = spawn(mc, EntityType.HUSK);
+			double normal = player.getVisibilityPercent(husk);
+			double[] expected = {0.8, 0.65, 0.5};
+			for (int level = 1; level <= 3; level++) {
+				ItemStack legs = new ItemStack(Items.DIAMOND_LEGGINGS);
+				legs.enchant(holder(mc, ModEnchantments.DISCRETION), level);
+				player.setItemSlot(EquipmentSlot.LEGS, legs);
+				double ratio = player.getVisibilityPercent(husk) / normal;
+				check(Math.abs(ratio - expected[level - 1]) < 0.01, "Discrétion " + level + " : " + expected[level - 1] + " attendu, trouvé " + ratio);
+			}
+			LivingEntity warden = spawn(mc, EntityType.WARDEN);
+			check(Math.abs(player.getVisibilityPercent(warden) - normal) < 0.01, "Discrétion : sans effet sur le Warden");
+			warden.discard();
+			husk.addTag("mcextended.nemesis");
+			check(Math.abs(player.getVisibilityPercent(husk) - normal) < 0.01, "Discrétion : sans effet sur l'ennemi juré");
+			husk.removeTag("mcextended.nemesis");
+			husk.hurtServer(level(mc), level(mc).damageSources().playerAttack(player), 1.0F);
+			check(Math.abs(player.getVisibilityPercent(husk) - normal) < 0.01, "Discrétion : frapper doit révéler");
+			husk.discard();
+		});
+		// La discrétion revient après 5 s sans frapper.
+		context.waitTicks(110);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			LivingEntity husk = spawn(mc, EntityType.HUSK);
+			double hidden = player.getVisibilityPercent(husk);
+			player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
+			check(Math.abs(hidden / player.getVisibilityPercent(husk) - 0.5) < 0.01, "Discrétion : doit revenir après 5 s");
+			husk.discard();
+			player.getInventory().clearContent();
+			LOGGER.info("[mcextended-test] Discrétion OK");
+		});
+	}
+
+	private void testSoulBond(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("gamerule keep_inventory false");
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			sword.enchant(holder(mc, ModEnchantments.SOUL_BOND), 1);
+			ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			chest.enchant(holder(mc, ModEnchantments.SOUL_BOND), 1);
+			chest.setDamageValue(chest.getMaxDamage() - 10);
+			player.getInventory().setItem(3, sword);
+			player.setItemSlot(EquipmentSlot.CHEST, chest);
+			player.getInventory().setItem(5, new ItemStack(Items.DIRT, 7));
+			player.kill(level(mc));
+			List<ItemEntity> dropped = level(mc).getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8.0));
+			check(dropped.stream().anyMatch(item -> item.getItem().is(Items.DIRT)), "Lien d'âme : le reste doit tomber");
+			check(dropped.stream().noneMatch(item -> item.getItem().is(Items.DIAMOND_SWORD) || item.getItem().is(Items.DIAMOND_CHESTPLATE)),
+					"Lien d'âme : les objets liés ne doivent pas tomber");
+		});
+		context.waitTicks(25);
+		context.runOnClient(mc -> mc.player.respawn());
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack sword = player.getInventory().getItem(3);
+			ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+			check(player.isAlive() && sword.is(Items.DIAMOND_SWORD), "Lien d'âme : l'épée doit revenir à sa place, trouvé " + sword);
+			check(sword.getDamageValue() == (int) Math.ceil(sword.getMaxDamage() * 0.25F), "Lien d'âme : -25 % attendu, trouvé " + sword.getDamageValue());
+			check(chest.is(Items.DIAMOND_CHESTPLATE) && chest.getDamageValue() == chest.getMaxDamage() - 1,
+					"Lien d'âme : le plastron usé doit revenir avec 1 de durabilité, trouvé " + chest);
+			check(player.getInventory().getItem(5).isEmpty(), "Lien d'âme : le reste ne revient pas");
+			player.getInventory().clearContent();
+			LOGGER.info("[mcextended-test] Lien d'âme OK");
+		});
+		context.setScreen(() -> null);
 	}
 
 	@SafeVarargs

@@ -44,6 +44,9 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> SWIFTNESS = key("swiftness");
 	public static final ResourceKey<Enchantment> RESONANCE = key("resonance");
 	public static final ResourceKey<Enchantment> HUNTERS_MARK = key("hunters_mark");
+	public static final ResourceKey<Enchantment> VEIN_MINER = key("vein_miner");
+	public static final ResourceKey<Enchantment> DISCRETION = key("discretion");
+	public static final ResourceKey<Enchantment> SOUL_BOND = key("soul_bond");
 
 	/** Exécution : la cible doit être sous cette part de sa vie maximale. */
 	public static final float EXECUTION_THRESHOLD = 0.3F;
@@ -66,6 +69,8 @@ public final class ModEnchantments {
 		Liftoff.register();
 		ChargedStrike.register();
 		Parry.register();
+		Discretion.register();
+		SoulBond.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
 				freeze(target, source);

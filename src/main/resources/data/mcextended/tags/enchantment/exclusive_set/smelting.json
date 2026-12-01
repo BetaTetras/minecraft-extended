@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:silk_touch",
-    "minecraft:fortune"
+    "minecraft:fortune",
+    "mcextended:vein_miner"
   ]
 }

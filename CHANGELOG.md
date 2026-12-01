@@ -2,6 +2,10 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.11.0 — Mineur de veine, Discrétion et Lien d’âme
+- 3 nouveaux enchantements, à la table en rubis mais aussi en butin et chez les villageois.
+- **Mineur de veine** (pioche) mine toute une veine, **Discrétion** (jambières) te rend plus difficile à repérer, **Lien d’âme** garde ton équipement à la mort.
+
 ## 0.10.1 — Animation de Chargement
 - L’arme descend à vitesse constante, sans trembler ni sursauter.
 - Un coup reçu arrête l’animation, même si le clic droit reste maintenu.
