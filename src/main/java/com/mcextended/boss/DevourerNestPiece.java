@@ -22,8 +22,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import org.jspecify.annotations.Nullable;
 
 /**
- * La pièce unique du nid du Dévoreur : une grosse poche d'air souterraine (~20 blocs de large, forme
- * irrégulière) aux parois couvertes de minerais, avec le Dévoreur endormi au milieu.
+ * La pièce unique du nid du Dévoreur : une grande arène souterraine (~35 blocs de large, ~13 de haut, sol
+ * plat pour se battre, bords irréguliers) aux parois couvertes de minerais, avec le Dévoreur endormi au milieu.
  *
  * <p>Le jeu génère une structure tronçon par tronçon (16 × 16 blocs) : chaque tronçon ne modifie que ses
  * propres blocs. La forme du nid est donc tirée d'une « graine » enregistrée dans la pièce, pour que tous les
@@ -31,9 +31,9 @@ import org.jspecify.annotations.Nullable;
  * son lit.
  */
 public class DevourerNestPiece extends StructurePiece {
-	private static final int RADIUS = 13;
+	private static final int RADIUS = 24;
 	private static final int DOWN = 5;
-	private static final int UP = 10;
+	private static final int UP = 12;
 	/** Le sol du nid est plat, 4 blocs sous le centre. */
 	private static final int FLOOR = -4;
 
@@ -167,14 +167,17 @@ public class DevourerNestPiece extends StructurePiece {
 		return devourer;
 	}
 
-	/** La forme du nid (vrai = air) : une grande bulle aplatie et 5 bulles plus petites qui la débordent. */
+	/**
+	 * La forme du nid (vrai = air) : une grande bulle (~36 blocs de large, coupée à plat 4 blocs sous son
+	 * centre : le sol fait ~32 blocs de large) et 6 bulles plus petites qui débordent sur les côtés.
+	 */
 	private boolean[][][] shape() {
 		RandomSource random = RandomSource.create(seed);
 		List<double[]> blobs = new ArrayList<>();
-		blobs.add(new double[] {0, 0, 0, 9.0 + random.nextDouble() * 1.5, 5.0 + random.nextDouble() * 1.5, 9.0 + random.nextDouble() * 1.5});
-		for (int i = 0; i < 5; i++) {
-			double r = 3.5 + random.nextDouble() * 2.0;
-			blobs.add(new double[] {random.nextInt(13) - 6, random.nextInt(4) - 1, random.nextInt(13) - 6, r, r * 0.8, r});
+		blobs.add(new double[] {0, 0, 0, 17.5 + random.nextDouble() * 1.5, 9.0 + random.nextDouble(), 17.5 + random.nextDouble() * 1.5});
+		for (int i = 0; i < 6; i++) {
+			double r = 4.5 + random.nextDouble() * 2.5;
+			blobs.add(new double[] {random.nextInt(27) - 13, random.nextInt(4) - 1, random.nextInt(27) - 13, r, r * 0.8, r});
 		}
 
 		int size = RADIUS * 2 + 1;

@@ -1,0 +1,31 @@
+# Mandibule du Dévoreur : une pince recourbée de mille-pattes, pointe en haut à gauche, base articulée en bas.
+# Dents claires sur le bord intérieur. Lumière en haut à gauche. Palette = celle du Dévoreur (rouge rubis).
+palette
+.  transparent
+o  #250006   contour
+k  #3F000B   arête sombre
+d  #7A0009   ombre
+m  #AA0001   demi-teinte
+r  #C50010   rouge rubis
+l  #ED1930   clair
+h  #F55A70   reflet
+w  #FFC2CC   éclat
+t  #E9D3C0   dent (ivoire)
+b  #4A1218   articulation
+grid
+....oooooo......
+..oohhhllllo....
+.ohwhlllrrrloo..
+ohlloooooorrrdo.
+olo......oolrrdo
+oo......otolrrdo
+.......ot.olrrdo
+........otolrrdo
+.......ot.olrrdo
+........otolrdo.
+.......ot.olrrdo
+........oolrrdo.
+.......okbmmbdo.
+......okbmlmbbko
+......okbbmbbko.
+.......oooooo...

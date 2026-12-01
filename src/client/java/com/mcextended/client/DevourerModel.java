@@ -168,8 +168,28 @@ public class DevourerModel extends EntityModel<DevourerRenderState> {
 		leftAntenna.xRot = -0.45F + Mth.sin(age * 0.11F + 1.7F) * 0.15F;
 		leftAntenna.yRot = 0.35F + Mth.cos(age * 0.07F + 1.1F) * 0.15F;
 
+		if (state.trail) {
+			followTrail(state);
+		}
 		if (state.dormant) {
 			coil(age);
+		}
+	}
+
+	/**
+	 * Le grand Dévoreur : la tête est au centre de l'entité, et chaque segment est posé là où il est vraiment
+	 * (il suit le chemin de la tête, calculé par l'entité). Pas d'ondulation inventée : les courbes du corps
+	 * sont celles de son trajet.
+	 */
+	private void followTrail(DevourerRenderState state) {
+		head.x = 0.0F;
+		head.z = 0.0F;
+		head.yRot = state.yRot * Mth.DEG_TO_RAD * 0.5F;
+		for (int i = 0; i < SEGMENTS; i++) {
+			segments[i].x = state.segmentX[i];
+			segments[i].y = 18.0F + state.segmentY[i];
+			segments[i].z = state.segmentZ[i];
+			segments[i].yRot = state.segmentYRot[i];
 		}
 	}
 

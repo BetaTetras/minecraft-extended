@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  *
  * <p>Où et combien : {@code data/mcextended/worldgen/structure_set/nid_devoreur.json} (une case de
  * 64 × 64 tronçons, soit 1 024 blocs, contient un nid) et le tag de biomes
- * {@code has_structure/nid_devoreur} (tout l'Overworld). Le nid se creuse entre les couches -48 et -14.
+ * {@code has_structure/nid_devoreur} (tout l'Overworld). Le centre du nid est entre les couches -48 et -14 (son sol est 4 blocs plus bas).
  */
 public class DevourerNestStructure extends Structure {
 	public static final MapCodec<DevourerNestStructure> CODEC = simpleCodec(DevourerNestStructure::new);

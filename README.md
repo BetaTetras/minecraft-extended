@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.14.0 : le nid du Dévoreur des Profondeurs devient une vraie structure (trouvable avec `/locate`)** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.15.0 : le Dévoreur des Profondeurs se bat mieux (nid plus grand, touché sur tout le corps, mouvements fluides, enfouissement visible, Mandibule)** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -243,7 +243,8 @@ aller chercher dès le début de la partie (aucune condition à remplir).
 <details>
 <summary>Spoiler : le nid et le combat</summary>
 
-- **Le nid** : une grosse poche d'air souterraine (environ 20 blocs de large, forme irrégulière), **uniquement
+- **Le nid** : une grande arène souterraine (environ **35 blocs de large et 13 de haut**, sol plat et dégagé
+  d'environ 32 blocs pour se battre, bords irréguliers), **uniquement
   sous la couche 0** dans l'Overworld, dans tous les biomes. Très rare : environ **un nid tous les 1 000 blocs**
   (une case de 64 × 64 tronçons, soit 1 024 blocs de côté, contient un nid). C'est une **vraie structure** :
   `/locate structure mcextended:nid_devoreur` donne le plus proche. Seules les zones encore jamais explorées
@@ -255,30 +256,36 @@ aller chercher dès le début de la partie (aucune condition à remplir).
 - **Réveil** : quand un joueur (hors créatif/spectateur) s'approche à **moins de 15 blocs**, mine un **minerai
   du nid**, ou le frappe. Il rugit, sa **barre de boss rouge** apparaît (visible jusqu'à 48 blocs).
 - **Apparence** : un mille-pattes cuirassé géant (environ 7 blocs de long) **rouge rubis** : plaques de rubis
-  semées d'éclats de minerais, pattes qui avancent en vague, corps qui ondule, grosses pinces, antennes,
-  **yeux ambre** qui brillent dans le noir.
+  semées d'éclats de minerais, pattes qui avancent en vague, grosses pinces, antennes, **yeux ambre** qui
+  brillent dans le noir. Ses **8 segments suivent le chemin de sa tête** : son corps se courbe dans les virages.
+- **On peut le toucher sur tout le corps** : la tête a sa boîte (2 × 1,5 blocs) et chaque segment a la sienne
+  (1,6 × 1,5 blocs) ; un coup (ou une flèche) sur la queue blesse le Dévoreur comme un coup sur la tête.
+- **Déplacements** : il tourne en douceur (pas de demi-tour sur place), ralentit dans les virages, et entre
+  deux attaques il **tourne autour de toi** à environ 9 blocs en changeant parfois de sens.
 - **Statistiques** : 600 PV, armure 12, morsure 14, insensible au feu et au recul, ne disparaît jamais.
 - **Entre deux attaques**, il fait une courte pause, puis choisit au hasard (jamais deux fois la même d'affilée) :
   - **Charge** : il fonce sur toi, te **mord** (**Poison II pendant 8 s**), puis **s'éloigne** quelques secondes ;
-  - **Enfouissement** : il s'enfonce dans le sol et **disparaît** (invisible, intouchable). Quelques secondes
+  - **Enfouissement** : il **s'enfonce dans le sol en 1 s** (débris, bruits de roche), puis est invisible et
+    intouchable. Quelques secondes
     plus tard, **le sol tremble** (particules, grattements) **là où tu étais** dans un rayon de 3 blocs :
-    environ 1,75 s après, il **surgit** à cet endroit. Resté dans la zone : **20 dégâts** et tu es projeté en
-    l'air. Sorti à temps : rien ;
-  - **Ponte** : il pond **3 œufs** qui se cassent en **un coup** ; s'ils ne sont pas cassés, ils **éclosent en
+    environ 1,75 s après, il **surgit** à cet endroit et **sort du sol en montant** (0,75 s). Resté dans la
+    zone : **20 dégâts** et tu es projeté en l'air. Sorti à temps : rien ;
+  - **Ponte** : il pond **toujours 3 œufs** (à 3 places différentes) qui se cassent en **un coup** ; s'ils ne sont pas cassés, ils **éclosent en
     3 s** et libèrent chacun un **bébé Dévoreur** (petit mille-pattes, 10 PV, rapide, il fonce sur toi ;
     jamais élite). Au plus 9 bébés en même temps.
 - **Régénération** : s'il est blessé, il va parfois **manger un minerai** du nid (le bloc disparaît) pour se
-  soigner de **5 %** de sa vie (8 % en rage). Mine les minerais avant lui !
+  soigner de **5 %** de sa vie (8 % en rage), **au plus un minerai toutes les 20 s**, et jamais sous terre.
+  Il ne mange que les minerais qu'il peut atteindre (au sol ou en bas des parois). Mine-les avant lui !
 - **Rage (sous 30 %)** : plus rapide, pauses et enfouissements plus courts, surgissement plus fort (26 dégâts).
 - **Récompenses** (toujours lâchées à sa mort) :
-  - la **Mâchoire du Dévoreur** : pioche en netherite Efficacité VI, Fortune IV, Solidité V, Raccommodage ;
+  - la **Mandibule du Dévoreur** : une de ses pinces, rouge rubis (ingrédient rare, pas encore d'usage) ;
   - un **livre de Voracité** (voir plus bas) ;
   - la **Tête du Dévoreur**, un trophée ;
   - une poignée de **minerais divers** : fer, or et cuivre bruts, diamants, émeraudes, rubis, lapis, redstone ;
   - **1 500 points d'XP**.
 
-Le **Cœur du Dévoreur** (+2 cœurs de vie) n'est plus lâché ; ceux déjà obtenus fonctionnent toujours et
-le bonus déjà gagné reste.
+La **Mâchoire du Dévoreur** (pioche) et le **Cœur du Dévoreur** (+2 cœurs de vie) ne sont plus lâchés ;
+ceux déjà obtenus fonctionnent toujours et le bonus de vie déjà gagné reste.
 </details>
 
 ### Voracité
@@ -299,7 +306,7 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
 - `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`). Les conditions de lit, de Nether et d'heure sont ignorées.
 - `/elite evenement stop` : arrête l'événement en cours.
-- `/elite devoreur nid` : creuse un nid du Dévoreur **14 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
+- `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
 ## Équilibrage
 
@@ -310,7 +317,7 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
-- `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (couches -48 à -14) ; `DevourerRewards.java` : ses récompenses ;
+- `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
 - `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
 
 Textures :

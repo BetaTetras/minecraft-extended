@@ -36,8 +36,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 /**
  * Ce que lâche le Dévoreur à sa mort. Tout est dans {@link #give} : c'est ici qu'on change les récompenses.
  *
- * <p>Le Cœur du Dévoreur n'est plus lâché, mais son code reste : un cœur déjà obtenu s'utilise toujours,
- * et le bonus de vie déjà gagné reste valable dans les anciens mondes.
+ * <p>La Mâchoire (pioche) et le Cœur du Dévoreur ne sont plus lâchés, mais leur code reste : un cœur déjà
+ * obtenu s'utilise toujours, et le bonus de vie déjà gagné reste valable dans les anciens mondes.
  */
 public final class DevourerRewards {
 	public static final int XP = 1500;
@@ -66,7 +66,7 @@ public final class DevourerRewards {
 		Entity receiver = killer != null ? killer : boss;
 		RandomSource random = level.getRandom();
 		ExperienceOrb.award(level, receiver.position(), XP);
-		receiver.spawnAtLocation(level, createJaw(level));
+		receiver.spawnAtLocation(level, new ItemStack(DevourerContent.MANDIBLE));
 		receiver.spawnAtLocation(level, createVoracityBook(level));
 		receiver.spawnAtLocation(level, new ItemStack(DevourerContent.HEAD_ITEM));
 		for (Loot loot : ORES) {
@@ -81,7 +81,10 @@ public final class DevourerRewards {
 		}
 	}
 
-	/** La Mâchoire du Dévoreur : une pioche avec des enchantements au-delà des niveaux normaux. */
+	/**
+	 * La Mâchoire du Dévoreur : une pioche avec des enchantements au-delà des niveaux normaux. Elle n'est plus
+	 * lâchée (remplacée par la Mandibule en 0.15.0) ; les pioches déjà obtenues restent de simples pioches enchantées.
+	 */
 	public static ItemStack createJaw(ServerLevel level) {
 		ItemStack jaw = new ItemStack(Items.NETHERITE_PICKAXE);
 		var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);

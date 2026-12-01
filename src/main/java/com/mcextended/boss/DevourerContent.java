@@ -38,6 +38,9 @@ public final class DevourerContent {
 			BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0F).sound(SoundType.DEEPSLATE).noOcclusion()
 					.pushReaction(PushReaction.DESTROY));
 	public static final Item HEAD_ITEM = Items.registerBlock(HEAD, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1));
+	/** La Mandibule du Dévoreur : un ingrédient (pas encore d'usage), lâché à sa mort. */
+	public static final Item MANDIBLE = Items.registerItem(ResourceKey.create(Registries.ITEM, MinecraftExtended.id("devourer_mandible")), Item::new,
+			new Item.Properties().rarity(Rarity.EPIC));
 
 	/** Le nid : une vraie structure, trouvable avec {@code /locate structure mcextended:nid_devoreur}. */
 	public static final StructurePieceType NEST_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
@@ -54,6 +57,9 @@ public final class DevourerContent {
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(DevourerEntity.TYPE, DevourerEntity.createAttributes());
 		FabricDefaultAttributeRegistry.register(BabyDevourerEntity.TYPE, BabyDevourerEntity.createAttributes());
+		// Les segments du Dévoreur (boîtes de collision) : on charge leur type d'entité.
+		MinecraftExtended.LOGGER.debug("Segments du Dévoreur : {}", DevourerPartEntity.KEY.identifier());
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(MANDIBLE));
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.addAfter(Items.DRAGON_HEAD, HEAD_ITEM));
 		// Miner un minerai du nid réveille le Dévoreur endormi.
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {

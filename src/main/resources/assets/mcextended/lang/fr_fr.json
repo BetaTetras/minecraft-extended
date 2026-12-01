@@ -133,6 +133,8 @@
 	"entity.mcextended.bebe_devoreur": "Bébé Dévoreur",
 	"block.mcextended.devourer_egg": "Œuf du Dévoreur",
 	"block.mcextended.devourer_head": "Tête du Dévoreur",
+	"item.mcextended.devourer_mandible": "Mandibule du Dévoreur",
+	"entity.mcextended.devoreur_segment": "Segment du Dévoreur",
 	"structure.mcextended.nid_devoreur": "Nid du Dévoreur",
 	"enchantment.mcextended.voracity": "Voracité",
 	"mcextended.command.nest.created": "Nid du Dévoreur creusé : le Dévoreur dort en %s %s %s.",

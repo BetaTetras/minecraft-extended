@@ -2,6 +2,15 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.15.0 — Un vrai combat contre le Dévoreur
+- **Nid bien plus grand** : une arène d'environ 35 blocs de large et 13 de haut, avec un grand sol plat pour se battre (mêmes minerais, en proportion).
+- **On le touche sur tout le corps** : chaque segment a sa boîte de collision, un coup sur la queue blesse le boss.
+- **Mouvements fluides** : ses segments suivent le chemin de sa tête, il tourne en douceur et tourne autour de toi entre deux attaques.
+- **Enfouissement visible** : il s'enfonce dans le sol en 1 s et en ressort en montant.
+- **Régénération limitée** : un minerai mangé toutes les 20 s au plus, jamais sous terre.
+- **Ponte fiable** : toujours 3 œufs.
+- La pioche Mâchoire n'est plus lâchée : à la place, la **Mandibule du Dévoreur** (ingrédient, pas encore d'usage).
+
 ## 0.14.0 — Le nid devient une vraie structure
 - Le nid du Dévoreur est maintenant une **vraie structure** du monde, comme un village ou une cité antique : on peut le trouver avec `/locate structure mcextended:nid_devoreur`.
 - Toujours environ **un nid tous les 1 000 blocs**, sous la couche 0, dans tout l’Overworld, avec les mêmes minerais et **un seul Dévoreur endormi** par nid. Seules les zones pas encore explorées en auront.

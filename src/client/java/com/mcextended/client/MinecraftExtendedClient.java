@@ -3,6 +3,8 @@ package com.mcextended.client;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerEntity;
+import com.mcextended.boss.DevourerPartEntity;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.api.ClientModInitializer;
@@ -22,5 +24,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);
 		EntityRenderers.register(DevourerEntity.TYPE, DevourerRenderer::new);
 		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);
+		// Les segments du Dévoreur ne sont que des boîtes de collision : rien à dessiner.
+		EntityRenderers.register(DevourerPartEntity.TYPE, NoopRenderer::new);
 	}
 }

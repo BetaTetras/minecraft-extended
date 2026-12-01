@@ -5,7 +5,11 @@ import com.mcextended.elite.EliteEvolution;
 import com.mcextended.event.EventSpawns;
 import com.mcextended.ruby.RubyContent;
 import net.minecraft.ChatFormatting;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,6 +40,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -44,6 +49,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -61,12 +67,17 @@ import org.jspecify.annotations.Nullable;
  *   <li><b>Enfouissement</b> : il disparaît sous terre, le sol tremble là où tu étais, puis il surgit ;</li>
  *   <li><b>Ponte</b> : 3 œufs qui éclosent en 3 s, chacun libère un bébé Dévoreur.</li>
  * </ul>
- * S'il est blessé, il va parfois manger un minerai du nid pour se soigner. Sous 30 % de vie : rage.
+ * S'il est blessé, il va parfois manger un minerai du nid pour se soigner (au plus un toutes les 20 s).
+ * Sous 30 % de vie : rage.
+ *
+ * <p>Son corps : la position de l'entité est sa <b>tête</b>. Les 8 segments suivent le chemin de la tête
+ * comme les wagons d'un train ({@link #joint}), et chacun porte une boîte de collision
+ * ({@link DevourerPartEntity}) : on peut le frapper sur toute sa longueur.
  */
 public class DevourerEntity extends Monster {
 	public static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, MinecraftExtended.id("devoreur"));
 
-	/** Même gabarit de base que le poisson d'argent : avec la taille ×5, la boîte de collision fait 2 × 1,5 blocs. */
+	/** La boîte de la tête : avec la taille ×5, elle fait 2 × 1,5 blocs. Le reste du corps est couvert par les segments. */
 	public static final EntityType<DevourerEntity> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
 			EntityType.Builder.of(DevourerEntity::new, MobCategory.MONSTER)
 					.sized(0.4F, 0.3F)
@@ -77,6 +88,8 @@ public class DevourerEntity extends Monster {
 
 	public static final String TAG = "mcextended.devourer";
 	private static final EntityDataAccessor<Boolean> DATA_DORMANT = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.BOOLEAN);
+	/** De combien il est enfoncé dans le sol : 0 = dehors, 1 = complètement sous terre. */
+	private static final EntityDataAccessor<Float> DATA_SINK = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.FLOAT);
 	private static final Identifier RAGE_MODIFIER = MinecraftExtended.id("devourer_rage");
 
 	// --- Réglages du combat (20 ticks = 1 seconde) ---
@@ -86,12 +99,16 @@ public class DevourerEntity extends Monster {
 	private static final double BAR_RANGE = 48.0;
 	private static final double TARGET_RANGE = 32.0;
 	/** Rayon autour du nid où il cherche des minerais à manger. */
-	public static final int HOME_RADIUS = 16;
-	/** Sa tête est loin devant le centre de son corps : il mord à cette distance. */
-	private static final double BITE_RANGE = 4.5;
+	public static final int HOME_RADIUS = 24;
+	/** Distance de morsure, depuis sa tête. */
+	private static final double BITE_RANGE = 3.3;
 	private static final int POISON_TICKS = 20 * 8;
 	private static final int RETREAT_TICKS = 70;
+	/** Il s'enfonce dans le sol en 1 s, et en ressort en 0,75 s. */
 	private static final int DIG_TICKS = 20;
+	private static final int EMERGE_TICKS = 15;
+	/** De combien de blocs il descend pour être complètement sous terre. */
+	public static final float SINK_DEPTH = 2.3F;
 	private static final int HIDDEN_TICKS = 50;
 	/** Le sol tremble pendant 1,75 s avant qu'il surgisse. */
 	private static final int WARN_TICKS = 35;
@@ -100,10 +117,24 @@ public class DevourerEntity extends Monster {
 	public static final int EGGS = 3;
 	private static final int MAX_BABIES = 9;
 	private static final float RAGE_THRESHOLD = 0.3F;
+	/** 20 s minimum entre deux minerais mangés. */
+	public static final int REGEN_COOLDOWN = 20 * 20;
+	/** S'il n'arrive pas à atteindre son minerai en 7 s, il abandonne. */
+	private static final int REGEN_GIVE_UP = 140;
+	/** Il tourne autour du joueur à cette distance entre deux attaques. */
+	private static final double ORBIT_RADIUS = 9.0;
+	/** Vitesse maximale de rotation (degrés par tick) : il tourne en douceur au lieu de pivoter d'un coup. */
+	private static final float TURN = 9.0F;
+	private static final float CHARGE_TURN = 13.0F;
+
+	/** Nombre de segments du corps (derrière la tête), comme le modèle. */
+	public static final int SEGMENTS = 8;
+	/** Écart entre deux segments, en « pixels » du modèle (×{@link #modelUnit()} pour l'avoir en blocs). */
+	private static final float SEGMENT_STEP = 5.0F;
 
 	public enum Attack { CHARGE, BURROW, BROOD }
 
-	public enum Phase { IDLE, CHARGE, RETREAT, DIG, HIDDEN, WARN, BROOD, REGEN }
+	public enum Phase { IDLE, CHARGE, RETREAT, DIG, HIDDEN, WARN, EMERGE, BROOD, REGEN }
 
 	private final ServerBossEvent bossEvent = new ServerBossEvent(bossName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_20);
 	private @Nullable BlockPos home;
@@ -114,6 +145,15 @@ public class DevourerEntity extends Monster {
 	private @Nullable BlockPos strikePos;
 	private @Nullable BlockPos meal;
 	private @Nullable BlockPos retreatTo;
+	private int regenCooldown;
+	private int orbitDir = 1;
+
+	/** Les points du corps : 0 = la tête (sa position), 1 à 8 = les segments. Calculés des deux côtés (serveur et client). */
+	private final Vec3[] joints = new Vec3[SEGMENTS + 1];
+	private final Vec3[] jointsO = new Vec3[SEGMENTS + 1];
+	private boolean jointsReady;
+	private float sinkO;
+	private final List<DevourerPartEntity> parts = new ArrayList<>();
 
 	public DevourerEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -121,6 +161,7 @@ public class DevourerEntity extends Monster {
 		addTag(TAG);
 		setCustomName(bossName());
 		xpReward = 0;
+		this.moveControl = new SmoothMoveControl(this);
 	}
 
 	public static Component bossName() {
@@ -145,6 +186,7 @@ public class DevourerEntity extends Monster {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_DORMANT, false);
+		builder.define(DATA_SINK, 0.0F);
 	}
 
 	@Override
@@ -219,6 +261,9 @@ public class DevourerEntity extends Monster {
 			updateTarget(level);
 		}
 		updateRage(level);
+		if (regenCooldown > 0) {
+			regenCooldown--;
+		}
 		phaseTicks++;
 		LivingEntity target = getTarget();
 		switch (phase) {
@@ -228,6 +273,7 @@ public class DevourerEntity extends Monster {
 			case DIG -> dig(level);
 			case HIDDEN -> hidden(level, target);
 			case WARN -> warn(level);
+			case EMERGE -> emerge(level);
 			case BROOD -> brood(level);
 			case REGEN -> regen(level);
 		}
@@ -236,19 +282,13 @@ public class DevourerEntity extends Monster {
 	private void idle(ServerLevel level, @Nullable LivingEntity target) {
 		if (target != null) {
 			getLookControl().setLookAt(target, 30.0F, 30.0F);
-			if (tickCount % 10 == 0) {
-				if (distanceToSqr(target) > 10 * 10) {
-					getNavigation().moveTo(target, 0.9);
-				} else {
-					getNavigation().stop();
-				}
-			}
+			circle(level, target);
 		}
 		if (--cooldown > 0) {
 			return;
 		}
 		// Blessé : il va parfois manger un minerai (toujours, s'il n'a personne à combattre).
-		if (getHealth() < getMaxHealth() && random.nextFloat() < (target == null ? 1.0F : 0.35F) && startRegen(level)) {
+		if (getHealth() < getMaxHealth() && regenCooldown <= 0 && random.nextFloat() < (target == null ? 1.0F : 0.35F) && startRegen(level)) {
 			return;
 		}
 		if (target == null) {
@@ -260,6 +300,32 @@ public class DevourerEntity extends Monster {
 			attack = Attack.values()[random.nextInt(Attack.values().length)];
 		} while (attack == lastAttack);
 		startAttack(level, attack);
+	}
+
+	/**
+	 * Entre deux attaques, il ne reste pas planté : il tourne autour du joueur à ~9 blocs, en changeant de
+	 * sens de temps en temps. Trop loin, il se rapproche.
+	 */
+	private void circle(ServerLevel level, LivingEntity target) {
+		if (random.nextInt(140) == 0) {
+			orbitDir = -orbitDir;
+		}
+		if (tickCount % 10 != 0 && !getNavigation().isDone()) {
+			return;
+		}
+		double dist = distanceTo(target);
+		if (dist > ORBIT_RADIUS * 2.0) {
+			getNavigation().moveTo(target, 1.0);
+			return;
+		}
+		// Un point un peu plus loin sur le cercle autour du joueur.
+		double angle = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + orbitDir * 0.7;
+		BlockPos aim = BlockPos.containing(target.getX() + Math.cos(angle) * ORBIT_RADIUS, target.getY(), target.getZ() + Math.sin(angle) * ORBIT_RADIUS);
+		BlockPos ground = EventSpawns.findGround(level, aim, 4);
+		if (ground == null || !getNavigation().moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 0.9)) {
+			// Un mur de ce côté : il repart dans l'autre sens.
+			orbitDir = -orbitDir;
+		}
 	}
 
 	/** Lance une attaque (utilisé aussi par les tests pour en forcer une). */
@@ -291,6 +357,7 @@ public class DevourerEntity extends Monster {
 		setPhase(Phase.IDLE);
 		getNavigation().stop();
 		cooldown = (isEnraged() ? 25 : 50) + random.nextInt(20);
+		setSink(0.0F);
 	}
 
 	// --- Attaque 1 : la charge ---
@@ -338,15 +405,33 @@ public class DevourerEntity extends Monster {
 
 	// --- Attaque 2 : l'enfouissement ---
 
+	/** Il s'enfonce dans le sol, petit à petit, dans un nuage de cailloux. */
 	private void dig(ServerLevel level) {
-		BlockState ground = level.getBlockState(blockPosition().below());
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground.isAir() ? Blocks.DEEPSLATE.defaultBlockState() : ground),
-				getX(), getY() + 0.3, getZ(), 20, 1.5, 0.3, 1.5, 0.2);
+		setSink(Math.min(1.0F, phaseTicks / (float) DIG_TICKS));
+		groundDust(level, 6);
+		if (phaseTicks % 4 == 0) {
+			BlockState ground = groundBelow(level, blockPosition());
+			level.playSound(null, getX(), getY(), getZ(), ground.getSoundType().getBreakSound(), SoundSource.HOSTILE, 2.0F, 0.6F);
+		}
 		if (phaseTicks >= DIG_TICKS) {
 			setBurrowed(true);
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 3.0F, 0.4F);
 			setPhase(Phase.HIDDEN);
 		}
+	}
+
+	/** Des débris du sol tout le long de son corps (pendant qu'il s'enfonce ou qu'il ressort). */
+	private void groundDust(ServerLevel level, int perJoint) {
+		for (int k = 0; k <= SEGMENTS; k += 2) {
+			Vec3 at = joint(k);
+			BlockState ground = groundBelow(level, BlockPos.containing(at));
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.2, at.z, perJoint, 0.8, 0.2, 0.8, 0.15);
+		}
+	}
+
+	private static BlockState groundBelow(ServerLevel level, BlockPos pos) {
+		BlockState ground = level.getBlockState(pos.below());
+		return ground.isAir() ? Blocks.DEEPSLATE.defaultBlockState() : ground;
 	}
 
 	private void hidden(ServerLevel level, @Nullable LivingEntity target) {
@@ -398,8 +483,10 @@ public class DevourerEntity extends Monster {
 		Vec3 center = Vec3.atBottomCenterOf(pos);
 		Vec3 at = Vec3.atBottomCenterOf(landing != null ? landing : pos);
 		teleportTo(at.x, at.y, at.z);
+		resetJoints();
+		setSink(1.0F);
 		setBurrowed(false);
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), at.x, at.y + 0.5, at.z, 150, 1.5, 0.8, 1.5, 0.35);
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, groundBelow(level, BlockPos.containing(at))), at.x, at.y + 0.5, at.z, 150, 1.5, 0.8, 1.5, 0.35);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 3.0F, 1.0F);
 		int hit = 0;
 		float damage = isEnraged() ? ERUPT_DAMAGE * 1.3F : ERUPT_DAMAGE;
@@ -418,8 +505,17 @@ public class DevourerEntity extends Monster {
 			hit++;
 		}
 		strikePos = null;
-		endAttack();
+		setPhase(Phase.EMERGE);
 		return hit;
+	}
+
+	/** Il sort du sol en montant, en moins d'une seconde. */
+	private void emerge(ServerLevel level) {
+		setSink(Math.max(0.0F, 1.0F - phaseTicks / (float) EMERGE_TICKS));
+		groundDust(level, 4);
+		if (phaseTicks >= EMERGE_TICKS) {
+			endAttack();
+		}
 	}
 
 	/** Sous terre : invisible et intouchable. */
@@ -433,6 +529,21 @@ public class DevourerEntity extends Monster {
 		return phase == Phase.HIDDEN || phase == Phase.WARN;
 	}
 
+	/** 0 = dehors, 1 = complètement sous terre (pour l'animation). */
+	public float sink() {
+		return entityData.get(DATA_SINK);
+	}
+
+	public float sink(float partialTick) {
+		return Mth.lerp(partialTick, sinkO, sink());
+	}
+
+	private void setSink(float sink) {
+		if (sink() != sink) {
+			entityData.set(DATA_SINK, sink);
+		}
+	}
+
 	// --- Attaque 3 : la ponte ---
 
 	private void brood(ServerLevel level) {
@@ -444,27 +555,71 @@ public class DevourerEntity extends Monster {
 		}
 	}
 
-	/** Pond jusqu'à 3 œufs autour de lui (moins s'il y a déjà trop de bébés). Renvoie le nombre d'œufs pondus. */
+	/** Pond 3 œufs autour de lui (moins seulement s'il y a déjà trop de bébés). Renvoie le nombre d'œufs pondus. */
 	public int layEggs(ServerLevel level) {
 		int babies = level.getEntitiesOfClass(BabyDevourerEntity.class, getBoundingBox().inflate(32.0)).size();
+		int wanted = Math.max(0, Math.min(EGGS, MAX_BABIES - babies));
 		int laid = 0;
-		for (int i = 0; i < EGGS && babies + laid < MAX_BABIES; i++) {
-			BlockPos pos = EventSpawns.findStandingPos(level, blockPosition(), 3, 6, random, 12);
-			if (pos != null && level.getBlockState(pos).isAir()) {
-				level.setBlockAndUpdate(pos, DevourerContent.EGG.defaultBlockState());
-				level.sendParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 5, 0.2, 0.2, 0.2, 0.02);
-				laid++;
-			}
+		for (BlockPos pos : eggSpots(level, wanted)) {
+			level.setBlockAndUpdate(pos, DevourerContent.EGG.defaultBlockState());
+			level.sendParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 5, 0.2, 0.2, 0.2, 0.02);
+			laid++;
 		}
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.TURTLE_LAY_EGG, SoundSource.HOSTILE, 3.0F, 0.5F);
 		return laid;
 	}
 
+	/**
+	 * Des places pour les œufs : toutes les cases libres posées sur un sol solide entre 2 et 7 blocs de lui,
+	 * mélangées, puis on en garde {@code count} qui ne se touchent pas. Comme on regarde toutes les cases
+	 * (et pas quelques tirages au hasard), on en trouve toujours assez dès qu'il y a la place.
+	 */
+	private List<BlockPos> eggSpots(ServerLevel level, int count) {
+		List<BlockPos> candidates = new ArrayList<>();
+		BlockPos center = blockPosition();
+		for (int dx = -7; dx <= 7; dx++) {
+			for (int dz = -7; dz <= 7; dz++) {
+				int dist2 = dx * dx + dz * dz;
+				if (dist2 < 4 || dist2 > 49) {
+					continue;
+				}
+				BlockPos ground = EventSpawns.findGround(level, center.offset(dx, 0, dz), 3);
+				if (ground != null && !candidates.contains(ground) && level.getBlockState(ground).isAir()
+						&& level.getBlockState(ground.below()).isFaceSturdy(level, ground.below(), Direction.UP)) {
+					candidates.add(ground);
+				}
+			}
+		}
+		Collections.shuffle(candidates, new java.util.Random(random.nextLong()));
+		List<BlockPos> chosen = new ArrayList<>();
+		for (BlockPos pos : candidates) {
+			if (chosen.size() >= count) {
+				break;
+			}
+			if (chosen.stream().noneMatch(other -> other.distManhattan(pos) < 3)) {
+				chosen.add(pos);
+			}
+		}
+		// Très peu de place : on accepte des œufs côte à côte plutôt que d'en pondre moins.
+		for (BlockPos pos : candidates) {
+			if (chosen.size() >= count) {
+				break;
+			}
+			if (!chosen.contains(pos)) {
+				chosen.add(pos);
+			}
+		}
+		return chosen;
+	}
+
 	// --- Régénération : il mange un minerai du nid ---
 
-	/** Cherche un minerai près du nid et part le manger. Renvoie faux s'il n'y en a plus. */
+	/** Cherche un minerai près du nid et part le manger. Renvoie faux s'il n'y en a plus, ou s'il a mangé il y a moins de 20 s. */
 	public boolean startRegen(ServerLevel level) {
-		BlockPos ore = findOre(level);
+		if (regenCooldown > 0) {
+			return false;
+		}
+		BlockPos ore = findOre(level, true);
 		if (ore == null) {
 			return false;
 		}
@@ -479,18 +634,28 @@ public class DevourerEntity extends Monster {
 			return;
 		}
 		if (phaseTicks % 10 == 1) {
-			getNavigation().moveTo(meal.getX() + 0.5, meal.getY(), meal.getZ() + 0.5, 1.2);
+			getNavigation().moveTo(meal.getX() + 0.5, meal.getY(), meal.getZ() + 0.5, 1.1);
 		}
-		if (position().distanceToSqr(Vec3.atCenterOf(meal)) < 4.5 * 4.5) {
+		if (position().add(0.0, 0.8, 0.0).distanceToSqr(Vec3.atCenterOf(meal)) < 3.2 * 3.2) {
 			eat(level, meal);
-		} else if (phaseTicks > 100) {
-			// Il n'arrive pas à l'atteindre : il plonge dans la roche et ressort à côté.
-			burrowTo(level, meal);
-			eat(level, meal);
+		} else if (phaseTicks > REGEN_GIVE_UP) {
+			// Il n'arrive pas à l'atteindre : il abandonne (et ne réessaie pas tout de suite).
+			meal = null;
+			regenCooldown = REGEN_COOLDOWN / 4;
+			endAttack();
 		}
 	}
 
+	/** Le temps (en ticks) avant qu'il puisse remanger un minerai. */
+	public int regenCooldown() {
+		return regenCooldown;
+	}
+
 	private void eat(ServerLevel level, BlockPos ore) {
+		if (isBurrowed() || isInvisible()) {
+			// Jamais de soin sous terre.
+			return;
+		}
 		BlockState state = level.getBlockState(ore);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), ore.getX() + 0.5, ore.getY() + 0.5, ore.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 0.15);
 		level.destroyBlock(ore, false);
@@ -498,27 +663,24 @@ public class DevourerEntity extends Monster {
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 3.0F, 0.3F);
 		tell(level, Component.translatable("mcextended.boss.devoreur.devours").withStyle(ChatFormatting.DARK_RED), true);
 		meal = null;
+		regenCooldown = REGEN_COOLDOWN;
 		endAttack();
-	}
-
-	private void burrowTo(ServerLevel level, BlockPos target) {
-		BlockPos landing = EventSpawns.findStandingPos(level, target, 0, 2, random, 8);
-		if (landing == null) {
-			return;
-		}
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), getX(), getY() + 0.5, getZ(), 60, 1.0, 0.5, 1.0, 0.2);
-		teleportTo(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), getX(), getY() + 0.5, getZ(), 60, 1.0, 0.5, 1.0, 0.2);
 	}
 
 	/** Le minerai le plus proche de lui, autour de son nid. */
 	public @Nullable BlockPos findOre(ServerLevel level) {
+		return findOre(level, false);
+	}
+
+	/** Avec {@code reachable} : seulement les minerais à hauteur de sa tête (au sol ou en bas des parois), qu'il peut atteindre à pied. */
+	public @Nullable BlockPos findOre(ServerLevel level, boolean reachable) {
 		BlockPos center = home != null ? home : blockPosition();
 		BlockPos best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-HOME_RADIUS, -HOME_RADIUS / 2, -HOME_RADIUS), center.offset(HOME_RADIUS, HOME_RADIUS / 2, HOME_RADIUS))) {
 			double dist = pos.distToCenterSqr(position());
-			if (dist < bestDist && isEdibleOre(level.getBlockState(pos))) {
+			boolean low = pos.getY() >= getY() - 2 && pos.getY() <= getY() + 3;
+			if (dist < bestDist && (low || !reachable) && isEdibleOre(level.getBlockState(pos))) {
 				bestDist = dist;
 				best = pos.immutable();
 			}
@@ -625,6 +787,10 @@ public class DevourerEntity extends Monster {
 	@Override
 	public void remove(RemovalReason reason) {
 		bossEvent.removeAllPlayers();
+		for (DevourerPartEntity part : parts) {
+			part.discard();
+		}
+		parts.clear();
 		super.remove(reason);
 	}
 
@@ -639,6 +805,7 @@ public class DevourerEntity extends Monster {
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		setDormant(input.getBooleanOr("Dormant", false));
+		entityData.set(DATA_SINK, 0.0F);
 		home = input.read("Home", BlockPos.CODEC).orElse(null);
 		// S'il a été sauvegardé sous terre, il ressort.
 		setInvisible(false);
@@ -664,19 +831,177 @@ public class DevourerEntity extends Monster {
 	}
 
 	// ------------------------------------------------------------------
-	// Comme un poisson d'argent : corps aligné sur la tête, sons
+	// Le corps : segments qui suivent la tête, boîtes de collision, rotation douce
 	// ------------------------------------------------------------------
 
 	@Override
 	public void tick() {
-		this.yBodyRot = this.getYRot();
 		super.tick();
+		updateJoints();
+		if (!level().isClientSide()) {
+			updateParts();
+		}
 	}
 
 	@Override
-	public void setYBodyRot(float rot) {
-		this.setYRot(rot);
-		super.setYBodyRot(rot);
+	public void baseTick() {
+		sinkO = sink();
+		super.baseTick();
+	}
+
+	/** Le corps est toujours aligné sur la tête (sa rotation est déjà adoucie par {@link SmoothMoveControl}). */
+	@Override
+	protected void tickHeadTurn(float yBodyRotTarget) {
+		this.yBodyRot = this.getYRot();
+	}
+
+	/** Taille d'un « pixel » du modèle, en blocs (le modèle est dessiné à moitié, puis agrandi ×5). */
+	public float modelUnit() {
+		return getScale() * 0.5F / 16.0F;
+	}
+
+	/** Le point n° {@code k} du corps : 0 = la tête, 1 à 8 = les segments. */
+	public Vec3 joint(int k) {
+		return jointsReady ? joints[k] : straightJoint(k);
+	}
+
+	/** Le même point, entre deux ticks (pour un affichage fluide). */
+	public Vec3 joint(int k, float partialTick) {
+		if (!jointsReady) {
+			return straightJoint(k);
+		}
+		return jointsO[k].lerp(joints[k], partialTick);
+	}
+
+	/** Le corps bien droit derrière la tête. */
+	private Vec3 straightJoint(int k) {
+		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		double step = SEGMENT_STEP * modelUnit() * k;
+		return position().add(Mth.sin(yaw) * step, 0.0, -Mth.cos(yaw) * step);
+	}
+
+	/** Endormi : la même spirale que le modèle ({@code DevourerModel.coil}). */
+	private Vec3 coiledJoint(int k) {
+		float yaw = getYRot() * Mth.DEG_TO_RAD;
+		float angle = k * 0.62F;
+		float radius = 9.0F - k * 0.4F;
+		// x du modèle = vers la gauche de la bête, -z du modèle = vers l'avant.
+		double mx = Mth.cos(angle) * radius * modelUnit();
+		double mz = Mth.sin(angle) * radius * modelUnit();
+		double leftX = Mth.cos(yaw);
+		double leftZ = Mth.sin(yaw);
+		double fwdX = -Mth.sin(yaw);
+		double fwdZ = Mth.cos(yaw);
+		return position().add(mx * leftX - mz * fwdX, 0.0, mx * leftZ - mz * fwdZ);
+	}
+
+	/** Remet le corps bien droit (après une téléportation, pour ne pas l'étirer à travers la salle). */
+	public void resetJoints() {
+		for (int k = 0; k <= SEGMENTS; k++) {
+			joints[k] = straightJoint(k);
+			jointsO[k] = joints[k];
+		}
+		jointsReady = true;
+	}
+
+	/**
+	 * Chaque segment suit celui de devant comme un wagon : il se place à distance fixe, dans la direction où
+	 * il se trouve déjà. Le corps épouse donc le chemin pris par la tête.
+	 */
+	private void updateJoints() {
+		if (!jointsReady || joints[0].distanceToSqr(position()) > 16.0) {
+			resetJoints();
+		}
+		for (int k = 0; k <= SEGMENTS; k++) {
+			jointsO[k] = joints[k];
+		}
+		if (isDormant()) {
+			for (int k = 0; k <= SEGMENTS; k++) {
+				joints[k] = coiledJoint(k);
+			}
+			return;
+		}
+		joints[0] = position();
+		double step = SEGMENT_STEP * modelUnit();
+		for (int k = 1; k <= SEGMENTS; k++) {
+			Vec3 front = joints[k - 1];
+			Vec3 offset = joints[k].subtract(front);
+			Vec3 flat = new Vec3(offset.x, 0.0, offset.z);
+			if (flat.lengthSqr() < 1.0E-4) {
+				flat = straightJoint(1).subtract(position());
+			}
+			flat = flat.normalize().scale(step);
+			// En hauteur, il suit doucement le segment de devant (marches, pentes).
+			double y = Mth.lerp(0.35, joints[k].y, front.y);
+			joints[k] = new Vec3(front.x + flat.x, y, front.z + flat.z);
+		}
+	}
+
+	/** Crée (ou recrée) les boîtes de collision des segments. */
+	private void updateParts() {
+		if (!isAlive() || tickCount < 2) {
+			return;
+		}
+		parts.removeIf(Entity::isRemoved);
+		if (parts.size() == SEGMENTS) {
+			return;
+		}
+		for (DevourerPartEntity part : parts) {
+			part.discard();
+		}
+		parts.clear();
+		for (int k = 1; k <= SEGMENTS; k++) {
+			DevourerPartEntity part = new DevourerPartEntity(this, k);
+			parts.add(part);
+			level().addFreshEntity(part);
+		}
+	}
+
+	/** Les boîtes de collision des segments (côté serveur). */
+	public List<DevourerPartEntity> parts() {
+		return parts;
+	}
+
+	/**
+	 * Comme le déplacement normal des monstres, mais il tourne de quelques degrés par tick au lieu de
+	 * pivoter d'un coup, et ralentit quand il doit faire demi-tour : ses virages sont des courbes.
+	 */
+	private static class SmoothMoveControl extends MoveControl {
+		private final DevourerEntity devourer;
+
+		SmoothMoveControl(DevourerEntity devourer) {
+			super(devourer);
+			this.devourer = devourer;
+		}
+
+		@Override
+		public void tick() {
+			if (operation != Operation.MOVE_TO) {
+				super.tick();
+				return;
+			}
+			operation = Operation.WAIT;
+			double dx = wantedX - mob.getX();
+			double dz = wantedZ - mob.getZ();
+			double dy = wantedY - mob.getY();
+			if (dx * dx + dy * dy + dz * dz < 2.5E-7) {
+				mob.setZza(0.0F);
+				return;
+			}
+			float wanted = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+			float turn = devourer.phase() == Phase.CHARGE ? CHARGE_TURN : TURN;
+			if (devourer.isEnraged()) {
+				turn *= 1.3F;
+			}
+			mob.setYRot(rotlerp(mob.getYRot(), wanted, turn));
+			float off = Math.abs(Mth.wrapDegrees(wanted - mob.getYRot()));
+			// Face à sa cible : pleine vitesse. De côté ou derrière : il ralentit pour tourner sur place.
+			float factor = off > 100.0F ? 0.2F : Math.max(0.3F, Mth.cos(off * Mth.DEG_TO_RAD));
+			mob.setSpeed((float) (speedModifier * mob.getAttributeValue(Attributes.MOVEMENT_SPEED)) * factor);
+			if (dy > mob.maxUpStep() && dx * dx + dz * dz < Math.max(1.0F, mob.getBbWidth())) {
+				mob.getJumpControl().jump();
+			}
+		}
 	}
 
 	@Override

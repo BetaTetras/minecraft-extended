@@ -77,12 +77,12 @@ public final class EliteCommands {
 		return root;
 	}
 
-	/** {@code /elite devoreur nid} : creuse un nid du Dévoreur 14 blocs sous le joueur, avec le Dévoreur endormi. */
+	/** {@code /elite devoreur nid} : creuse un nid du Dévoreur 16 blocs sous le joueur, avec le Dévoreur endormi. */
 	private static LiteralArgumentBuilder<CommandSourceStack> devourerCommand() {
 		return Commands.literal("devoreur").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("nid").executes(ctx -> {
 					CommandSourceStack source = ctx.getSource();
-					BlockPos center = BlockPos.containing(source.getPosition()).below(14);
+					BlockPos center = BlockPos.containing(source.getPosition()).below(16);
 					DevourerEntity devourer = DevourerContent.generateNest(source.getLevel(), center);
 					if (devourer == null) {
 						source.sendFailure(Component.translatable("mcextended.command.nest.failed"));

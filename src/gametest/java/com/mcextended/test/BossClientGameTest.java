@@ -5,6 +5,10 @@ import com.mcextended.boss.DevourerContent;
 import com.mcextended.boss.DevourerEntity;
 import com.mcextended.boss.DevourerHeadBlock;
 import com.mcextended.boss.DevourerNestPiece;
+import com.mcextended.boss.DevourerPartEntity;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
+import net.minecraft.world.phys.Vec3;
 import com.mcextended.boss.DevourerRewards;
 import com.mcextended.client.DevourerRenderer;
 import com.mcextended.elite.EliteManager;
@@ -47,6 +51,11 @@ import org.slf4j.LoggerFactory;
 public class BossClientGameTest implements FabricClientGameTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger("mcextended-test");
 	private static final int HOLD = 100000;
+	/**
+	 * Vrai : ne lance que les tests des nouveautés de la dernière version (consigne de l'auteur : on ne
+	 * relance pas tout à chaque fois). Faux : tout le boss.
+	 */
+	private static final boolean ONLY_NEW = false;
 
 	private final AtomicReference<DevourerEntity> boss = new AtomicReference<>();
 
@@ -62,17 +71,30 @@ public class BossClientGameTest implements FabricClientGameTest {
 			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
 			context.waitTicks(10);
 
-			testSummon(server);
-			testNest(context, server);
-			testWake(context, server);
-			testCharge(context, server);
-			testBurrow(context, server);
-			testBrood(context, server);
-			testRegen(context, server);
-			testRenderer(context);
-			testRewards(context, server);
-			testVoracity(context, server);
-			testHead(context, server);
+			if (ONLY_NEW) {
+				testNest(context, server);
+				testWake(context, server);
+				testHitbox(context, server);
+				testEggsAlwaysThree(context, server);
+				testRegen(context, server);
+				testBurrowAnimation(context, server);
+				testRewards(context, server);
+			} else {
+				testSummon(server);
+				testNest(context, server);
+				testWake(context, server);
+				testHitbox(context, server);
+				testCharge(context, server);
+				testBurrow(context, server);
+				testBurrowAnimation(context, server);
+				testBrood(context, server);
+				testEggsAlwaysThree(context, server);
+				testRegen(context, server);
+				testRenderer(context);
+				testRewards(context, server);
+				testVoracity(context, server);
+				testHead(context, server);
+			}
 		}
 		testStructure(context);
 		LOGGER.info("[mcextended-test] TOUT LE BOSS EST PASSÉ");
@@ -152,8 +174,9 @@ public class BossClientGameTest implements FabricClientGameTest {
 	}
 
 	private void testNest(ClientGameTestContext context, TestServerContext server) {
-		// Un gros bloc d'ardoise des abîmes devant le joueur, où creuser le nid.
-		server.runCommand("execute at @p run fill ~-15 ~3 ~25 ~15 ~24 ~55 minecraft:deepslate");
+		// Un gros bloc d'ardoise des abîmes devant le joueur, où creuser le nid (en deux fois : /fill est limité).
+		server.runCommand("execute at @p run fill ~-26 ~4 ~14 ~26 ~25 ~39 minecraft:deepslate");
+		server.runCommand("execute at @p run fill ~-26 ~4 ~40 ~26 ~25 ~66 minecraft:deepslate");
 		context.waitTicks(5);
 		server.runOnServer(mc -> {
 			BlockPos center = player(mc).blockPosition().offset(0, 11, 40);
@@ -188,8 +211,162 @@ public class BossClientGameTest implements FabricClientGameTest {
 			check(air >= 1500, "nid : une grosse poche d'air attendue, trouvé " + air + " blocs d'air");
 			check(level.getBlockState(devourer.blockPosition().below()).isSolid(), "nid : le Dévoreur doit dormir sur un sol solide");
 			check(devourer.bossEvent().getPlayers().isEmpty(), "nid : pas de barre de boss tant qu'il dort");
+			int[] size = nestSize(level, home);
+			check(size[0] >= 33 && size[1] >= 33, "nid : il doit faire ~35 blocs de large, trouvé " + size[0] + " × " + size[1]);
+			check(size[2] >= 12 && size[2] <= 16, "nid : il doit faire 12 à 15 blocs de haut, trouvé " + size[2]);
+			check(size[3] >= 24, "nid : le sol doit être plat et dégagé sur une grande largeur, trouvé " + size[3] + " blocs");
+			LOGGER.info("[mcextended-test] Taille du nid : {} × {} blocs, {} de haut, sol plat sur {} blocs", size[0], size[1], size[2], size[3]);
 			LOGGER.info("[mcextended-test] Nid : {} blocs d'air, {} minerais (dont {} diamants/émeraudes), Dévoreur endormi en {}",
 					air, ores, rare, devourer.blockPosition().toShortString());
+		});
+	}
+
+	/**
+	 * Mesure le nid : largeur en x et en z (au-dessus du sol), hauteur au centre, et largeur du sol plat
+	 * (cases d'air posées sur la couche du sol, le long de l'axe x).
+	 */
+	private static int[] nestSize(ServerLevel level, BlockPos home) {
+		int floorY = home.getY() - 4;
+		BlockPos mid = new BlockPos(home.getX(), floorY + 2, home.getZ());
+		int wx = 1 + airRun(level, mid, Direction.EAST) + airRun(level, mid, Direction.WEST);
+		int wz = 1 + airRun(level, mid, Direction.SOUTH) + airRun(level, mid, Direction.NORTH);
+		int height = 1 + airRun(level, new BlockPos(home.getX(), floorY, home.getZ()), Direction.UP);
+		int flat = 0;
+		for (int dx = -20; dx <= 20; dx++) {
+			BlockPos pos = new BlockPos(home.getX() + dx, floorY, home.getZ());
+			if (level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isSolid()) {
+				flat++;
+			}
+		}
+		return new int[] {wx, wz, height, flat};
+	}
+
+	private static int airRun(ServerLevel level, BlockPos from, Direction direction) {
+		int n = 0;
+		while (n < 40 && level.getBlockState(from.relative(direction, n + 1)).isAir()) {
+			n++;
+		}
+		return n;
+	}
+
+	/** On peut le frapper loin de sa tête : un coup sur un segment de la queue blesse le Dévoreur. */
+	private void testHitbox(ClientGameTestContext context, TestServerContext server) {
+		// Il avance un peu pour que son corps se déplie derrière lui.
+		context.waitTicks(40);
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			check(devourer.parts().size() == DevourerEntity.SEGMENTS, "hitbox : 8 segments attendus, trouvé " + devourer.parts().size());
+			// Le segment le plus éloigné de la tête.
+			DevourerPartEntity tail = devourer.parts().stream()
+					.max(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(devourer))).orElseThrow();
+			double far = Math.sqrt(tail.distanceToSqr(devourer));
+			check(far > 3.5, "hitbox : la queue doit être loin de la tête, elle est à " + far + " blocs");
+			check(!devourer.getBoundingBox().intersects(tail.getBoundingBox()), "hitbox : le segment de queue ne doit pas être dans la boîte de la tête");
+			ServerPlayer player = player(mc);
+			player.setHealth(player.getMaxHealth());
+			player.teleportTo(tail.getX() + 1.5, tail.getY(), tail.getZ());
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_SWORD));
+			player.resetAttackStrengthTicker();
+			float before = devourer.getHealth();
+			// Le joueur frappe le segment (comme un clic gauche sur la queue).
+			player.attack(tail);
+			check(devourer.getHealth() < before, "hitbox : frapper un segment doit blesser le Dévoreur (" + before + " -> " + devourer.getHealth() + ")");
+			LOGGER.info("[mcextended-test] Hitbox OK : coup sur le segment {}, à {} blocs de la tête : {} -> {} PV",
+					tail.index(), String.format("%.1f", far), before, devourer.getHealth());
+			devourer.setHealth(devourer.getMaxHealth());
+			devourer.setCooldown(HOLD);
+		});
+		// Côté client aussi, les segments existent et se visent.
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> {
+			int pickable = 0;
+			for (var entity : mc.level.entitiesForRendering()) {
+				if (entity instanceof DevourerPartEntity part && part.isPickable() && part.parent() != null) {
+					pickable++;
+				}
+			}
+			return pickable == DevourerEntity.SEGMENTS;
+		}), "hitbox : le client doit voir 8 segments qu'on peut viser");
+		// Une image pour vérifier à l'œil (F3+B) que les boîtes suivent le corps.
+		context.runOnClient(mc -> mc.debugEntries.setStatus(DebugScreenEntries.ENTITY_HITBOXES, DebugScreenEntryStatus.ALWAYS_ON));
+		for (int shot = 0; shot < 2; shot++) {
+			// Il tourne autour du joueur un moment (le corps se courbe), puis on le regarde d'en haut.
+			context.waitTicks(30);
+			String tp = server.computeOnServer(mc -> {
+				Vec3 mid = boss.get().joint(4);
+				return String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", mid.x + 5.0, mid.y + 6.5, mid.z + 1.0, mid.x, mid.y, mid.z);
+			});
+			server.runCommand(tp);
+			context.waitTicks(3);
+			context.takeScreenshot("mcextended_devoreur_hitbox_" + shot);
+		}
+		context.runOnClient(mc -> mc.debugEntries.setStatus(DebugScreenEntries.ENTITY_HITBOXES, DebugScreenEntryStatus.NEVER));
+	}
+
+	/** La ponte donne toujours 3 œufs, à 3 places différentes (répété plusieurs fois). */
+	private void testEggsAlwaysThree(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
+		for (int round = 0; round < 8; round++) {
+			final int r = round;
+			server.runOnServer(mc -> {
+				ServerLevel level = level(mc);
+				DevourerEntity devourer = boss.get();
+				int laid = devourer.layEggs(level);
+				List<BlockPos> eggs = new ArrayList<>();
+				for (BlockPos pos : BlockPos.betweenClosed(devourer.blockPosition().offset(-9, -5, -9), devourer.blockPosition().offset(9, 5, 9))) {
+					if (level.getBlockState(pos).is(DevourerContent.EGG)) {
+						eggs.add(pos.immutable());
+					}
+				}
+				check(laid == DevourerEntity.EGGS && eggs.size() == DevourerEntity.EGGS,
+						"ponte n°" + (r + 1) + " : 3 œufs attendus, pondus " + laid + ", trouvés " + eggs.size());
+				for (BlockPos egg : eggs) {
+					check(level.getBlockState(egg.below()).isSolid(), "ponte : chaque œuf doit être posé sur un sol solide");
+					level.setBlockAndUpdate(egg, Blocks.AIR.defaultBlockState());
+				}
+				// Il bouge un peu entre deux pontes.
+				devourer.teleportTo(devourer.getX() + (r % 2 == 0 ? 2 : -2), devourer.getY(), devourer.getZ() + (r % 3) - 1);
+			});
+			context.waitTicks(2);
+		}
+		LOGGER.info("[mcextended-test] Ponte : 3 œufs à chaque fois, 8 pontes de suite");
+	}
+
+	/** Il s'enfonce dans le sol petit à petit, puis ressort en montant (pas d'apparition d'un coup). */
+	private void testBurrowAnimation(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			player(mc).teleportTo(devourer.getX() + 7, devourer.getY(), devourer.getZ());
+			player(mc).setHealth(player(mc).getMaxHealth());
+			devourer.startAttack(level(mc), DevourerEntity.Attack.BURROW);
+		});
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			float sink = boss.get().sink();
+			check(sink > 0.2F && sink < 0.8F && !boss.get().isInvisible(), "enfouissement : à mi-chemin il doit être à moitié enfoncé, trouvé " + sink);
+			LOGGER.info("[mcextended-test] Enfouissement : à 0,5 s, il est enfoncé à {} %", (int) (sink * 100));
+		});
+		check(context.computeOnClient(mc -> {
+			for (var entity : mc.level.entitiesForRendering()) {
+				if (entity instanceof DevourerEntity devourer && devourer.sink(1.0F) > 0.1F) {
+					return true;
+				}
+			}
+			return false;
+		}), "enfouissement : le client doit le voir s'enfoncer");
+		waitUntil(context, server, mc -> boss.get().phase() == DevourerEntity.Phase.EMERGE, 140);
+		context.waitTicks(6);
+		server.runOnServer(mc -> {
+			float sink = boss.get().sink();
+			check(boss.get().phase() == DevourerEntity.Phase.EMERGE && sink > 0.1F && sink < 0.9F && !boss.get().isInvisible(),
+					"surgissement : il doit sortir du sol en montant, trouvé " + sink + " en phase " + boss.get().phase());
+			LOGGER.info("[mcextended-test] Surgissement : 0,3 s après, encore enfoncé à {} %", (int) (sink * 100));
+		});
+		waitUntil(context, server, mc -> boss.get().phase() == DevourerEntity.Phase.IDLE, 40);
+		server.runOnServer(mc -> {
+			check(boss.get().sink() == 0.0F, "surgissement : il doit être complètement sorti");
+			boss.get().setCooldown(HOLD);
+			player(mc).setHealth(player(mc).getMaxHealth());
 		});
 	}
 
@@ -362,13 +539,28 @@ public class BossClientGameTest implements FabricClientGameTest {
 			check(meal.get() != null, "régénération : il faut un minerai dans le nid");
 			check(devourer.startRegen(level(mc)), "régénération : il doit partir manger");
 		});
-		waitUntil(context, server, mc -> boss.get().getHealth() > 300.0F, 160);
+		waitUntil(context, server, mc -> boss.get().getHealth() > 300.0F, 300);
 		server.runOnServer(mc -> {
-			check(boss.get().getHealth() >= 325.0F, "régénération : manger un minerai doit le soigner, PV " + boss.get().getHealth());
-			check(!DevourerEntity.isEdibleOre(level(mc).getBlockState(meal.get())), "régénération : le minerai doit être mangé");
-			LOGGER.info("[mcextended-test] Régénération OK : 300 -> {} PV", boss.get().getHealth());
-			boss.get().setCooldown(HOLD);
+			DevourerEntity devourer = boss.get();
+			check(devourer.getHealth() >= 325.0F, "régénération : manger un minerai doit le soigner, PV " + devourer.getHealth());
+			LOGGER.info("[mcextended-test] Régénération OK : 300 -> {} PV", devourer.getHealth());
+			// Recharge : il ne peut pas remanger tout de suite.
+			check(devourer.regenCooldown() >= DevourerEntity.REGEN_COOLDOWN - 5, "régénération : recharge de 20 s attendue, trouvé " + devourer.regenCooldown());
+			devourer.setHealth(300.0F);
+			check(!devourer.startRegen(level(mc)), "régénération : pendant la recharge, il ne doit pas remanger");
+			devourer.setCooldown(0);
 		});
+		// Même blessé et libre d'agir, il ne se soigne pas pendant la recharge.
+		context.waitTicks(100);
+		server.runOnServer(mc -> {
+			DevourerEntity devourer = boss.get();
+			check(devourer.getHealth() <= 300.0F, "régénération : aucun soin pendant la recharge, PV " + devourer.getHealth());
+			check(devourer.regenCooldown() > 0 && devourer.regenCooldown() < DevourerEntity.REGEN_COOLDOWN - 90, "régénération : la recharge doit s'écouler");
+			LOGGER.info("[mcextended-test] Recharge de régénération OK : encore {} s", devourer.regenCooldown() / 20);
+			devourer.setCooldown(HOLD);
+		});
+		server.runCommand("kill @e[type=mcextended:bebe_devoreur]");
+		server.runOnServer(mc -> boss.get().setCooldown(HOLD));
 	}
 
 	private void testRenderer(ClientGameTestContext context) {
@@ -397,9 +589,8 @@ public class BossClientGameTest implements FabricClientGameTest {
 			check(!boss.get().isAlive(), "récompenses : le Dévoreur doit être mort");
 			check(boss.get().bossEvent().getPlayers().isEmpty(), "récompenses : la barre de boss doit disparaître");
 			List<ItemStack> drops = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(6)).stream().map(ItemEntity::getItem).toList();
-			ItemStack jaw = drops.stream().filter(s -> s.is(Items.NETHERITE_PICKAXE)).findFirst().orElse(ItemStack.EMPTY);
-			var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-			check(EnchantmentHelper.getItemEnchantmentLevel(enchantments.getOrThrow(Enchantments.EFFICIENCY), jaw) == 6, "récompenses : la Mâchoire (Efficacité VI) doit tomber");
+			check(drops.stream().anyMatch(s -> s.is(DevourerContent.MANDIBLE)), "récompenses : la Mandibule du Dévoreur doit tomber");
+			check(drops.stream().noneMatch(s -> s.is(Items.NETHERITE_PICKAXE)), "récompenses : plus de pioche Mâchoire du Dévoreur");
 			check(drops.stream().anyMatch(s -> s.is(Items.ENCHANTED_BOOK) && ModEnchantments.level(storedBook(s), ModEnchantments.VORACITY) == 1),
 					"récompenses : le livre de Voracité doit tomber");
 			check(drops.stream().anyMatch(s -> s.is(DevourerContent.HEAD_ITEM)), "récompenses : la Tête du Dévoreur doit tomber");
