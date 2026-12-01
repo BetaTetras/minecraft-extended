@@ -1436,6 +1436,24 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			check(!com.mcextended.enchant.Photosynthesis.inSunlight(player), "Photosynthèse : rien sous un toit");
 			level(mc).setBlockAndUpdate(BlockPos.containing(player.getEyePosition()).above(2), Blocks.AIR.defaultBlockState());
 		});
+		// Élytres : réparées au sol, pas pendant le vol plané.
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+			ItemStack elytra = new ItemStack(Items.ELYTRA);
+			elytra.enchant(holder(mc, ModEnchantments.PHOTOSYNTHESIS), 1);
+			elytra.setDamageValue(100);
+			player.setItemSlot(EquipmentSlot.CHEST, elytra);
+			check(com.mcextended.enchant.Photosynthesis.repair(player) == 1 && elytra.getDamageValue() == 99,
+					"Photosynthèse : élytres réparées hors du vol");
+			player.startFallFlying();
+			check(player.isFallFlying(), "Photosynthèse : le joueur doit planer pour le test");
+			check(com.mcextended.enchant.Photosynthesis.repair(player) == 0 && elytra.getDamageValue() == 99,
+					"Photosynthèse : pas de réparation des élytres en vol plané");
+			player.stopFallFlying();
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+		});
 		server.runCommand("weather rain");
 		context.waitTicks(60);
 		server.runOnServer(mc -> check(!com.mcextended.enchant.Photosynthesis.inSunlight(player(mc)), "Photosynthèse : rien sous la pluie"));

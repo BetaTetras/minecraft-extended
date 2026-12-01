@@ -2,6 +2,7 @@ package com.mcextended.enchant;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -9,7 +10,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Photosynthèse (tout objet avec durabilité, niveau unique) : l'objet tenu ou porté se répare de 1 point par
- * seconde quand le joueur est sous le ciel, en plein jour et sans pluie.
+ * seconde quand le joueur est sous le ciel, en plein jour et sans pluie. Les élytres ne se réparent pas pendant
+ * le vol plané (sinon elles ne s'useraient jamais en volant de jour).
  */
 public final class Photosynthesis {
 	public static final int REPAIR_INTERVAL = 20;
@@ -43,7 +45,8 @@ public final class Photosynthesis {
 		int repaired = 0;
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
 			ItemStack stack = player.getItemBySlot(slot);
-			if (stack.isDamaged() && ModEnchantments.level(stack, ModEnchantments.PHOTOSYNTHESIS) > 0) {
+			if (stack.isDamaged() && ModEnchantments.level(stack, ModEnchantments.PHOTOSYNTHESIS) > 0
+					&& !(player.isFallFlying() && stack.has(DataComponents.GLIDER))) {
 				stack.setDamageValue(Math.max(0, stack.getDamageValue() - REPAIR_AMOUNT));
 				repaired++;
 			}

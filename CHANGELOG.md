@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.17.1 — Photosynthèse et élytres
+- **Photosynthèse** ne répare plus les élytres pendant le vol plané (sinon elles ne s'usaient jamais en volant de jour). Toujours 1 point par seconde partout ailleurs, élytres comprises hors du vol.
+
 ## 0.17.0 — Lot 5 : 7 enchantements et 2 malédictions
 - **Lancée** (épée, hache, lance, I à III) : accroupi + clic droit lance l’arme ; II applique ses enchantements, III la fait revenir. Jamais perdue.
 - **Givre** (arc, arbalète, I à II) : flèches qui gèlent et ralentissent 3 ou 6 s.

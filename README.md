@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.17.0 : 7 nouveaux enchantements et 2 malédictions (lot 5)** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 33 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.17.1 : Photosynthèse ne répare plus les élytres en vol** (lot 5 en 0.17.0 : 7 enchantements et 2 malédictions) (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 33 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -91,7 +91,7 @@ de la table en rubis.
 | Lancée | Épée, hache, lance | I à III | **Accroupi + clic droit** : lance l’arme, qui fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
 | Givre | Arc, arbalète | I à II | Les flèches gèlent et ralentissent la cible 3 ou 6 s, comme Aura de glace |
 | Gourmet | Casque | I à III | La nourriture rassasie +20, +40 ou +60 % (faim et saturation) |
-| Photosynthèse | Tout objet avec une durabilité | I | L’objet tenu ou porté se répare de 1 point par seconde, sous le ciel, en plein jour et sans pluie |
+| Photosynthèse | Tout objet avec une durabilité | I | L’objet tenu ou porté se répare de 1 point par seconde, sous le ciel, en plein jour et sans pluie. Les élytres ne se réparent pas pendant le vol plané (seulement au sol ou en marchant) |
 | Affinité aérienne | Élytres | I à III | Environ +10, +20 ou +30 % de vitesse en vol plané (le vol est un peu moins freiné : la vitesse monte en douceur) |
 | Monolithe | Toutes les pièces d’armure | I à III | Accroupi : −15, −30 ou −45 % de dégâts reçus. Les pièces s’additionnent, **plafond de 60 %**. Rien contre le vide ni /kill |
 | Prémonition | Arc, arbalète | I | Arc bandé ou arbalète chargée en main : le monstre que toucherait la flèche a un **contour rouge**, visible par toi seul |
