@@ -38,6 +38,10 @@ fabricApi {
 loom.runs.configureEach {
 	if (name == "clientGameTest") {
 		vmArg "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+		// `gradlew runClientGameTest -PonlyNew` : seulement les tests des dernières nouveautés.
+		if (project.hasProperty("onlyNew")) {
+			vmArg "-Dmcextended.test.onlyNew=true"
+		}
 	}
 }
 

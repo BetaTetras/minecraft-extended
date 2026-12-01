@@ -2,6 +2,18 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.17.0 — Lot 5 : 7 enchantements et 2 malédictions
+- **Lancée** (épée, hache, lance, I à III) : accroupi + clic droit lance l’arme ; II applique ses enchantements, III la fait revenir. Jamais perdue.
+- **Givre** (arc, arbalète, I à II) : flèches qui gèlent et ralentissent 3 ou 6 s.
+- **Gourmet** (casque, I à III) : nourriture +20/+40/+60 %.
+- **Photosynthèse** (tout objet, I) : se répare de 1 point par seconde au soleil.
+- **Affinité aérienne** (élytres, I à III) : +10/+20/+30 % de vitesse en vol plané.
+- **Monolithe** (armure, I à III) : accroupi, −15/−30/−45 % de dégâts par pièce, 60 % au plus.
+- **Prémonition** (arc, arbalète, I) : le monstre que toucherait la flèche brille en rouge, pour toi seul.
+- Tous les sept : table en rubis, butin, livres de bibliothécaire et commerce.
+- **Malédiction de fragilité** (usure doublée) et **Malédiction d’instabilité** (pas d’usure, mais 1 % de casse à chaque utilisation) : seulement dans le butin.
+- **Air chaud** : la poussée fait le bruit d’une boule de feu de blaze et laisse une traînée de flammes.
+
 ## 0.16.0 — 4 nouveaux enchantements
 - **Long bras** (pioche, pelle, hache, I à III) : +1/+2/+3 blocs de portée, pour miner seulement.
 - **Méga saut** (bottes, I à II) : accroupi 3 s puis saut, environ 2 ou 3 blocs plus haut ; recharge 10 s.

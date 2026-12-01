@@ -25,6 +25,13 @@
     "mcextended:long_reach",
     "mcextended:mega_jump",
     "mcextended:lightness",
-    "mcextended:hot_air"
+    "mcextended:hot_air",
+    "mcextended:throwing",
+    "mcextended:frostbite",
+    "mcextended:gourmet",
+    "mcextended:photosynthesis",
+    "mcextended:air_affinity",
+    "mcextended:monolith",
+    "mcextended:premonition"
   ]
 }

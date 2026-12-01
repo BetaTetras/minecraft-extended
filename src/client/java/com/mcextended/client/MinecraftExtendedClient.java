@@ -1,6 +1,7 @@
 package com.mcextended.client;
 
 import com.mcextended.enchant.RubyEnchanting;
+import com.mcextended.enchant.ThrownWeapon;
 import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerEntity;
 import com.mcextended.boss.DevourerPartEntity;
@@ -22,6 +23,8 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		MegaJumpClient.register();
 		ChargedStrikeClient.register();
 		CooldownDisplay.register();
+		PremonitionClient.register();
+		EntityRenderers.register(ThrownWeapon.TYPE, ThrownWeaponRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);
 		EntityRenderers.register(DevourerEntity.TYPE, DevourerRenderer::new);
 		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);

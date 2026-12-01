@@ -8,9 +8,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,6 +54,16 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> MEGA_JUMP = key("mega_jump");
 	public static final ResourceKey<Enchantment> LIGHTNESS = key("lightness");
 	public static final ResourceKey<Enchantment> HOT_AIR = key("hot_air");
+	public static final ResourceKey<Enchantment> THROWING = key("throwing");
+	public static final ResourceKey<Enchantment> FROSTBITE = key("frostbite");
+	public static final ResourceKey<Enchantment> GOURMET = key("gourmet");
+	public static final ResourceKey<Enchantment> PHOTOSYNTHESIS = key("photosynthesis");
+	public static final ResourceKey<Enchantment> AIR_AFFINITY = key("air_affinity");
+	public static final ResourceKey<Enchantment> MONOLITH = key("monolith");
+	public static final ResourceKey<Enchantment> PREMONITION = key("premonition");
+	/** Malédictions : seulement dans le butin. */
+	public static final ResourceKey<Enchantment> FRAGILITY = key("fragility");
+	public static final ResourceKey<Enchantment> INSTABILITY = key("instability");
 	/** Voracité : seulement sur le livre lâché par le Dévoreur des Profondeurs. */
 	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
 
@@ -58,8 +71,8 @@ public final class ModEnchantments {
 	public static final float EXECUTION_THRESHOLD = 0.3F;
 	/** Exécution : dégâts en plus par niveau (0.25 = +25 %). */
 	public static final float EXECUTION_BONUS_PER_LEVEL = 0.25F;
-	/** Aura de glace : durée du gel complet par niveau, en ticks (3 s). */
-	private static final int FROZEN_TICKS_PER_LEVEL = 60;
+	/** Aura de glace et Givre : durée du gel complet (et du ralentissement) par niveau, en ticks (3 s). */
+	public static final int FROZEN_TICKS_PER_LEVEL = 60;
 
 	private ModEnchantments() {
 	}
@@ -80,9 +93,12 @@ public final class ModEnchantments {
 		Voracity.register();
 		MegaJump.register();
 		HotAir.register();
+		Throwing.register();
+		Photosynthesis.register();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target, source, base, taken, blocked) -> {
 			if (!blocked) {
-				freeze(target, source);
+				freeze(target, meleeLevel(source, FROST_ASPECT));
+				frostbite(target, source);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(ModEnchantments::drainLife);
@@ -109,18 +125,25 @@ public final class ModEnchantments {
 		return 0;
 	}
 
-	/** Niveau de l'enchantement sur l'arme, uniquement pour un coup porté au corps à corps. */
+	/**
+	 * Niveau de l'enchantement sur l'arme, pour un coup porté au corps à corps ou avec une arme lancée
+	 * (Lancée II et plus).
+	 */
 	private static int meleeLevel(DamageSource source, ResourceKey<Enchantment> key) {
 		if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker) {
 			return level(attacker.getMainHandItem(), key);
 		}
+		if (source.getDirectEntity() instanceof ThrownWeapon thrown && thrown.getWeaponItem() != null) {
+			return level(thrown.getWeaponItem(), key);
+		}
 		return 0;
 	}
 
-	/** Les enchantements qui changent les dégâts reçus : Chargement, Traque et Exécution. */
+	/** Les enchantements qui changent les dégâts reçus : Chargement, Traque, Monolithe et Exécution. */
 	public static float modifyDamage(LivingEntity target, DamageSource source, float amount) {
 		amount = ChargedStrike.modifyDamage(source, amount);
 		amount = HuntersMark.modifyDamage(target, source, amount);
+		amount = Monolith.modifyDamage(target, source, amount);
 		// Exécution : plus de dégâts sur une cible presque morte.
 		int level = meleeLevel(source, EXECUTION);
 		if (level > 0 && target.getHealth() <= target.getMaxHealth() * EXECUTION_THRESHOLD) {
@@ -129,9 +152,21 @@ public final class ModEnchantments {
 		return amount;
 	}
 
-	/** Aura de glace : la cible gèle (elle tremble), en plus du ralentissement défini en JSON. */
-	private static void freeze(LivingEntity target, DamageSource source) {
-		int level = meleeLevel(source, FROST_ASPECT);
+	/** Givre : la flèche gèle et ralentit la cible comme Aura de glace (3 ou 6 s). */
+	private static void frostbite(LivingEntity target, DamageSource source) {
+		if (!(source.getDirectEntity() instanceof AbstractArrow arrow) || arrow instanceof ThrownWeapon) {
+			return;
+		}
+		ItemStack weapon = arrow.getWeaponItem();
+		int level = weapon == null ? 0 : level(weapon, FROSTBITE);
+		if (level > 0) {
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FROZEN_TICKS_PER_LEVEL * level, 1), source.getEntity());
+			freeze(target, level);
+		}
+	}
+
+	/** Aura de glace et Givre : la cible gèle (elle tremble), en plus du ralentissement. */
+	private static void freeze(LivingEntity target, int level) {
 		if (level > 0 && target.canFreeze()) {
 			// Le gel redescend de 2 par tick hors de la neige poudreuse.
 			int ticks = target.getTicksRequiredToFreeze() + 2 * FROZEN_TICKS_PER_LEVEL * level;

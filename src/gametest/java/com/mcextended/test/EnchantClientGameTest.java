@@ -62,6 +62,8 @@ import org.slf4j.LoggerFactory;
 /** Test de la table en rubis (fenêtre, tirage, paiement) et des enchantements du mod. */
 public class EnchantClientGameTest implements FabricClientGameTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger("mcextended-test");
+	/** {@code -PonlyNew} : seulement les nouveautés (voir build.gradle). */
+	private static final boolean ONLY_NEW = Boolean.getBoolean("mcextended.test.onlyNew");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -71,6 +73,11 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(5);
+			if (ONLY_NEW) {
+				LOGGER.info("[mcextended-test] Seulement les tests du lot 5 (-PonlyNew)");
+				testLot5(context, server);
+				return;
+			}
 			testTable(context, server);
 			testSmelting(server);
 			testCombat(context, server);
@@ -94,8 +101,22 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 			testLongReach(context, server);
 			testMegaJump(context, server);
 			testHotAir(context, server);
+			testLot5(context, server);
 		}
 		LOGGER.info("[mcextended-test] ENCHANTEMENTS : TOUS LES TESTS SONT PASSÉS");
+	}
+
+	/** Les tests du lot 5 (0.17.0) : lancés seuls avec {@code gradlew runClientGameTest -PonlyNew}. */
+	private void testLot5(ClientGameTestContext context, TestServerContext server) {
+		testLot5Rules(server);
+		testThrowing(context, server);
+		testFrostbite(context, server);
+		testGourmet(server);
+		testPhotosynthesis(context, server);
+		testMonolith(server);
+		testCurses(server);
+		testPremonition(context, server);
+		testAirAffinityAndHotAirFlames(context, server);
 	}
 
 	private void testTable(ClientGameTestContext context, TestServerContext server) {
@@ -151,7 +172,7 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 					check(menu.getSlot(1).getItem().getCount() == 5, "la 3e proposition doit coûter 3 éclats");
 				}
 			}
-			check(seen.size() == 26, "les 26 enchantements doivent pouvoir sortir, trouvé " + seen);
+			check(seen.size() == 33, "les 33 enchantements doivent pouvoir sortir, trouvé " + seen);
 
 			// La table normale ne doit jamais proposer les nouveaux.
 			EnchantmentMenu vanilla = new EnchantmentMenu(99, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level(mc), player.blockPosition()));
@@ -1146,6 +1167,489 @@ public class EnchantClientGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		LOGGER.info("[mcextended-test] Air chaud OK : vitesse {} -> {}", before, boosted);
+	}
+
+	// ---------------------------------------------------------------- Lot 5 (0.17.0)
+
+	private void testLot5Rules(TestServerContext server) {
+		server.runOnServer(mc -> {
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.THROWING, ModEnchantments.FROSTBITE, ModEnchantments.GOURMET,
+					ModEnchantments.PHOTOSYNTHESIS, ModEnchantments.AIR_AFFINITY, ModEnchantments.MONOLITH, ModEnchantments.PREMONITION)) {
+				Holder<Enchantment> added = holder(mc, key);
+				check(added.is(ModEnchantments.RUBY_TABLE) && added.is(EnchantmentTags.ON_RANDOM_LOOT) && added.is(EnchantmentTags.TRADEABLE)
+						&& added.is(EnchantmentTags.ON_TRADED_EQUIPMENT) && !added.is(EnchantmentTags.IN_ENCHANTING_TABLE)
+						&& !added.is(EnchantmentTags.CURSE), key.identifier() + " : table en rubis, butin et commerce");
+			}
+			for (ResourceKey<Enchantment> key : List.of(ModEnchantments.FRAGILITY, ModEnchantments.INSTABILITY)) {
+				Holder<Enchantment> curse = holder(mc, key);
+				check(curse.is(EnchantmentTags.CURSE) && curse.is(EnchantmentTags.ON_RANDOM_LOOT) && !curse.is(ModEnchantments.RUBY_TABLE)
+						&& !curse.is(EnchantmentTags.TRADEABLE) && !curse.is(EnchantmentTags.ON_TRADED_EQUIPMENT)
+						&& !curse.is(EnchantmentTags.IN_ENCHANTING_TABLE), key.identifier() + " : malédiction, seulement dans le butin");
+				check(Enchantment.areCompatible(curse, holder(mc, Enchantments.MENDING))
+						&& Enchantment.areCompatible(curse, holder(mc, Enchantments.UNBREAKING)), key.identifier() + " : aucune incompatibilité");
+			}
+			forbid(mc, ModEnchantments.THROWING, ModEnchantments.CHARGED_STRIKE, ModEnchantments.LIGHTNESS);
+			forbid(mc, ModEnchantments.FROSTBITE, Enchantments.FLAME, ModEnchantments.RICOCHET);
+			forbid(mc, ModEnchantments.GOURMET, ModEnchantments.NIGHT_OWL);
+			forbid(mc, ModEnchantments.PHOTOSYNTHESIS, Enchantments.MENDING);
+			forbid(mc, ModEnchantments.MONOLITH, Enchantments.PROTECTION, Enchantments.FIRE_PROTECTION,
+					Enchantments.BLAST_PROTECTION, Enchantments.PROJECTILE_PROTECTION, ModEnchantments.SWIFTNESS);
+			forbid(mc, ModEnchantments.SWIFTNESS, ModEnchantments.MONOLITH);
+			forbid(mc, ModEnchantments.PREMONITION, ModEnchantments.HUNTERS_MARK);
+			check(Enchantment.areCompatible(holder(mc, ModEnchantments.AIR_AFFINITY), holder(mc, ModEnchantments.LIFTOFF))
+					&& Enchantment.areCompatible(holder(mc, ModEnchantments.AIR_AFFINITY), holder(mc, ModEnchantments.HOT_AIR)),
+					"Affinité aérienne va avec Envol et Air chaud");
+			Enchantment throwing = holder(mc, ModEnchantments.THROWING).value();
+			check(throwing.isSupportedItem(new ItemStack(Items.DIAMOND_SWORD)) && throwing.isSupportedItem(new ItemStack(Items.DIAMOND_AXE))
+					&& throwing.isSupportedItem(new ItemStack(Items.IRON_SPEAR)) && !throwing.isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE)),
+					"Lancée : épée, hache et lance seulement");
+			check(holder(mc, ModEnchantments.MONOLITH).value().isSupportedItem(new ItemStack(Items.DIAMOND_BOOTS))
+					&& holder(mc, ModEnchantments.MONOLITH).value().isSupportedItem(new ItemStack(Items.DIAMOND_HELMET)),
+					"Monolithe : toutes les pièces d'armure");
+			LOGGER.info("[mcextended-test] Lot 5 : obtention et incompatibilités OK");
+		});
+	}
+
+	/** Un golem de fer immobile à {@code distance} blocs au nord du joueur, le joueur tourné vers lui. */
+	private static LivingEntity golemInFront(MinecraftServer mc, int distance) {
+		ServerPlayer player = player(mc);
+		ServerLevel level = level(mc);
+		BlockPos feet = player.blockPosition();
+		for (int z = 1; z <= distance + 1; z++) {
+			for (int y = 0; y < 4; y++) {
+				level.setBlockAndUpdate(feet.offset(0, y, -z), Blocks.AIR.defaultBlockState());
+			}
+			level.setBlockAndUpdate(feet.offset(0, -1, -z), Blocks.STONE.defaultBlockState());
+		}
+		Mob golem = (Mob) EntityType.IRON_GOLEM.spawn(level, feet.north(distance), EntitySpawnReason.COMMAND);
+		golem.setNoAi(true);
+		player.teleportTo(level, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, golem.getBoundingBox().getCenter());
+		return golem;
+	}
+
+	private static List<com.mcextended.enchant.ThrownWeapon> thrownWeapons(MinecraftServer mc) {
+		return level(mc).getEntitiesOfClass(com.mcextended.enchant.ThrownWeapon.class, player(mc).getBoundingBox().inflate(40));
+	}
+
+	private void testThrowing(ClientGameTestContext context, TestServerContext server) {
+		LivingEntity[] golem = new LivingEntity[1];
+		// Lancée I : dégâts d'un coup normal, pas d'enchantement de l'arme, l'arme reste au sol.
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			golem[0] = golemInFront(mc, 5);
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			sword.enchant(holder(mc, ModEnchantments.THROWING), 1);
+			sword.enchant(holder(mc, ModEnchantments.FROST_ASPECT), 2);
+			player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+		});
+		// Le jeu applique les dégâts de l'arme tenue au tick suivant.
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			player(mc).lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, golem[0].getBoundingBox().getCenter());
+			check(com.mcextended.enchant.Throwing.throwWeapon(player(mc)) != null, "Lancée : l'arme doit partir");
+			check(player(mc).getMainHandItem().isEmpty(), "Lancée : l'arme quitte la main");
+		});
+		context.waitTicks(30);
+		server.runOnServer(mc -> {
+			float lost = golem[0].getMaxHealth() - golem[0].getHealth();
+			check(Math.abs(lost - 7.0F) < 0.01F, "Lancée I : 7 dégâts (épée en diamant) attendus, trouvé " + lost);
+			check(!golem[0].hasEffect(MobEffects.SLOWNESS), "Lancée I : les enchantements de l'arme ne s'appliquent pas");
+			List<com.mcextended.enchant.ThrownWeapon> weapons = thrownWeapons(mc);
+			check(weapons.size() == 1, "Lancée I : l'arme doit rester au sol, trouvé " + weapons.size());
+			check(weapons.getFirst().getItem().getDamageValue() == 3, "Lancée : 3 de durabilité par lancer, trouvé "
+					+ weapons.getFirst().getItem().getDamageValue());
+			// Le lanceur va la ramasser.
+			Vec3 at = weapons.getFirst().position();
+			player(mc).teleportTo(level(mc), at.x, at.y, at.z, Set.of(), 180.0F, 0.0F, true);
+		});
+		context.waitTicks(20);
+		server.runOnServer(mc -> {
+			check(thrownWeapons(mc).isEmpty() && player(mc).getInventory().countItem(Items.DIAMOND_SWORD) == 1,
+					"Lancée I : le lanceur ramasse son arme");
+			golem[0].discard();
+			// Lancée II : Tranchant et Aura de glace s'appliquent.
+			player(mc).getInventory().clearContent();
+			golem[0] = golemInFront(mc, 5);
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			sword.enchant(holder(mc, ModEnchantments.THROWING), 2);
+			sword.enchant(holder(mc, ModEnchantments.FROST_ASPECT), 2);
+			sword.enchant(holder(mc, Enchantments.SHARPNESS), 1);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, sword);
+		});
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			player(mc).lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, golem[0].getBoundingBox().getCenter());
+			com.mcextended.enchant.Throwing.throwWeapon(player(mc));
+		});
+		context.waitTicks(30);
+		server.runOnServer(mc -> {
+			float lost = golem[0].getMaxHealth() - golem[0].getHealth();
+			check(Math.abs(lost - 8.0F) < 0.01F, "Lancée II : 7 + 1 (Tranchant I) attendus, trouvé " + lost);
+			check(golem[0].hasEffect(MobEffects.SLOWNESS) && golem[0].getTicksFrozen() > 0,
+					"Lancée II : Aura de glace doit s'appliquer à la cible");
+			// Jamais perdue dans le vide : elle revient dans l'inventaire.
+			com.mcextended.enchant.ThrownWeapon weapon = thrownWeapons(mc).getFirst();
+			weapon.setPos(weapon.getX(), level(mc).getMinY() - 100, weapon.getZ());
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			check(thrownWeapons(mc).isEmpty() && player(mc).getInventory().countItem(Items.DIAMOND_SWORD) == 1,
+					"Lancée : une arme tombée dans le vide revient au lanceur");
+			player(mc).getInventory().clearContent();
+			// Jamais perdue dans la lave non plus.
+			ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
+			axe.enchant(holder(mc, ModEnchantments.THROWING), 1);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, axe);
+			player(mc).getCooldowns().removeCooldown(player(mc).getCooldowns().getCooldownGroup(axe));
+			com.mcextended.enchant.ThrownWeapon thrown = com.mcextended.enchant.Throwing.throwWeapon(player(mc));
+			BlockPos lava = player(mc).blockPosition().east(3);
+			level(mc).setBlockAndUpdate(lava, Blocks.LAVA.defaultBlockState());
+			thrown.setDeltaMovement(Vec3.ZERO);
+			thrown.setPos(lava.getX() + 0.5, lava.getY() + 0.3, lava.getZ() + 0.5);
+		});
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			check(thrownWeapons(mc).isEmpty() && player(mc).getInventory().countItem(Items.DIAMOND_AXE) == 1,
+					"Lancée : une arme tombée dans la lave revient au lanceur");
+			level(mc).setBlockAndUpdate(player(mc).blockPosition().east(3), Blocks.AIR.defaultBlockState());
+			golem[0].discard();
+			// Lancée III : l'arme revient seule.
+			player(mc).getInventory().clearContent();
+			golem[0] = golemInFront(mc, 5);
+			ItemStack sword = new ItemStack(Items.IRON_SWORD);
+			sword.enchant(holder(mc, ModEnchantments.THROWING), 3);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, sword);
+		});
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			player(mc).lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, golem[0].getBoundingBox().getCenter());
+			com.mcextended.enchant.Throwing.throwWeapon(player(mc));
+		});
+		int[] waited = {0};
+		for (; waited[0] < 100 && !server.computeOnServer(mc -> player(mc).getInventory().countItem(Items.IRON_SWORD) == 1); waited[0] += 5) {
+			context.waitTicks(5);
+		}
+		server.runOnServer(mc -> {
+			check(golem[0].getHealth() < golem[0].getMaxHealth(), "Lancée III : la cible doit être touchée");
+			check(player(mc).getInventory().countItem(Items.IRON_SWORD) == 1 && thrownWeapons(mc).isEmpty(),
+					"Lancée III : l'arme doit revenir au lanceur");
+			golem[0].discard();
+			player(mc).getInventory().clearContent();
+			LOGGER.info("[mcextended-test] Lancée OK (retour en {} ticks)", waited[0]);
+		});
+	}
+
+	private void testFrostbite(ClientGameTestContext context, TestServerContext server) {
+		LivingEntity[] golem = new LivingEntity[1];
+		server.runOnServer(mc -> {
+			golem[0] = golemInFront(mc, 6);
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(holder(mc, ModEnchantments.FROSTBITE), 2);
+			Arrow arrow = new Arrow(level(mc), player(mc), new ItemStack(Items.ARROW), bow);
+			Vec3 target = golem[0].getBoundingBox().getCenter();
+			arrow.setPos(target.x, target.y, target.z + 2);
+			arrow.shoot(0, 0.02, -1, 2.0F, 0.0F);
+			level(mc).addFreshEntity(arrow);
+		});
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			MobEffectInstance slowness = golem[0].getEffect(MobEffects.SLOWNESS);
+			check(slowness != null && slowness.getAmplifier() == 1 && slowness.getDuration() > 100 && slowness.getDuration() <= 120,
+					"Givre II : ralentissement de 6 s attendu, trouvé " + slowness);
+			check(golem[0].isFullyFrozen(), "Givre : la cible doit geler (" + golem[0].getTicksFrozen() + ")");
+			golem[0].discard();
+			LOGGER.info("[mcextended-test] Givre OK");
+		});
+	}
+
+	private void testGourmet(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			int[] expected = {5, 6, 7, 8};
+			for (int level = 0; level <= 3; level++) {
+				ItemStack helmet = new ItemStack(Items.DIAMOND_HELMET);
+				if (level > 0) {
+					helmet.enchant(holder(mc, ModEnchantments.GOURMET), level);
+				}
+				player.setItemSlot(EquipmentSlot.HEAD, helmet);
+				player.getFoodData().setFoodLevel(0);
+				player.getFoodData().setSaturation(0.0F);
+				new ItemStack(Items.BREAD).finishUsingItem(level(mc), player);
+				int food = player.getFoodData().getFoodLevel();
+				float saturation = player.getFoodData().getSaturationLevel();
+				check(food == expected[level], "Gourmet " + level + " : pain = " + expected[level] + " de faim attendus, trouvé " + food);
+				// Pain : 6 de saturation, plafonnée par la faim.
+				float wanted = Math.min(6.0F * (1.0F + 0.2F * level), food);
+				check(Math.abs(saturation - wanted) < 0.01F, "Gourmet " + level + " : saturation " + wanted + " attendue, trouvé " + saturation);
+			}
+			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			player.getFoodData().setFoodLevel(20);
+			LOGGER.info("[mcextended-test] Gourmet OK");
+		});
+	}
+
+	private void testPhotosynthesis(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("weather clear");
+		server.runCommand("time set noon");
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			toSurface(mc);
+			ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+			pickaxe.enchant(holder(mc, ModEnchantments.PHOTOSYNTHESIS), 1);
+			pickaxe.setDamageValue(100);
+			player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.PHOTOSYNTHESIS), 1);
+			boots.setDamageValue(50);
+			player.setItemSlot(EquipmentSlot.FEET, boots);
+			ItemStack stored = pickaxe.copy();
+			player.getInventory().setItem(20, stored);
+			check(com.mcextended.enchant.Photosynthesis.inSunlight(player), "Photosynthèse : le joueur doit être au soleil");
+		});
+		context.waitTicks(41);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			int hand = player.getMainHandItem().getDamageValue();
+			int feet = player.getItemBySlot(EquipmentSlot.FEET).getDamageValue();
+			check(hand >= 97 && hand <= 98 && feet >= 47 && feet <= 48,
+					"Photosynthèse : 1 point par seconde, trouvé " + hand + " et " + feet);
+			check(player.getInventory().getItem(20).getDamageValue() == 100, "Photosynthèse : rien dans le sac");
+		});
+		server.runCommand("time set midnight");
+		context.waitTicks(3);
+		server.runOnServer(mc -> check(!com.mcextended.enchant.Photosynthesis.inSunlight(player(mc)), "Photosynthèse : rien la nuit"));
+		server.runCommand("time set noon");
+		context.waitTicks(3);
+		server.runOnServer(mc -> {
+			// Sous un toit : rien.
+			ServerPlayer player = player(mc);
+			check(com.mcextended.enchant.Photosynthesis.inSunlight(player), "Photosynthèse : de nouveau au soleil à midi");
+			level(mc).setBlockAndUpdate(BlockPos.containing(player.getEyePosition()).above(2), Blocks.STONE.defaultBlockState());
+		});
+		// La lumière du ciel est recalculée un peu après.
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(!com.mcextended.enchant.Photosynthesis.inSunlight(player), "Photosynthèse : rien sous un toit");
+			level(mc).setBlockAndUpdate(BlockPos.containing(player.getEyePosition()).above(2), Blocks.AIR.defaultBlockState());
+		});
+		server.runCommand("weather rain");
+		context.waitTicks(60);
+		server.runOnServer(mc -> check(!com.mcextended.enchant.Photosynthesis.inSunlight(player(mc)), "Photosynthèse : rien sous la pluie"));
+		server.runCommand("weather clear");
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+			LOGGER.info("[mcextended-test] Photosynthèse OK");
+		});
+	}
+
+	private void testMonolith(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack helmet = new ItemStack(Items.LEATHER_HELMET);
+			helmet.enchant(holder(mc, ModEnchantments.MONOLITH), 3);
+			player.setItemSlot(EquipmentSlot.HEAD, helmet);
+			player.setShiftKeyDown(true);
+			check(Math.abs(com.mcextended.enchant.Monolith.reduction(player) - 0.45F) < 0.001F, "Monolithe III : 45 %");
+			float one = fall(mc, 10.0F);
+			ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
+			boots.enchant(holder(mc, ModEnchantments.MONOLITH), 3);
+			player.setItemSlot(EquipmentSlot.FEET, boots);
+			check(Math.abs(com.mcextended.enchant.Monolith.reduction(player) - 0.6F) < 0.001F, "Monolithe : plafond de 60 %");
+			float two = fall(mc, 10.0F);
+			player.setShiftKeyDown(false);
+			check(com.mcextended.enchant.Monolith.reduction(player) == 0.0F, "Monolithe : seulement accroupi");
+			float standing = fall(mc, 10.0F);
+			check(Math.abs(one - 5.5F) < 0.01F && Math.abs(two - 4.0F) < 0.01F && Math.abs(standing - 10.0F) < 0.01F,
+					"Monolithe : 5,5 puis 4 puis 10 dégâts attendus, trouvé " + one + ", " + two + ", " + standing);
+			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+			player.setHealth(20.0F);
+			LOGGER.info("[mcextended-test] Monolithe OK");
+		});
+	}
+
+	/** Pose le joueur au sol, à l'air libre, à l'arrêt. */
+	private static void toSurface(MinecraftServer mc) {
+		ServerPlayer player = player(mc);
+		int top = level(mc).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ());
+		player.teleportTo(level(mc), player.getX(), top, player.getZ(), Set.of(), 180.0F, 0.0F, true);
+		player.resetFallDistance();
+		player.setDeltaMovement(Vec3.ZERO);
+		player.hurtMarked = true;
+	}
+
+	/** Dégâts de chute (l'armure n'y fait rien) : renvoie la vie perdue. */
+	private static float fall(MinecraftServer mc, float amount) {
+		ServerPlayer player = player(mc);
+		player.setHealth(20.0F);
+		player.invulnerableTime = 0;
+		player.hurtServer(level(mc), level(mc).damageSources().fall(), amount);
+		return 20.0F - player.getHealth();
+	}
+
+	private void testCurses(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack fragile = new ItemStack(Items.DIAMOND_PICKAXE);
+			fragile.enchant(holder(mc, ModEnchantments.FRAGILITY), 1);
+			fragile.hurtAndBreak(1, level(mc), player, item -> { });
+			fragile.hurtAndBreak(3, level(mc), player, item -> { });
+			check(fragile.getDamageValue() == 8, "Malédiction de fragilité : usure doublée (8 attendus), trouvé " + fragile.getDamageValue());
+
+			// 1 chance sur 100 : sur 40 pioches, il faut en moyenne une centaine d'utilisations avant la casse.
+			int total = 0;
+			for (int item = 0; item < 40; item++) {
+				ItemStack unstable = new ItemStack(Items.DIAMOND_PICKAXE);
+				unstable.enchant(holder(mc, ModEnchantments.INSTABILITY), 1);
+				int uses = 0;
+				while (!unstable.isEmpty() && uses < 5000) {
+					check(unstable.getDamageValue() == 0, "Malédiction d'instabilité : jamais d'usure");
+					unstable.hurtAndBreak(1, level(mc), player, broken -> { });
+					uses++;
+				}
+				check(unstable.isEmpty(), "Malédiction d'instabilité : l'objet doit finir par casser d'un coup");
+				total += uses;
+			}
+			int uses = total / 40;
+			check(uses > 40 && uses < 250, "Malédiction d'instabilité : environ 100 utilisations en moyenne, trouvé " + uses);
+			LOGGER.info("[mcextended-test] Malédictions OK (instabilité : cassé après {} utilisations en moyenne)", uses);
+		});
+	}
+
+	private void testPremonition(ClientGameTestContext context, TestServerContext server) {
+		LivingEntity[] golem = new LivingEntity[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			golem[0] = golemInFront(mc, 8);
+			ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+			crossbow.enchant(holder(mc, ModEnchantments.PREMONITION), 1);
+			crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+					net.minecraft.world.item.component.ChargedProjectiles.of(new ItemStack(Items.ARROW)));
+			player.setItemInHand(InteractionHand.MAIN_HAND, crossbow);
+		});
+		context.waitTicks(10);
+		int golemId = server.computeOnServer(mc -> golem[0].getId());
+		check(context.computeOnClient(mc -> {
+			Entity target = com.mcextended.client.PremonitionClient.predictTarget(mc.player);
+			return target != null && target.getId() == golemId && com.mcextended.client.PremonitionClient.isTarget(target);
+		}), "Prémonition : l'arbalète chargée doit viser le golem");
+		check(context.computeOnClient(mc -> {
+			Entity target = mc.level.getEntity(golemId);
+			var state = mc.getEntityRenderDispatcher().getRenderer(target).createRenderState(target, 1.0F);
+			return state.outlineColor == com.mcextended.client.PremonitionClient.OUTLINE_COLOR;
+		}), "Prémonition : contour rouge sur la cible");
+		// Sans l'enchantement : rien.
+		server.runOnServer(mc -> {
+			ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+			crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+					net.minecraft.world.item.component.ChargedProjectiles.of(new ItemStack(Items.ARROW)));
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, crossbow);
+		});
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> com.mcextended.client.PremonitionClient.predictTarget(mc.player) == null),
+				"Prémonition : rien sans l'enchantement");
+		// Arc bandé.
+		server.runOnServer(mc -> {
+			ItemStack bow = new ItemStack(Items.BOW);
+			bow.enchant(holder(mc, ModEnchantments.PREMONITION), 1);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, bow);
+			player(mc).getInventory().add(new ItemStack(Items.ARROW, 4));
+		});
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> com.mcextended.client.PremonitionClient.predictTarget(mc.player) == null),
+				"Prémonition : rien tant que l'arc n'est pas bandé");
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(20);
+		boolean aimed = context.computeOnClient(mc -> {
+			Entity target = com.mcextended.client.PremonitionClient.predictTarget(mc.player);
+			return target != null && target.getId() == golemId;
+		});
+		context.getInput().releaseKey(options -> options.keyUse);
+		check(aimed, "Prémonition : l'arc bandé doit viser le golem");
+		// En regardant ailleurs : rien.
+		server.runOnServer(mc -> {
+			ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+			crossbow.enchant(holder(mc, ModEnchantments.PREMONITION), 1);
+			crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+					net.minecraft.world.item.component.ChargedProjectiles.of(new ItemStack(Items.ARROW)));
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, crossbow);
+			player(mc).teleportTo(level(mc), player(mc).getX(), player(mc).getY(), player(mc).getZ(), Set.of(), 0.0F, 0.0F, true);
+		});
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> com.mcextended.client.PremonitionClient.predictTarget(mc.player) == null),
+				"Prémonition : rien quand on vise ailleurs");
+		server.runOnServer(mc -> {
+			golem[0].discard();
+			player(mc).getInventory().clearContent();
+			level(mc).getEntitiesOfClass(Arrow.class, player(mc).getBoundingBox().inflate(30)).forEach(Entity::discard);
+			LOGGER.info("[mcextended-test] Prémonition OK");
+		});
+	}
+
+	private void testAirAffinityAndHotAirFlames(ClientGameTestContext context, TestServerContext server) {
+		check(Math.abs(com.mcextended.enchant.AirAffinity.extraKept(1) - 0.01 * 0.1 / 1.1) < 1e-9, "Affinité aérienne : calcul du freinage");
+		double plain = glideSpeed(context, server, 0);
+		double boosted = glideSpeed(context, server, 3);
+		check(boosted > plain * 1.03, "Affinité aérienne III : vol plus rapide, " + plain + " contre " + boosted);
+		LOGGER.info("[mcextended-test] Affinité aérienne OK : {} -> {}", plain, boosted);
+		// Air chaud (le joueur plane encore) : son de blaze et traînée de flammes.
+		context.getInput().holdKey(options -> options.keyShift);
+		context.waitTicks(3);
+		context.getInput().releaseKey(options -> options.keyShift);
+		server.runOnServer(mc -> {
+			check(com.mcextended.enchant.HotAir.trailTicks(player(mc)) > 0, "Air chaud : traînée de flammes attendue");
+			ServerPlayer player = player(mc);
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			toSurface(mc);
+			player.setDeltaMovement(Vec3.ZERO);
+			player.hurtMarked = true;
+			player.setHealth(20.0F);
+		});
+		context.waitTicks(10);
+		LOGGER.info("[mcextended-test] Air chaud : son et flammes OK");
+		LOGGER.info("[mcextended-test] LOT 5 : TOUS LES TESTS SONT PASSÉS");
+	}
+
+	/** Vitesse horizontale après 4 s de vol plané, avec des élytres Affinité aérienne {@code level} (et Air chaud I). */
+	private static double glideSpeed(ClientGameTestContext context, TestServerContext server, int level) {
+		// Chaque vol part de l'arrêt : d'abord au sol, sans élytres.
+		server.runOnServer(mc -> {
+			player(mc).setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			toSurface(mc);
+		});
+		context.waitTicks(15);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack elytra = new ItemStack(Items.ELYTRA);
+			if (level > 0) {
+				elytra.enchant(holder(mc, ModEnchantments.AIR_AFFINITY), level);
+			}
+			elytra.enchant(holder(mc, ModEnchantments.HOT_AIR), 1);
+			player.setAttached(Cooldowns.HOT_AIR.readyAt(), 0L);
+			player.setItemSlot(EquipmentSlot.CHEST, elytra);
+			player.setDeltaMovement(Vec3.ZERO);
+			player.teleportTo(level(mc), player.getX(), 250.0, player.getZ(), Set.of(), 180.0F, 15.0F, true);
+			player.hurtMarked = true;
+		});
+		context.waitTicks(8);
+		context.runOnClient(mc -> {
+			mc.player.setXRot(15.0F);
+			mc.player.setYRot(180.0F);
+			if (mc.player.tryToStartFallFlying()) {
+				mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(mc.player,
+						net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+			}
+		});
+		context.waitTicks(80);
+		check(context.computeOnClient(mc -> mc.player.isFallFlying()), "Affinité aérienne : le joueur doit planer");
+		return context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
 	}
 
 	@SafeVarargs

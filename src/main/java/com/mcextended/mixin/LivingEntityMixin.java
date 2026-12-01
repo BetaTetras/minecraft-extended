@@ -3,6 +3,7 @@ package com.mcextended.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mcextended.elite.EliteManager;
+import com.mcextended.enchant.AirAffinity;
 import com.mcextended.enchant.Discretion;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.enchant.Parry;
@@ -12,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,6 +35,12 @@ public abstract class LivingEntityMixin {
 				&& source.getDirectEntity() instanceof LivingEntity attacker) {
 			Parry.onBlocked(player, attacker);
 		}
+	}
+
+	/** Affinité aérienne : un peu moins de freinage en vol plané. */
+	@ModifyReturnValue(method = "updateFallFlyingMovement", at = @At("RETURN"))
+	private Vec3 mcextended$airAffinity(Vec3 result, @Local(argsOnly = true) Vec3 before) {
+		return AirAffinity.adjust((LivingEntity) (Object) this, before, result);
 	}
 
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)

@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.16.0 : 4 nouveaux enchantements (Long bras, Méga saut, Légèreté, Air chaud)** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 26 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.17.0 : 7 nouveaux enchantements et 2 malédictions (lot 5)** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 33 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -56,7 +56,7 @@ Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérien
 - elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
 - elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
 
-Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion, Lien d’âme, Long bras, Méga saut, Légèreté et Air chaud se trouvent aussi **ailleurs** : butin (coffres, pêche),
+Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion, Lien d’âme, Long bras, Méga saut, Légèreté, Air chaud, Lancée, Givre, Gourmet, Photosynthèse, Affinité aérienne, Monolithe et Prémonition se trouvent aussi **ailleurs** : butin (coffres, pêche),
 livres des bibliothécaires et équipement enchanté vendu par les villageois. Les autres ne viennent que
 de la table en rubis.
 
@@ -87,7 +87,14 @@ de la table en rubis.
 | Long bras | Pioche, pelle, hache | I à III | +1, +2 ou +3 blocs de portée **pour miner seulement** : au-delà de la portée normale, on ne pose rien et on n’ouvre rien |
 | Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son et « saute ! »), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
 | Légèreté | Épée, hache | I à III | Vitesse d’attaque +10, +20 ou +30 % |
-| Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion). Recharge de 5 minutes |
+| Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion), avec le bruit d’une boule de feu de blaze et une traînée de flammes. Recharge de 5 minutes |
+| Lancée | Épée, hache, lance | I à III | **Accroupi + clic droit** : lance l’arme, qui fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
+| Givre | Arc, arbalète | I à II | Les flèches gèlent et ralentissent la cible 3 ou 6 s, comme Aura de glace |
+| Gourmet | Casque | I à III | La nourriture rassasie +20, +40 ou +60 % (faim et saturation) |
+| Photosynthèse | Tout objet avec une durabilité | I | L’objet tenu ou porté se répare de 1 point par seconde, sous le ciel, en plein jour et sans pluie |
+| Affinité aérienne | Élytres | I à III | Environ +10, +20 ou +30 % de vitesse en vol plané (le vol est un peu moins freiné : la vitesse monte en douceur) |
+| Monolithe | Toutes les pièces d’armure | I à III | Accroupi : −15, −30 ou −45 % de dégâts reçus. Les pièces s’additionnent, **plafond de 60 %**. Rien contre le vide ni /kill |
+| Prémonition | Arc, arbalète | I | Arc bandé ou arbalète chargée en main : le monstre que toucherait la flèche a un **contour rouge**, visible par toi seul |
 
 **Temps de recharge** (Second souffle, Résonance, Envol, Méga saut, Air chaud) : passe la souris sur l'objet pour voir le temps
 restant ; une barre bleue se remplit aussi sur son icône.
@@ -114,6 +121,23 @@ restant ; une barre bleue se remplit aussi sur son icône.
 | Méga saut | Bourrasque, Chute amortie |
 | Légèreté | Chargement, Exécution, Affilage |
 | Air chaud | Envol (reste compatible avec Raccommodage) |
+| Lancée | Chargement, Légèreté |
+| Givre | Flamme, Ricochet |
+| Gourmet | Nyctalope |
+| Photosynthèse | Raccommodage |
+| Affinité aérienne | rien (va avec Envol et Air chaud) |
+| Monolithe | Les 4 Protections, Rapidité |
+| Prémonition | Traque |
+
+### Malédictions
+
+On ne les trouve **que dans le butin** (coffres, pêche) : jamais à la table en rubis ni chez les villageois.
+Comme les malédictions du jeu, elles s’affichent en rouge et la meule ne les retire pas. Elles vont avec tout.
+
+| Malédiction | Objet | Effet |
+|---|---|---|
+| Malédiction de fragilité | Tout objet avec une durabilité | L’objet s’use 2 fois plus vite |
+| Malédiction d’instabilité | Tout objet avec une durabilité | L’objet ne s’use jamais, mais chaque utilisation qui l’aurait usé a 1 chance sur 100 de le casser d’un coup |
 
 ## Les mobs élites
 

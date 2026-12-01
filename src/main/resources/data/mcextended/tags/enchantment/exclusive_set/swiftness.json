@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:swift_sneak",
-    "mcextended:discretion"
+    "mcextended:discretion",
+    "mcextended:monolith"
   ]
 }
