@@ -285,6 +285,13 @@ public class EventClientGameTest implements FabricClientGameTest {
 	}
 
 	private void testDevourer(ClientGameTestContext context, TestServerContext server) {
+		// Comme un /summon : créé directement, il doit déjà être géant, avec 600 PV et la vie pleine.
+		server.runOnServer(mc -> {
+			DevourerEntity summoned = DevourerEntity.TYPE.create(level(mc), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			check(summoned != null && summoned.getScale() >= 4.9F, "dévoreur invoqué : taille ×5 attendue");
+			check(summoned.getMaxHealth() == 600.0F && summoned.getHealth() == 600.0F, "dévoreur invoqué : 600 PV pleins attendus, trouvé " + summoned.getHealth());
+			LOGGER.info("[mcextended-test] Dévoreur invoqué : taille {} et {} PV", summoned.getScale(), summoned.getHealth());
+		});
 		// Une arène de pierre (pour les filons) et un minerai de diamant que le prélude doit faire disparaître.
 		server.runCommand("execute at @p run fill ~-14 ~-1 ~-14 ~14 ~-1 ~14 minecraft:stone");
 		server.runCommand("execute at @p run setblock ~6 ~-1 ~ minecraft:diamond_ore");

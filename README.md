@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.12.0 : le Dévoreur des Profondeurs a son propre modèle 3D** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.12.1 : le Dévoreur des Profondeurs a son propre modèle 3D (et garde sa taille avec /summon)** (en plus de la table d’enchantement en rubis et ses 22 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -282,7 +282,7 @@ Textures :
 
 Il faut un JDK 21.
 
-- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.12.0.jar` ;
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.12.1.jar` ;
 - `gradlew runClient` : lance un Minecraft de test avec le mod ;
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 

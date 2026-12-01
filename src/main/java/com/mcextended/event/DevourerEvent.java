@@ -36,7 +36,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -51,7 +50,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.Holder;
 
 /**
  * ??? — Le Dévoreur des Profondeurs.
@@ -75,7 +73,6 @@ public class DevourerEvent extends WorldEvent {
 	private static final Identifier HEART_MODIFIER = MinecraftExtended.id("devourer_heart");
 	private static final Identifier RAGE_MODIFIER = MinecraftExtended.id("devourer_rage");
 	private static final int PRELUDE = 20 * 60;
-	private static final double MAX_HEALTH = 600.0;
 	private static final Map<ResourceKey<Level>, Long> LAST_AWAKENING = new HashMap<>();
 
 	private boolean fighting;
@@ -212,15 +209,7 @@ public class DevourerEvent extends WorldEvent {
 			return;
 		}
 		boss.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		setBase(Attributes.MAX_HEALTH, MAX_HEALTH);
-		setBase(Attributes.ATTACK_DAMAGE, 14.0);
-		setBase(Attributes.MOVEMENT_SPEED, 0.32);
-		setBase(Attributes.ARMOR, 12.0);
-		setBase(Attributes.ARMOR_TOUGHNESS, 6.0);
-		setBase(Attributes.KNOCKBACK_RESISTANCE, 1.0);
-		setBase(Attributes.FOLLOW_RANGE, 64.0);
-		setBase(Attributes.SCALE, 5.0);
-		setBase(Attributes.STEP_HEIGHT, 1.5);
+		// Ses statistiques (600 PV, taille ×5…) sont les attributs par défaut de DevourerEntity.
 		boss.setHealth(boss.getMaxHealth());
 		boss.setPersistenceRequired();
 		boss.addTag(TAG_DEVOURER);
@@ -249,13 +238,6 @@ public class DevourerEvent extends WorldEvent {
 		nextBrood = now + 400;
 		nextDarkness = now + 200;
 		fighting = true;
-	}
-
-	private void setBase(Holder<Attribute> attribute, double value) {
-		AttributeInstance instance = boss.getAttribute(attribute);
-		if (instance != null) {
-			instance.setBaseValue(value);
-		}
 	}
 
 	/** Creuse une cavité pour qu'il puisse sortir (sans jamais toucher à la bedrock). */

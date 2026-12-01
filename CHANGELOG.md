@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.12.1 — Le Dévoreur garde sa taille
+- Un Dévoreur appelé avec `/summon mcextended:devoreur` est maintenant aussi grand et aussi fort que celui de l’événement (taille ×5, 600 PV…). Avant, il était tout petit.
+
 ## 0.12.0 — Le Dévoreur prend forme
 - Le Dévoreur des Profondeurs n’est plus un poisson d’argent géant : il a son **propre modèle**, un mille-pattes cuirassé en roche sombre avec des éclats de minerais.
 - Ses pattes avancent en vague, son corps ondule, ses pinces claquent (et s’ouvrent grand pour mordre), ses yeux violets brillent dans le noir.

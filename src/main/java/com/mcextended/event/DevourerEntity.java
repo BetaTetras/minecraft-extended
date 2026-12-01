@@ -8,6 +8,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.level.Level;
 
@@ -16,7 +18,8 @@ import net.minecraft.world.level.Level;
  *
  * <p>Il garde l'IA et le comportement du poisson d'argent (c'est la même famille), mais il a son propre
  * type d'entité pour avoir son propre modèle 3D et sa propre texture. Ses statistiques de combat
- * (600 PV, taille ×5, etc.) sont données par {@link DevourerEvent} quand il émerge.
+ * (600 PV, taille ×5, etc.) sont ses attributs par défaut : un /summon donne le même géant que
+ * l'événement {@link DevourerEvent} (sans barre de boss, phases ni récompenses).
  */
 public class DevourerEntity extends Silverfish {
 	public static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, MinecraftExtended.id("devoreur"));
@@ -34,6 +37,20 @@ public class DevourerEntity extends Silverfish {
 	}
 
 	public static void register() {
-		FabricDefaultAttributeRegistry.register(TYPE, Silverfish.createAttributes());
+		FabricDefaultAttributeRegistry.register(TYPE, createDevourerAttributes());
+	}
+
+	/** Les statistiques du boss (la vie de départ est pleine : elle prend la valeur de MAX_HEALTH). */
+	public static AttributeSupplier.Builder createDevourerAttributes() {
+		return Silverfish.createAttributes()
+				.add(Attributes.MAX_HEALTH, 600.0)
+				.add(Attributes.ATTACK_DAMAGE, 14.0)
+				.add(Attributes.MOVEMENT_SPEED, 0.32)
+				.add(Attributes.ARMOR, 12.0)
+				.add(Attributes.ARMOR_TOUGHNESS, 6.0)
+				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+				.add(Attributes.FOLLOW_RANGE, 64.0)
+				.add(Attributes.SCALE, 5.0)
+				.add(Attributes.STEP_HEIGHT, 1.5);
 	}
 }
