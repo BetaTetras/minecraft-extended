@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcextended:ruby_nugget"
+  ],
+  "result": {
+    "count": 2,
+    "id": "mcextended:ruby_arrowhead"
+  }
+}

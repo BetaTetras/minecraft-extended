@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "mcextended:copper_arrow",
+    "mcextended:iron_arrow",
+    "mcextended:gold_arrow",
+    "mcextended:diamond_arrow",
+    "mcextended:ruby_arrow",
+    "mcextended:netherite_arrow",
+    "mcextended:asterite_arrow"
+  ]
+}

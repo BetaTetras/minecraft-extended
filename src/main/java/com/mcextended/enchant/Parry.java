@@ -137,6 +137,11 @@ public final class Parry {
 		}
 	}
 
+	/** Étourdit une créature pendant {@code ticks} (moitié moins pour un boss). Sert aussi à la flèche en astérite. */
+	public static void stunFor(LivingEntity target, int ticks) {
+		stun(target, isBoss(target) ? ticks / 2 : ticks);
+	}
+
 	private static void stun(LivingEntity target, int ticks) {
 		if (target instanceof Mob) {
 			STUNNED.put(target, target.level().getGameTime() + ticks);

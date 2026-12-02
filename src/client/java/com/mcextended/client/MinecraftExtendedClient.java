@@ -1,5 +1,7 @@
 package com.mcextended.client;
 
+import com.mcextended.arrow.ArrowContent;
+import com.mcextended.arrow.ArrowMaterial;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.enchant.ThrownWeapon;
 import com.mcextended.boss.BabyDevourerEntity;
@@ -25,6 +27,9 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		CooldownDisplay.register();
 		PremonitionClient.register();
 		EntityRenderers.register(ThrownWeapon.TYPE, ThrownWeaponRenderer::new);
+		for (ArrowMaterial material : ArrowMaterial.values()) {
+			EntityRenderers.register(ArrowContent.entityType(material), context -> new MaterialArrowRenderer(context, material));
+		}
 		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);
 		EntityRenderers.register(DevourerEntity.TYPE, DevourerRenderer::new);
 		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);
