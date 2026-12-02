@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mcextended:asterite_ingot",
+  "base": "minecraft:diamond_axe",
+  "result": {
+    "id": "mcextended:asterite_axe"
+  },
+  "template": "mcextended:asterite_upgrade_smithing_template"
+}

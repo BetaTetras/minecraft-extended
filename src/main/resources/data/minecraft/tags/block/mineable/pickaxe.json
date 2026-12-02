@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "mcextended:deepslate_ruby_ore",
-    "mcextended:ruby_block"
+    "mcextended:ruby_block",
+    "mcextended:ruby_enchanting_table",
+    "mcextended:meteor_rock",
+    "mcextended:burning_meteor_rock",
+    "mcextended:asterite_ore"
   ]
 }

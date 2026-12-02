@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.4.1 : le rubis, nouvelles textures** (en plus des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.19.0 : pluie de météorites et équipement en astérite** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -47,6 +47,110 @@ Fortune et Toucher de soie fonctionnent comme sur le diamant. Le minerai se fond
 Mêmes recettes que le diamant (bâtons + rubis) pour l'épée, la pioche, la hache, la pelle, la houe et les 4 pièces d'armure.
 9 rubis = 1 bloc de rubis (et inversement).
 
+## La table d'enchantement en rubis
+
+**Fabrication** : la recette de la table normale, avec **2 rubis** à la place des 2 diamants.
+
+Elle marche comme la table du jeu (3 propositions au hasard, niveaux d'expérience, bibliothèques), mais :
+
+- elle se paie en **éclats d'écho** (1, 2 ou 3 selon la proposition) au lieu du lapis ;
+- elle ne propose **que les nouveaux enchantements** ; la table normale ne les donne jamais.
+
+Nyctalope, Rapidité, Résonance, Traque, Envol, Chargement, Parade, Mineur de veine, Discrétion, Lien d’âme, Long bras, Méga saut, Légèreté, Air chaud, Lancée, Givre, Gourmet, Photosynthèse, Affinité aérienne, Monolithe, Prémonition, Pêche au trésor, Atterrissage en douceur, Collectionneur, Gourmandise, Absorption et Contre nature se trouvent aussi **ailleurs** : butin (coffres, pêche),
+livres des bibliothécaires et équipement enchanté vendu par les villageois. Les autres ne viennent que
+de la table en rubis.
+
+| Enchantement | Objet | Niveaux | Effet |
+|---|---|---|---|
+| Vampirisme | Épée | I à III | Soigne ½, 1 ou 1 ½ cœur par monstre ou animal tué |
+| Fonderie | Pioche | I à III | Minerais déjà cuits : I cuivre et fer, II ajoute l'or, III les débris antiques |
+| Aura de glace | Épée | I à II | Gèle et ralentit l'ennemi (3 ou 6 s) |
+| Venin | Épée | I à II | Empoisonne l'ennemi (3 ou 6 s) ; sans effet sur les morts-vivants |
+| Exécution | Hache | I à III | +25, +50 ou +75 % de dégâts sur un ennemi sous 30 % de sa vie |
+| Ricochet | Arc, arbalète, trident | I à III | Rebondit sur 1, 2 ou 3 autres monstres à moins de 8 blocs ; chaque rebond fait 75 % du coup précédent. Le trident enchaîne lui-même les cibles, puis tombe ou revient (Loyauté). Une seule chaîne par flèche avec Perforation |
+| Magnétisme | Pioche, hache, pelle, houe | I | Les objets des blocs cassés vont dans l'inventaire, l'expérience arrive sur toi |
+| Excavation | Pelle | I | Creuse en 3×3 face au bloc visé. Accroupi : un seul bloc. 1 durabilité par bloc |
+| Timber | Hache | I à III | Coupe jusqu'à 16, 48 ou 128 bûches de l'arbre. Seulement les vrais arbres (feuilles naturelles). Accroupi : une seule bûche. 1 durabilité par bûche |
+| Green Hand | Houe | I à III | Clic droit sur une culture mûre : récolte et replante en 3×3, 5×5 ou 7×7. Une graine par plant, 1 durabilité par plant |
+| Second souffle | Plastron | I à III | Un coup mortel te laisse avec 1, 2 ou 3 cœurs. Coûte 25 % de la durabilité maximale (s'il en reste moins, pas de sauvetage), recharge de 5 minutes. Passe avant le totem d'immortalité. Rien contre le vide ni /kill |
+| Bourrasque | Bottes | I | Un second saut en l'air, qui efface jusqu'à 20 blocs de chute. Inactif avec des élytres |
+| Nyctalope | Casque | I | Vision nocturne permanente ; la touche **N** (modifiable) l'allume ou l'éteint |
+| Rapidité | Jambières | I à III | Vitesse +7, +14 ou +20 % |
+| Résonance | Casque | I à III | Accroupi et immobile 2 s : les monstres à 12, 18 ou 24 blocs brillent 3 s à travers les murs (visibles par tous). Recharge de 15 s |
+| Traque | Arc, arbalète | I à III | La cible touchée brille 6 s et subit +10, +20 ou +30 % de dégâts de toutes les attaques suivantes. Une seule cible par tireur |
+| Envol | Élytres | I à III | Accroupi au sol 1 s puis saut : propulsion d'environ 15, 25 ou 35 blocs, les élytres s'ouvrent en haut. Coûte 30 de durabilité (Solidité n'y change rien), recharge de 5 s |
+| Chargement | Épée | I à III | Maintiens le **clic droit** puis relâche. Un palier toutes les 0,5 s, un par niveau : dégâts ×1,5, ×1,75 puis ×2. L'arme descend régulièrement et un son marque chaque palier. Ralenti de moitié ; un coup reçu annule. L'épée prend le clic droit (pas de bouclier dans l'autre main), sauf sur les coffres, portes et villageois |
+| Parade | Bouclier | I à II | Bloquer dans les premiers 0,15 s où le bouclier protège : un projectile repart vers son tireur, un attaquant au contact est étourdi 1 ou 2 s (moitié moins pour les boss) |
+| Mineur de veine | Pioche | I à III | Casser un minerai casse jusqu'à 8, 16 ou 32 blocs du même minerai qui se touchent (pierre et ardoise des abîmes ensemble). Accroupi : un seul bloc. 1 durabilité par bloc. Rien avec une pioche trop faible pour ce minerai |
+| Discrétion | Jambières | I à III | Les monstres te repèrent de 20, 35 ou 50 % moins loin. Frapper annule l'effet 5 s. Sans effet sur le Warden et sur les ennemis jurés |
+| Lien d'âme | Tout objet avec une durabilité | I | L'objet reste avec toi à la mort, l'ennemi juré ne peut pas le voler. Chaque mort retire 25 % de la durabilité maximale ; s'il en reste moins, l'objet tombe à 1 sans casser. Sans coût si `keep_inventory` est activé |
+| Long bras | Pioche, pelle, hache | I à III | +1, +2 ou +3 blocs de portée **pour miner seulement** : au-delà de la portée normale, on ne pose rien et on n’ouvre rien |
+| Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son et « saute ! »), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
+| Légèreté | Épée, hache | I à III | Vitesse d’attaque +10, +20 ou +30 % |
+| Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion), avec le bruit d’une boule de feu de blaze et une traînée de flammes. Recharge de 5 minutes |
+| Lancée | Épée, hache, lance | I à III | **Accroupi, maintiens le clic droit puis relâche**, comme un arc : l’arme se lève en arrière comme un trident et tu es ralenti. La puissance (vitesse et portée) monte jusqu’à environ 1 s de charge ; sous 0,25 s, rien ne part. Se relever annule. Une lance vole bien droite, pointe en avant ; une épée ou une hache tournoie, puis se plante pointe en avant. L’arme est dessinée une seule fois, tournée vers toi autour de son axe de vol. L’arme lancée fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
+| Givre | Arc, arbalète | I à II | Les flèches gèlent et ralentissent la cible 3 ou 6 s, comme Aura de glace |
+| Gourmet | Casque | I à III | La nourriture rassasie +20, +40 ou +60 % (faim et saturation) |
+| Photosynthèse | Tout objet avec une durabilité | I | L’objet tenu ou porté se répare de 1 point par seconde, sous le ciel, en plein jour et sans pluie. Les élytres ne se réparent pas pendant le vol plané (seulement au sol ou en marchant) |
+| Affinité aérienne | Élytres | I à III | Environ +10, +20 ou +30 % de vitesse en vol plané (le vol est un peu moins freiné : la vitesse monte en douceur) |
+| Monolithe | Toutes les pièces d’armure | I à III | Accroupi : −15, −30 ou −45 % de dégâts reçus. Les pièces s’additionnent, **plafond de 60 %**. Rien contre le vide ni /kill |
+| Prémonition | Arc, arbalète | I | Arc bandé ou arbalète chargée en main : le monstre que toucherait la flèche a un **contour rouge**, visible par toi seul. Avec Contre nature, la trajectoire prévue est droite |
+| Pêche au trésor | Canne à pêche | I à III | 5, 10 ou 15 % de chance que la prise soit remplacée par un trésor du mod : rubis, éclat d’écho ou livre d’un enchantement de la table en rubis (un tiers de chance chacun). Chaque trésor use la canne de 5 points en plus |
+| Atterrissage en douceur | Élytres | I à III | −25, −50 ou −75 % des dégâts quand on percute un mur en vol. Les chutes normales ne changent pas |
+| Collectionneur | Épée, hache, arc, arbalète, trident, lance | I | Le butin d’un mob tué avec cette arme va dans l’inventaire (ce qui ne rentre pas tombe au sol) et son expérience arrive directement |
+| Gourmandise | Plastron | I à II | Blessé, chaque point d’expérience ramassé soigne ¼ ou ½ cœur au lieu d’aller dans la barre (cette expérience est perdue). À vie pleine, l’expérience va dans la barre |
+| Absorption | Plastron | I à III | Les explosions font 40, 60 ou 80 % de dégâts en moins et chargent le plastron (étincelles et son). Au prochain coup reçu dans les 30 s, une onde part : fort recul et 4, 6 ou 8 dégâts aux créatures à moins de 4 blocs, sans te blesser ni casser de blocs |
+| Contre nature | Arc | I | Les flèches vont tout droit, sans gravité, sur 40 blocs, puis retombent normalement. −15 % de dégâts |
+
+**Temps de recharge** (Second souffle, Résonance, Envol, Méga saut, Air chaud) : passe la souris sur l'objet pour voir le temps
+restant ; une barre bleue se remplit aussi sur son icône.
+
+### Incompatibilités
+
+| Enchantement | Ne va pas avec |
+|---|---|
+| Fonderie | Toucher de soie, Fortune |
+| Aura de glace, Venin | l'un l'autre, Aura de feu |
+| Vampirisme | Affilage |
+| Exécution | Tranchant, Châtiment, Fléau des arthropodes |
+| Ricochet | Infinité, Tir multiple |
+| Second souffle | Les 4 Protections (dont feu, explosions, projectiles) |
+| Bourrasque | Chute amortie |
+| Nyctalope | Apnée, Résonance |
+| Rapidité | Furtivité rapide |
+| Traque | Ricochet |
+| Chargement | Affilage |
+| Mineur de veine | Fonderie |
+| Discrétion | Rapidité |
+| Lien d'âme | Raccommodage |
+| Long bras | Mineur de veine, Excavation, Timber |
+| Méga saut | Bourrasque, Chute amortie |
+| Légèreté | Chargement, Exécution, Affilage |
+| Air chaud | Envol (reste compatible avec Raccommodage) |
+| Lancée | Chargement, Légèreté |
+| Givre | Flamme, Ricochet |
+| Gourmet | Nyctalope |
+| Photosynthèse | Raccommodage |
+| Affinité aérienne | rien (va avec Envol et Air chaud) |
+| Monolithe | Les 4 Protections, Rapidité |
+| Prémonition | Traque (va avec Contre nature) |
+| Pêche au trésor | Chance de la mer |
+| Atterrissage en douceur | Affinité aérienne |
+| Collectionneur | Lancée |
+| Gourmandise | Raccommodage, Absorption |
+| Absorption | Protection contre les explosions, Second souffle, Gourmandise |
+| Contre nature | Tir multiple (reste compatible avec Prémonition) |
+
+### Malédictions
+
+On ne les trouve **que dans le butin** (coffres, pêche) : jamais à la table en rubis ni chez les villageois.
+Comme les malédictions du jeu, elles s’affichent en rouge et la meule ne les retire pas. Elles vont avec tout.
+
+| Malédiction | Objet | Effet |
+|---|---|---|
+| Malédiction de fragilité | Tout objet avec une durabilité | L’objet s’use 2 fois plus vite |
+| Malédiction d’instabilité | Tout objet avec une durabilité | L’objet ne s’use jamais, mais chaque utilisation qui l’aurait usé a 1 chance sur 100 de le casser d’un coup |
+
 ## Les mobs élites
 
 Quand un monstre hostile apparaît (naturellement, dans une structure, pendant un raid ou une patrouille),
@@ -64,7 +168,7 @@ il a une chance de devenir **élite**. Les spawners, œufs et commandes ne donne
 | Netherite | +350 % | +120 % | +15 %   | +8     | ×1.30  | 3      | 60                     |
 
 - Les zombies, squelettes et piglins portent un **casque du matériau de leur rang**.
-- Tous les élites ont leur rang et leurs traits **affichés au-dessus de la tête**.
+- Au-dessus d'un élite, seule une **icône à la couleur de son rang** s'affiche : ◆, ou ☠ pour un ennemi juré. Ses traits se découvrent en combat.
 - Or, Diamant et Netherite émettent des **particules**.
 - Les élites **Netherite** ont une **boss bar**, sont immunisés au feu et déclenchent une alerte quand tu t'approches.
 - Le bonus de dégâts s'applique aussi aux **flèches** et aux **explosions** (squelettes, creepers, ghasts…).
@@ -143,6 +247,53 @@ Quand un monstre te tue, il devient ton **ennemi juré** :
 
 Si la règle `keep_inventory` est activée, il ne vole rien mais devient quand même ton ennemi juré.
 
+## Météorites et astérite
+
+### Pluie d'étoiles filantes
+
+Événement à part : **10 % de chance à chaque tombée d'une nuit claire** (sans pluie), à partir du 3e jour,
+sans condition de menace. Ce n'est pas un combat : il ne prend pas la place d'une horde ou d'un siège,
+et il touche toute la dimension. Toute la nuit, des étoiles filantes traversent le ciel (boss bar bleue
+jusqu'à l'aube).
+
+**Une pluie sur 4**, une **vraie météorite** tombe (environ une fois tous les 40 jours de jeu) :
+- une boule de feu descend du ciel pendant 5 secondes (annoncée dans le chat, avec sa direction) ;
+- elle s'écrase **entre 40 et 80 blocs du joueur**, jamais dans l'eau, jamais à moins de 48 blocs de son lit,
+  jamais dans un village ;
+- l'impact est une **explosion** (puissance 5, un peu moins qu'un creeper chargé) ;
+- il reste une **boule d'environ 9 blocs de large**, à moitié enfoncée : surtout de la **roche météorique**,
+  un peu de **roche météorique brûlante** (éclaire et brûle comme le magma), de basalte, d'obsidienne et
+  quelques minerais de fer, avec quelques flammes autour ;
+- **une météorite sur 3 est vide**. Les autres cachent **2 à 4 minerais d'astérite au cœur** : il faut creuser ;
+- une **colonne de fumée** la signale jusqu'à l'aube.
+
+### L'astérite
+
+- **Minerai d'astérite** : pioche en diamant minimum, très dur et résistant aux explosions (comme les débris
+  antiques). Donne **2 fragments d'astérite** (Toucher de soie : le minerai lui-même ; Fortune sans effet).
+- **Lingot d'astérite** = 4 fragments + 4 lingots d'or (comme la netherite).
+- **Modèle d'amélioration en astérite** : **12 % de chance dans chaque coffre de cité de l'End**. Se copie
+  comme celui de la netherite : modèle + pierre de l'End + 7 diamants = 2 modèles.
+- **Fabrication** : à la table de forge, modèle + pièce **en diamant** + 1 lingot d'astérite.
+  Le set complet (5 outils + 4 pièces d'armure) coûte 9 lingots, soit 36 fragments.
+- Tout l'équipement en astérite (et les fragments, lingots, minerai) **ne brûle pas** dans la lave.
+
+| | Rubis | **Astérite** | Netherite |
+|---|---|---|---|
+| Protection (armure complète) | 20 | **20** | 20 |
+| Solidité (armure complète) | 10 | **11** | 12 |
+| Résistance au recul | — | **20 %** | 40 % |
+| Durabilité (plastron) | 560 | **576** | 592 |
+| Enchantabilité de l'armure | 25 | **15** | 15 |
+| Bonus | +3 dégâts (armure complète) | **armure complète : insensible au feu et à la lave ; casque : vue claire sous la lave** | — |
+| Durabilité des outils | 1800 | **2500** (les plus solides) | 2031 |
+| Vitesse de minage | 10 | **10** | 9 |
+| Dégâts de l'épée / de la hache | 7,5 / 9,5 | **9 / 10** | 8 / 10 |
+
+**Insensible au feu** : avec les 4 pièces, aucun dégât de lave, de feu, de blocs en feu, de flèches enflammées
+ni de boules de feu, et on ne prend pas feu. **Le casque seul** permet de voir clair sous la lave
+(comme un spectateur), sans protéger de la chaleur.
+
 ## Événements aléatoires
 
 À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
@@ -174,30 +325,83 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 | **Revanche** | Un ennemi juré qui t'a tué vient te chercher, avec une escorte de son espèce |
 | **Éclipse** | En plein jour, la nuit tombe d'un coup pendant 5 minutes : **chaque monstre qui apparaît est un élite** |
 
-### ???
+## Boss : le Dévoreur des Profondeurs
 
-Il existe un dernier événement, **extrêmement rare**. On ne le déclenche pas par hasard : il faut être allé très loin,
-très profond, et avoir déjà accompli l'exploit ultime. Si un jour les minerais autour de toi se mettent à disparaître
-tout seuls… ne reste pas planté là.
+Quelque part, très loin sous la couche 0, quelque chose dort enroulé au milieu d'une caverne tapissée de
+minerais. Ce n'est **plus un événement aléatoire** : c'est un boss qui vit dans son **nid**, et qu'on peut
+aller chercher dès le début de la partie (aucune condition à remplir).
 
 <details>
-<summary>Spoiler : le Dévoreur des Profondeurs</summary>
+<summary>Spoiler : le nid et le combat</summary>
 
-- **Conditions** : sous la couche 0 dans l'Overworld, avoir tué l'Ender Dragon, menace 70+. Toutes les 5 minutes passées là : 2 % de chance. Au plus une fois tous les 5 jours.
-- **Prélude (1 min, sans message)** : les minerais autour de toi disparaissent un à un, battements de cœur, poussière qui tombe, obscurité.
-- **Combat** : un poisson d'argent colossal (600 PV, armure 12). Il fait remonter des filons (diamant, émeraude, or, débris antiques) et **les dévore pour se soigner** : mine-les avant lui.
-- **Sous 60 %** : il appelle sa couvée (poissons d'argent élites, roche infestée) et **jaillit sous tes pieds** (le sol tremble 1,5 s avant : écarte-toi).
-- **Sous 30 %** : rage (plus rapide, se soigne plus, obscurité).
-- **Récompense** : la **Mâchoire du Dévoreur** (pioche en netherite Efficacité VI, Fortune IV, Solidité V, Raccommodage), le **Cœur du Dévoreur** (clic droit : **+2 cœurs de vie pour toujours**), lingots de netherite, diamants, 2 pommes enchantées, un totem, beaucoup d'XP.
+- **Le nid** : une grande arène souterraine (environ **35 blocs de large et 13 de haut**, sol plat et dégagé
+  d'environ 32 blocs pour se battre, bords irréguliers), **uniquement
+  sous la couche 0** dans l'Overworld, dans tous les biomes. Très rare : environ **un nid tous les 1 000 blocs**
+  (une case de 64 × 64 tronçons, soit 1 024 blocs de côté, contient un nid). C'est une **vraie structure** :
+  `/locate structure mcextended:nid_devoreur` donne le plus proche. Seules les zones encore jamais explorées
+  peuvent en recevoir un.
+- **Les parois** sont couvertes de minerais (version ardoise des abîmes) en **génération ×2** : charbon, fer,
+  cuivre, redstone, or et lapis sont **deux fois plus fréquents** que dans une grotte normale ; diamant,
+  émeraude et rubis y sont aussi, mais en quantité normale. Le nid et ses minerais restent après le combat.
+- **Le Dévoreur** y dort **enroulé sur lui-même**, immobile. Un seul par nid : une fois tué, il ne revient pas.
+- **Réveil** : quand un joueur (hors créatif/spectateur) s'approche à **moins de 15 blocs**, mine un **minerai
+  du nid**, ou le frappe. Il rugit, sa **barre de boss rouge** apparaît (visible jusqu'à 48 blocs) ; une seule barre par Dévoreur,
+  retirée quand tu t'éloignes, meurs, te déconnectes ou changes de dimension.
+- **Apparence** : un mille-pattes cuirassé géant (environ 7 blocs de long) **rouge rubis** : plaques de rubis
+  semées d'éclats de minerais, pattes qui avancent en vague, grosses pinces, antennes, **yeux ambre** qui
+  brillent dans le noir. Ses **8 segments suivent le chemin de sa tête** : son corps se courbe dans les virages.
+- **On peut le toucher sur tout le corps** : la tête a sa boîte (2 × 1,5 blocs) et chaque segment a la sienne
+  (1,6 × 1,5 blocs) ; un coup (ou une flèche) sur la queue blesse le Dévoreur comme un coup sur la tête.
+- **Déplacements** : il tourne en douceur (pas de demi-tour sur place), ralentit dans les virages, et entre
+  deux attaques il **tourne autour de toi** à environ 9 blocs en changeant parfois de sens.
+- **Statistiques** : 600 PV, armure 12, morsure 14, insensible au feu et au recul, ne disparaît jamais.
+- **Entre deux attaques**, il fait une courte pause, puis choisit au hasard (jamais deux fois la même d'affilée) :
+  - **Charge** : il fonce sur toi, te **mord** (**Poison II pendant 8 s**), puis **s'éloigne** quelques secondes ;
+  - **Enfouissement** : il **s'enfonce dans le sol en 1 s** (débris, bruits de roche), puis est invisible et
+    intouchable. Quelques secondes
+    plus tard, **le sol tremble** (particules, grattements) **là où tu étais** dans un rayon de 3 blocs :
+    environ 1,75 s après, il **surgit** à cet endroit et **sort du sol en montant** (0,75 s). Resté dans la
+    zone : **20 dégâts** et tu es projeté en l'air. Sorti à temps : rien ;
+  - **Ponte** : il pond **toujours 3 œufs** (à 3 places différentes) qui se cassent en **un coup** ; s'ils ne sont pas cassés, ils **éclosent en
+    7 s** et libèrent chacun un **bébé Dévoreur** (petit mille-pattes, 10 PV, rapide, il fonce sur toi ;
+    jamais élite). Pendant la **dernière seconde**, l'œuf **craque** (bruit de coquille, spores rouges) : dernier
+    moment pour le casser. **Au plus 2 pontes** : ensuite il ne pond plus tant que **tous** les bébés et œufs
+    qu'il a créés ne sont pas morts ou cassés ; il choisit alors une autre attaque. Quand il n'en reste plus,
+    il peut de nouveau pondre (2 fois au plus, et ainsi de suite).
+- **Régénération** : s'il est blessé, il va parfois **manger un minerai** du nid (le bloc disparaît) pour se
+  soigner de **5 %** de sa vie (8 % en rage), **au plus un minerai toutes les 20 s**, et jamais sous terre.
+  Il ne mange que les minerais qu'il peut atteindre (au sol ou en bas des parois). Mine-les avant lui !
+- **Rage (sous 30 %)** : plus rapide, pauses et enfouissements plus courts, surgissement plus fort (26 dégâts).
+- **Récompenses** (toujours lâchées à sa mort) :
+  - la **Mandibule du Dévoreur** : une de ses pinces, rouge rubis (ingrédient rare, pas encore d'usage) ;
+  - un **livre de Voracité** (voir plus bas) ;
+  - la **Tête du Dévoreur**, un trophée ;
+  - une poignée de **minerais divers** : fer, or et cuivre bruts, diamants, émeraudes, rubis, lapis, redstone ;
+  - **1 500 points d'XP**.
+
+La **Mâchoire du Dévoreur** (pioche) et le **Cœur du Dévoreur** (+2 cœurs de vie) ne sont plus lâchés ;
+ceux déjà obtenus fonctionnent toujours et le bonus de vie déjà gagné reste.
 </details>
+
+### Voracité
+
+Enchantement de **pioche**, niveau unique, qu'on ne trouve **que sur le livre lâché par le Dévoreur** (ni table,
+ni butin, ni villageois). Chaque bloc de **roche** miné (pierre, ardoise des abîmes, tuf, granite, diorite,
+andésite) a **1 chance sur 4** de donner **1 point d'XP**.
+
+### Tête du Dévoreur
+
+Bloc décoratif : se pose **au sol** (tournée vers toi) ou **sur un mur** (comme une tête de dragon).
+Alimentée en **redstone**, elle fait **claquer ses pinces**.
 
 ## Commandes (triche activée)
 
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
 - `/elite evoluer` : fait évoluer l'élite le plus proche (16 blocs).
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
-- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `devoreur`). Les conditions de lit, de Nether, d'heure et de profondeur sont ignorées.
+- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
+- `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
 ## Équilibrage
 
@@ -207,7 +411,10 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/elite/EliteRewards.java` : butin ;
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
-- `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus).
+- `src/main/java/com/mcextended/meteor/MeteorContent.java` : stats de l'astérite et chance du modèle dans l'End ; `MeteorFall.java` : explosion, taille de la boule, minerais, chance d'être vide, distance de chute ; `event/MeteorShowerEvent.java` : chance de pluie et de météorite ;
+- `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
+- `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
+- `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
 
 Textures :
 - la **gemme** (rubis taille carrée) et le **bloc** sont dessinés pour le mod ; leurs sources sont dans
@@ -215,13 +422,18 @@ Textures :
   skill `minecraft-textures` (voir plus bas) ;
 - le **minerai** est la deepslate de Minecraft avec des éclats de rubis (fragments du minerai de diamant
   recolorés et réarrangés), pour se fondre dans les mines comme les minerais vanilla ;
-- les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis.
+- les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis ;
+- l'**astérite** est un **alliage** gris anthracite à reflets bleu-violet (formes du diamant, du lingot de fer et des
+  débris de netherite repeintes avec une rampe de métal), avec des lignes croisées gravées comme dans le fer
+  météorique et quelques points brillants comme des étoiles ; les outils ont un **manche en métal clair** ; le
+  minerai rappelle les débris antiques (bloc de métal brut, pas de la roche). Script : `art/textures/asterite_alloy.py`.
+  La roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma.
 
 ## Compiler et tester
 
 Il faut un JDK 21.
 
-- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.4.1.jar` ;
+- `gradlew build` : crée le mod dans `build/libs/minecraft-extended-0.14.0.jar` ;
 - `gradlew runClient` : lance un Minecraft de test avec le mod ;
 - `gradlew runClientGameTest` : test automatique (crée un monde, fait apparaître des élites, vérifie tout, prend des captures dans `build/run/clientGameTest/screenshots`).
 

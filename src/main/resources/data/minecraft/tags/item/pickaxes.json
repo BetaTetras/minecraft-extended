@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_pickaxe"
+    "mcextended:ruby_pickaxe",
+    "mcextended:asterite_pickaxe"
   ]
 }

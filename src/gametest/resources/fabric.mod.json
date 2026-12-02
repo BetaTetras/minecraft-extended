@@ -8,7 +8,10 @@
 		"fabric-client-gametest": [
 			"com.mcextended.test.EliteClientGameTest",
 			"com.mcextended.test.EventClientGameTest",
-			"com.mcextended.test.RubyClientGameTest"
+			"com.mcextended.test.RubyClientGameTest",
+			"com.mcextended.test.EnchantClientGameTest",
+			"com.mcextended.test.BossClientGameTest",
+			"com.mcextended.test.MeteorClientGameTest"
 		]
 	},
 	"depends": {

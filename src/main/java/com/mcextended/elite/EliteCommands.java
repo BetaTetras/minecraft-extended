@@ -1,5 +1,7 @@
 package com.mcextended.elite;
 
+import com.mcextended.boss.DevourerContent;
+import com.mcextended.boss.DevourerEntity;
 import com.mcextended.event.EventManager;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -29,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * Commandes de test :
  * <ul>
  *   <li>{@code /elite summon <mob> <rang> [trait]} : fait apparaître un élite (triche requise) ;</li>
- *   <li>{@code /elite menace} : affiche la menace là où tu es et les chances de chaque rang.</li>
+ *   <li>{@code /elite menace} : affiche la menace là où tu es et les chances de chaque rang ;</li>
+ *   <li>{@code /elite devoreur nid} : génère un nid du Dévoreur sous tes pieds (triche requise).</li>
  * </ul>
  */
 public final class EliteCommands {
@@ -44,6 +47,7 @@ public final class EliteCommands {
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(EliteCommands::evolveNearest))
 						.then(eventCommand())
+						.then(devourerCommand())
 						.then(Commands.literal("menace").executes(EliteCommands::showThreat))));
 	}
 
@@ -58,12 +62,10 @@ public final class EliteCommands {
 		for (String id : EventManager.definitions().keySet()) {
 			root.then(Commands.literal(id).executes(ctx -> {
 				ServerPlayer player = ctx.getSource().getPlayerOrException();
-				if (EventManager.hasEvent(player)) {
-					ctx.getSource().sendFailure(Component.translatable("mcextended.command.event.already"));
-					return 0;
-				}
 				if (EventManager.start(id, player, true) == null) {
-					ctx.getSource().sendFailure(Component.translatable("mcextended.command.event.cannot_start." + id));
+					ctx.getSource().sendFailure(EventManager.hasEvent(player) && !"meteorites".equals(id)
+							? Component.translatable("mcextended.command.event.already")
+							: Component.translatable("mcextended.command.event.cannot_start." + id));
 					return 0;
 				}
 				ctx.getSource().sendSuccess(() -> Component.translatable("mcextended.command.event.started", Component.translatable("mcextended.event." + id)), true);
@@ -71,6 +73,23 @@ public final class EliteCommands {
 			}));
 		}
 		return root;
+	}
+
+	/** {@code /elite devoreur nid} : creuse un nid du Dévoreur 16 blocs sous le joueur, avec le Dévoreur endormi. */
+	private static LiteralArgumentBuilder<CommandSourceStack> devourerCommand() {
+		return Commands.literal("devoreur").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("nid").executes(ctx -> {
+					CommandSourceStack source = ctx.getSource();
+					BlockPos center = BlockPos.containing(source.getPosition()).below(16);
+					DevourerEntity devourer = DevourerContent.generateNest(source.getLevel(), center);
+					if (devourer == null) {
+						source.sendFailure(Component.translatable("mcextended.command.nest.failed"));
+						return 0;
+					}
+					BlockPos at = devourer.blockPosition();
+					source.sendSuccess(() -> Component.translatable("mcextended.command.nest.created", at.getX(), at.getY(), at.getZ()), true);
+					return 1;
+				}));
 	}
 
 	/** {@code /elite evoluer} : fait évoluer l'élite le plus proche (16 blocs). */

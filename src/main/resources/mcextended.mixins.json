@@ -3,9 +3,21 @@
 	"package": "com.mcextended.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AbstractArrowMixin",
+		"BlockMixin",
+		"EnchantmentMenuMixin",
+		"EntityFireMixin",
+		"EntityMixin",
+		"ExperienceOrbMixin",
+		"FoodPropertiesMixin",
+		"InventoryMixin",
+		"ItemStackMixin",
 		"LivingEntityMixin",
 		"MobAccessor",
-		"MobMixin"
+		"MobMixin",
+		"ProjectileMixin",
+		"ServerPlayerGameModeMixin",
+		"ThrownTridentMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

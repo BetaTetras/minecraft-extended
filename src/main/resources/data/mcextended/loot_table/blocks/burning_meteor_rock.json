@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcextended:burning_meteor_rock"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcextended:blocks/burning_meteor_rock"
+}

@@ -2,6 +2,125 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.19.0 — Pluie de météorites et astérite
+- **Pluie d'étoiles filantes** : 10 % des nuits claires, des étoiles filantes toute la nuit. Pas un combat : elle ne bloque pas les autres événements.
+- **Météorite** : une pluie sur 4, une boule de feu s'écrase à 40-80 blocs du joueur. Explosion, puis une boule de roche météorique d'environ 9 blocs à moitié enfoncée, avec une colonne de fumée jusqu'à l'aube. Une sur 3 est vide ; les autres cachent 2 à 4 minerais d'astérite au cœur.
+- **Astérite** : 2 fragments par minerai, lingot = 4 fragments + 4 or, modèle d'amélioration dans les cités de l'End (12 % par coffre). Améliore l'équipement en diamant à la table de forge.
+- **Set en astérite** : armure entre le rubis et la netherite ; outils les plus solides du jeu (2500). Armure complète : insensible au feu et à la lave. Casque : vue claire sous la lave.
+- Commande : `/elite evenement meteorites` (météorite garantie au bout de 10 s).
+- Textures de l'astérite : un alliage gris anthracite à reflets bleu-violet (gravures de fer météorique, points d'étoiles), manches en métal clair, minerai en métal brut façon débris antiques.
+
+## 0.18.1 — Arme lancée dessinée une seule fois
+- **Lancée** : l'arme lancée n'est plus dessinée deux fois en croix, mais une seule fois, comme le trident. Elle tourne autour de son axe de vol pour rester de face pour la caméra. Même orientation qu'avant : la lance vole droite, pointe en avant ; l'épée et la hache tournoient, puis se plantent pointe en avant.
+
+## 0.18.0 — Lot 6 : 6 nouveaux enchantements
+- **Pêche au trésor** (canne à pêche, I à III) : 5/10/15 % de prises remplacées par un rubis, un éclat d'écho ou un livre de la table en rubis (5 de durabilité en plus).
+- **Atterrissage en douceur** (élytres, I à III) : −25/−50/−75 % des dégâts quand on percute un mur en vol.
+- **Collectionneur** (armes, I) : butin dans l'inventaire et expérience directe.
+- **Gourmandise** (plastron, I à II) : blessé, l'expérience ramassée soigne ¼ ou ½ cœur par point.
+- **Absorption** (plastron, I à III) : explosions −40/−60/−80 %, puis une onde de choc au prochain coup reçu (4/6/8 dégâts, recul).
+- **Contre nature** (arc, I) : flèches droites sur 40 blocs, −15 % de dégâts ; Prémonition suit la ligne droite.
+- Tous les six : table en rubis, butin, livres de bibliothécaire et commerce.
+
+## 0.17.2 — Lancée se charge comme un arc
+- **Lancée** : accroupi, on maintient le clic droit puis on relâche. L'arme se lève en arrière comme un trident, on est ralenti, et la puissance monte jusqu'à environ 1 s (rien sous 0,25 s).
+- La lance lancée vole droite, pointe vers l'avant, et se plante ainsi ; l'épée et la hache sont mieux orientées (pointe en avant une fois plantées).
+
+## 0.17.1 — Photosynthèse et élytres
+- **Photosynthèse** ne répare plus les élytres pendant le vol plané (sinon elles ne s'usaient jamais en volant de jour). Toujours 1 point par seconde partout ailleurs, élytres comprises hors du vol.
+
+## 0.17.0 — Lot 5 : 7 enchantements et 2 malédictions
+- **Lancée** (épée, hache, lance, I à III) : accroupi + clic droit lance l’arme ; II applique ses enchantements, III la fait revenir. Jamais perdue.
+- **Givre** (arc, arbalète, I à II) : flèches qui gèlent et ralentissent 3 ou 6 s.
+- **Gourmet** (casque, I à III) : nourriture +20/+40/+60 %.
+- **Photosynthèse** (tout objet, I) : se répare de 1 point par seconde au soleil.
+- **Affinité aérienne** (élytres, I à III) : +10/+20/+30 % de vitesse en vol plané.
+- **Monolithe** (armure, I à III) : accroupi, −15/−30/−45 % de dégâts par pièce, 60 % au plus.
+- **Prémonition** (arc, arbalète, I) : le monstre que toucherait la flèche brille en rouge, pour toi seul.
+- Tous les sept : table en rubis, butin, livres de bibliothécaire et commerce.
+- **Malédiction de fragilité** (usure doublée) et **Malédiction d’instabilité** (pas d’usure, mais 1 % de casse à chaque utilisation) : seulement dans le butin.
+- **Air chaud** : la poussée fait le bruit d’une boule de feu de blaze et laisse une traînée de flammes.
+
+## 0.16.0 — 4 nouveaux enchantements
+- **Long bras** (pioche, pelle, hache, I à III) : +1/+2/+3 blocs de portée, pour miner seulement.
+- **Méga saut** (bottes, I à II) : accroupi 3 s puis saut, environ 2 ou 3 blocs plus haut ; recharge 10 s.
+- **Légèreté** (épée, hache, I à III) : vitesse d’attaque +10/+20/+30 %.
+- **Air chaud** (élytres, I à III) : s’accroupir en vol plané donne une poussée de fusée courte, moyenne ou longue ; recharge 5 min.
+- Tous les quatre : table en rubis, butin, livres de bibliothécaire et commerce.
+
+## 0.15.1 — Corrections du Dévoreur
+- **Ponte limitée** : au plus 2 pontes, puis il attend que tous ses bébés et œufs soient morts ou cassés avant de pondre à nouveau (il choisit une autre attaque en attendant).
+- **Œufs plus lents** : ils éclosent en **7 s** (au lieu de 3) et **craquent** pendant la dernière seconde.
+- **Barre de boss en double corrigée** : après une mort loin du nid puis un retour, une deuxième barre restait affichée.
+
+## 0.15.0 — Un vrai combat contre le Dévoreur
+- **Nid bien plus grand** : une arène d'environ 35 blocs de large et 13 de haut, avec un grand sol plat pour se battre (mêmes minerais, en proportion).
+- **On le touche sur tout le corps** : chaque segment a sa boîte de collision, un coup sur la queue blesse le boss.
+- **Mouvements fluides** : ses segments suivent le chemin de sa tête, il tourne en douceur et tourne autour de toi entre deux attaques.
+- **Enfouissement visible** : il s'enfonce dans le sol en 1 s et en ressort en montant.
+- **Régénération limitée** : un minerai mangé toutes les 20 s au plus, jamais sous terre.
+- **Ponte fiable** : toujours 3 œufs.
+- La pioche Mâchoire n'est plus lâchée : à la place, la **Mandibule du Dévoreur** (ingrédient, pas encore d'usage).
+
+## 0.14.0 — Le nid devient une vraie structure
+- Le nid du Dévoreur est maintenant une **vraie structure** du monde, comme un village ou une cité antique : on peut le trouver avec `/locate structure mcextended:nid_devoreur`.
+- Toujours environ **un nid tous les 1 000 blocs**, sous la couche 0, dans tout l’Overworld, avec les mêmes minerais et **un seul Dévoreur endormi** par nid. Seules les zones pas encore explorées en auront.
+- Un tag de structure `mcextended:nids_devoreur` est prêt pour une future carte au trésor.
+
+## 0.13.0 — Le Dévoreur devient un boss
+- Le Dévoreur des Profondeurs n’est **plus un événement aléatoire** : il **dort dans son nid**, une grande caverne très rare sous la couche 0, aux parois couvertes de minerais (charbon, fer, cuivre, redstone, or et lapis en double ; diamant, émeraude et rubis en quantité normale). Plus aucune condition pour le trouver.
+- Il se réveille quand on approche à 15 blocs ou qu’on mine un minerai du nid. Barre de boss **rouge**.
+- 3 attaques : **charge** (morsure, Poison II), **enfouissement** (il surgit là où le sol tremble), **ponte** (3 œufs qui libèrent des **bébés Dévoreurs**). Blessé, il **mange les minerais** du nid pour se soigner. Rage sous 30 %.
+- Il est maintenant **rouge rubis** avec des yeux **ambre** (bébés et trophée aussi).
+- Nouvelles récompenses : Mâchoire, livre **Voracité** (nouvel enchantement de pioche : un peu d’XP en minant la roche), **Tête du Dévoreur** (trophée posable, les pinces claquent avec la redstone), minerais divers, XP. Le Cœur n’est plus lâché (ceux déjà obtenus marchent toujours).
+- Commande de test : `/elite devoreur nid`.
+
+## 0.12.1 — Le Dévoreur garde sa taille
+- Un Dévoreur appelé avec `/summon mcextended:devoreur` est maintenant aussi grand et aussi fort que celui de l’événement (taille ×5, 600 PV…). Avant, il était tout petit.
+
+## 0.12.0 — Le Dévoreur prend forme
+- Le Dévoreur des Profondeurs n’est plus un poisson d’argent géant : il a son **propre modèle**, un mille-pattes cuirassé en roche sombre avec des éclats de minerais.
+- Ses pattes avancent en vague, son corps ondule, ses pinces claquent (et s’ouvrent grand pour mordre), ses yeux violets brillent dans le noir.
+- Combat, statistiques et récompenses inchangés.
+
+## 0.11.0 — Mineur de veine, Discrétion et Lien d’âme
+- 3 nouveaux enchantements, à la table en rubis mais aussi en butin et chez les villageois.
+- **Mineur de veine** (pioche) mine toute une veine, **Discrétion** (jambières) te rend plus difficile à repérer, **Lien d’âme** garde ton équipement à la mort.
+
+## 0.10.1 — Animation de Chargement
+- L’arme descend à vitesse constante, sans trembler ni sursauter.
+- Un coup reçu arrête l’animation, même si le clic droit reste maintenu.
+- README remis à jour (version actuelle et nom du fichier du mod).
+
+## 0.10.0 — Retours d’essai
+- Chargement passe au **clic droit**, monte par paliers (un par niveau) ; l’arme se baisse avec un son à chaque palier, sans barre à l’écran.
+- Parade : fenêtre réduite de 0,25 à 0,15 s.
+- Élites : seule une icône s’affiche au-dessus de leur tête, et leur nom dans les messages est raccourci.
+
+## 0.9.0 — Envol, Chargement, Parade et temps de recharge visibles
+- Envol sur les élytres, Chargement sur l’épée, Parade sur le bouclier.
+- L’ancien Envol des bottes s’appelle **Bourrasque** (les bottes déjà enchantées doivent être refaites).
+- Les temps de recharge se voient au survol de l’objet et par une barre bleue sur son icône.
+
+## 0.8.0 — Nyctalope, Rapidité, Résonance et Traque
+- 4 nouveaux enchantements, à la table en rubis mais aussi en butin et chez les villageois.
+- Touche **N** pour allumer ou éteindre Nyctalope.
+
+## 0.7.0 — Équilibrage des enchantements
+- Nouvelles incompatibilités entre enchantements, pour obliger à choisir.
+- Envol n’efface plus que 20 blocs de chute.
+- Ricochet fonctionne aussi sur l’arbalète et le trident.
+- Identifiants des enchantements en anglais (les objets déjà enchantés perdent ceux qui sont renommés).
+
+## 0.6.0 — 7 nouveaux enchantements
+- Ricochet, Magnétisme, Excavation, Timber, Green Hand, Second souffle et Envol, uniquement à la table en rubis.
+- Table en rubis : titre « Enchanter » comme la table normale, silhouette d’éclat d’écho dans son emplacement.
+
+## 0.5.0 — Table d’enchantement en rubis
+- Nouvelle table : la recette de la table normale avec 2 rubis à la place des diamants.
+- Tirage au hasard comme la table normale, payé en éclats d’écho ; elle ne propose que les nouveaux enchantements.
+- Vampirisme, Fonderie, Aura de glace, Venin et Exécution.
+
 ## 0.4.1 — Nouvelles textures du rubis
 - Rubis taillé en carré ; outils et armure aux formes du diamant, en rouge rubis.
 - Minerai : la deepslate avec des éclats de rubis, comme les minerais vanilla.

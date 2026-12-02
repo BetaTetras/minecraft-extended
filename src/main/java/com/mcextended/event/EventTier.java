@@ -9,9 +9,7 @@ public enum EventTier {
 	/** Environ une nuit sur douze, menace 20+. */
 	RARE(BossEvent.BossBarColor.BLUE, 1),
 	/** Environ une nuit sur trente, menace 50+. */
-	TRES_RARE(BossEvent.BossBarColor.RED, 2),
-	/** ??? */
-	SECRET(BossEvent.BossBarColor.PURPLE, 3);
+	TRES_RARE(BossEvent.BossBarColor.RED, 2);
 
 	private final BossEvent.BossBarColor color;
 	private final int rewardBonus;

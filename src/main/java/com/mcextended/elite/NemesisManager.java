@@ -128,6 +128,7 @@ public final class NemesisManager {
 			killer.setHealth(killer.getMaxHealth());
 		}
 		equipAndHoard(killer, loot);
+		EliteManager.refreshName(killer);
 		killer.setTarget(null);
 
 		level.playSound(null, killer.getX(), killer.getY(), killer.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.5F, 0.7F);

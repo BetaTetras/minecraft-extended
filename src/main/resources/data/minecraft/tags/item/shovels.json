@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_shovel"
+    "mcextended:ruby_shovel",
+    "mcextended:asterite_shovel"
   ]
 }

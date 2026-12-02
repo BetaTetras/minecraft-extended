@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mcextended:asterite_ingot",
+  "base": "minecraft:diamond_pickaxe",
+  "result": {
+    "id": "mcextended:asterite_pickaxe"
+  },
+  "template": "mcextended:asterite_upgrade_smithing_template"
+}

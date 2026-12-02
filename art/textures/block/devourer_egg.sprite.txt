@@ -1,0 +1,29 @@
+# Œuf du Dévoreur : coquille rubis veinée d'ambre.
+# Zones : côtés de l'œuf (0,0 6x8), dessus/dessous (0,8 6x6), côtés du sommet (8,0 4x2), sommet (8,2 4x4).
+palette
+k  #3F000B
+d  #5E0008
+m  #7A0009
+r  #AA0001
+R  #C50010
+l  #ED1930
+h  #F55A70
+a  #FFB020
+A  #FFF1A8
+grid
+RlhlRRkklhlRkkkk
+lRaRRrkkRRRrkkkk
+RRRaRmkklhlRkkkk
+RrRRamkkhRaRkkkk
+rRAaRmkklARrkkkk
+RRaRrdkkRRRrkkkk
+mrRarmkkkkkkkkkk
+dmrrmdkkkkkkkkkk
+RlhlRRkkkkkkkkkk
+lRaRRrkkkkkkkkkk
+RaAaRmkkkkkkkkkk
+lRaRRrkkkkkkkkkk
+RRRrRmkkkkkkkkkk
+rRRRrdkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk

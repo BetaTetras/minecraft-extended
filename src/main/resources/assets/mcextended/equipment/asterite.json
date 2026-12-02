@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mcextended:asterite"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mcextended:asterite"
+      }
+    ]
+  }
+}

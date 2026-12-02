@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:deepslate_ruby_ore"
+    "mcextended:deepslate_ruby_ore",
+    "mcextended:asterite_ore"
   ]
 }

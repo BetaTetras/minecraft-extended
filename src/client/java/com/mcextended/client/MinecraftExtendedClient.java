@@ -1,13 +1,34 @@
 package com.mcextended.client;
 
+import com.mcextended.enchant.RubyEnchanting;
+import com.mcextended.enchant.ThrownWeapon;
+import com.mcextended.boss.BabyDevourerEntity;
+import com.mcextended.boss.DevourerEntity;
+import com.mcextended.boss.DevourerPartEntity;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 
-/**
- * Point d'entrée côté client. Vide pour l'instant : les mobs élites fonctionnent
- * entièrement côté serveur. Servira plus tard pour le HUD, les touches (grappin…), etc.
- */
+/** Point d'entrée côté client : les fenêtres (et plus tard le HUD, les touches…). */
 public class MinecraftExtendedClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
+		DoubleJumpClient.register();
+		NightOwlClient.register();
+		LiftoffClient.register();
+		MegaJumpClient.register();
+		ChargedStrikeClient.register();
+		CooldownDisplay.register();
+		PremonitionClient.register();
+		EntityRenderers.register(ThrownWeapon.TYPE, ThrownWeaponRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(DevourerRenderer.LAYER, DevourerModel::createBodyLayer);
+		EntityRenderers.register(DevourerEntity.TYPE, DevourerRenderer::new);
+		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);
+		// Les segments du Dévoreur ne sont que des boîtes de collision : rien à dessiner.
+		EntityRenderers.register(DevourerPartEntity.TYPE, NoopRenderer::new);
 	}
 }

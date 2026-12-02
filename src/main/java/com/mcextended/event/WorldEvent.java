@@ -50,6 +50,14 @@ public abstract class WorldEvent {
 		return false;
 	}
 
+	/**
+	 * Si faux, l'événement n'empêche pas les autres de se lancer sur le même joueur
+	 * (pluie de météorites : ce n'est pas un combat).
+	 */
+	public boolean exclusive() {
+		return true;
+	}
+
 	/** Prépare l'événement (apparitions, blocs…). Renvoie faux si c'est impossible ici. */
 	protected abstract boolean start(ServerPlayer player);
 

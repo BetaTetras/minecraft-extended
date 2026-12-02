@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_hoe"
+    "mcextended:ruby_hoe",
+    "mcextended:asterite_hoe"
   ]
 }

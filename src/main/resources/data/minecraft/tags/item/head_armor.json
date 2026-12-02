@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mcextended:ruby_helmet"
+    "mcextended:ruby_helmet",
+    "mcextended:asterite_helmet"
   ]
 }

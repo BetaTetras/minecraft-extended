@@ -1,0 +1,36 @@
+# Tête du Dévoreur (trophée) : patron de texture pour le modèle de bloc devourer_head.json.
+# Zones : dessus du crâne (0,0 10x9), avant/arrière (0,9 10x6), côtés (10,0 6x6), dessous/mâchoire (10,6 6x4),
+# pince (10,10 2x5), pointe de pince (12,10), antenne (13,10), œil ambre (14,10 2x2), crête (14,12 2x4).
+# Palette rubis du Dévoreur (lumière en haut à gauche), yeux ambre, éclats de diamant et d'or.
+palette
+o  #250006
+k  #3F000B
+d  #5E0008
+m  #7A0009
+r  #AA0001
+R  #C50010
+l  #ED1930
+h  #F55A70
+a  #FFB020
+A  #FFF1A8
+n  #8A4A00
+D  #1A0508
+c  #3FD6C6
+g  #E3C23A
+grid
+lllhlllllRRRrrrm
+lRRRRRRrRmRrRrrm
+lRrRRcRRrmrRrrmd
+hRRrRRRRrdrrmrdd
+lRRRrRRgRdRrrmmd
+lRrRRRRRrdrmmddk
+lRRRRrRRRdmddkkd
+RrRcRRRrrddkkddk
+rmmmmmmmmkkddkkd
+RRRRRRRRRmkddkko
+RkkRRRRkkmrRlmAa
+RkkRRRRkkmRrhRan
+RRRRRRRRRmrRlRlR
+rDDDDDDDDdRrRrRr
+mmmmmmmmmkrmrmrm
+kkkkkkkkkkkkkkkk

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcextended:asterite_fragment",
+    "mcextended:asterite_fragment",
+    "mcextended:asterite_fragment",
+    "mcextended:asterite_fragment",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcextended:asterite_ingot"
+  }
+}

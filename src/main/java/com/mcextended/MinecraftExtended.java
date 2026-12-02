@@ -1,9 +1,12 @@
 package com.mcextended;
 
+import com.mcextended.boss.DevourerContent;
 import com.mcextended.elite.EliteCommands;
 import com.mcextended.elite.EliteEvents;
 import com.mcextended.elite.NemesisManager;
+import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.event.EventManager;
+import com.mcextended.meteor.MeteorContent;
 import com.mcextended.ruby.RubyContent;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -17,8 +20,11 @@ public class MinecraftExtended implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		RubyContent.register();
+		RubyEnchanting.register();
+		MeteorContent.register();
 		EliteEvents.register();
 		NemesisManager.register();
+		DevourerContent.register();
 		EventManager.register();
 		EliteCommands.register();
 		LOGGER.info("Minecraft Extended chargé : les mobs élites rôdent.");
