@@ -5,8 +5,8 @@ package com.mcextended.arrow;
  * la vitesse : environ 6 à pleine puissance).
  */
 public enum ArrowMaterial {
-	/** Un peu plus de dégâts ; pendant un orage, forte chance d'appeler la foudre sur la cible. */
-	COPPER("copper", 2.5, false),
+	/** +1 de dégâts ; pendant un orage, forte chance d'appeler la foudre sur la cible. */
+	COPPER("copper", 3.0, false),
 	/** +1 de dégâts, et la flèche passe à travers les boucliers. */
 	IRON("iron", 3.0, false),
 	/** Les créatures tuées lâchent deux fois plus d'expérience. */

@@ -297,7 +297,7 @@ ni de boules de feu, et on ne prend pas feu. **Le casque seul** permet de voir c
 ### Lanterne d'étoile
 
 Une lanterne (posée ou suspendue) qui éclaire au maximum (15) et **empêche les monstres d'apparaître tout seuls
-dans un rayon de 48 blocs** à l'horizontale, sur toute la hauteur du monde. Les monstres qui arrivent à pied,
+dans un rayon de 64 blocs** à l'horizontale, sur toute la hauteur du monde. Les monstres qui arrivent à pied,
 les cages à monstres, les patrouilles et les événements du mod (hordes, siège, lune de sang…) ne sont pas bloqués.
 
 Recette (chère : 16 fragments d'astérite et une étoile du Nether) :
@@ -325,8 +325,9 @@ enchantements (Fente, Lancée…).
 
 ### Pépites
 
-**Pépites de diamant, de rubis, de netherite et d'astérite** : 1 gemme ou 1 lingot = 9 pépites, et 9 pépites = 1
-gemme ou 1 lingot. Le cuivre, le fer et l'or ont déjà les leurs.
+**Pépites de diamant, de rubis, de netherite et d'astérite** : 1 gemme ou 1 lingot = 9 pépites. On peut refaire un
+lingot de netherite ou d'astérite avec 9 pépites, mais **pas un diamant ni un rubis** (on ne recolle pas des éclats
+de gemme). Le cuivre, le fer et l'or ont déjà les leurs.
 
 ### Flèches en matériaux
 
@@ -337,7 +338,7 @@ gemme ou 1 lingot. Le cuivre, le fer et l'or ont déjà les leurs.
 
 | Flèche | Dégâts de base (normale : 2) | Effet |
 |---|---|---|
-| Cuivre | 2,5 | Pendant un orage, **50 %** de chance que la foudre tombe sur la cible (à ciel ouvert) |
+| Cuivre | 3 | Pendant un orage, **50 %** de chance que la foudre tombe sur la cible (à ciel ouvert) |
 | Fer | 3 | **Passe à travers les boucliers** |
 | Or | 2 | Les créatures tuées lâchent **deux fois plus d'expérience** |
 | Diamant | 2 | **Ignore la moitié de l'armure** de la cible |

@@ -73,10 +73,13 @@ public class ArsenalClientGameTest implements FabricClientGameTest {
 			for (ArrowMaterial material : ArrowMaterial.values()) {
 				check(new ItemStack(ArrowContent.arrow(material)).is(ItemTags.ARROWS), material + " : la flèche doit se tirer à l'arc");
 			}
-			for (String recipe : new String[] {"ruby_spear", "asterite_spear_smithing", "diamond_nugget", "diamond_from_nuggets", "ruby_nugget",
+			for (String recipe : new String[] {"ruby_spear", "asterite_spear_smithing", "diamond_nugget", "ruby_nugget",
 					"netherite_nugget", "netherite_ingot_from_nuggets", "asterite_nugget", "copper_arrowhead", "asterite_arrowhead",
 					"iron_arrow", "ruby_arrow", "star_lantern"}) {
 				check(mc.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, MinecraftExtended.id(recipe))).isPresent(), "recette manquante : " + recipe);
+			}
+			for (String recipe : new String[] {"diamond_from_nuggets", "ruby_from_nuggets"}) {
+				check(mc.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, MinecraftExtended.id(recipe))).isEmpty(), "recette en trop : " + recipe);
 			}
 			LOGGER.info("[mcextended-test] Lances, pépites, pointes et flèches : objets et recettes OK");
 		});
@@ -196,9 +199,9 @@ public class ArsenalClientGameTest implements FabricClientGameTest {
 			BlockPos lantern = player(mc).blockPosition().offset(0, 2, 0);
 			level.setBlockAndUpdate(lantern, StarLantern.BLOCK.defaultBlockState());
 			check(level.getBlockState(lantern).getLightEmission() == 15, "la lanterne d'étoile doit éclairer au maximum");
-			check(StarLantern.protects(level, lantern.offset(40, 0, 0)), "à 40 blocs, la lanterne doit protéger");
-			check(StarLantern.protects(level, lantern.offset(30, -60, 30)), "60 blocs plus bas (à 42 blocs à l'horizontale), la lanterne doit protéger");
-			check(!StarLantern.protects(level, lantern.offset(40, 0, 40)), "à 56 blocs, la lanterne ne doit plus protéger");
+			check(StarLantern.protects(level, lantern.offset(60, 0, 0)), "à 60 blocs, la lanterne doit protéger");
+			check(StarLantern.protects(level, lantern.offset(40, -60, 40)), "60 blocs plus bas (à 57 blocs à l'horizontale), la lanterne doit protéger");
+			check(!StarLantern.protects(level, lantern.offset(50, 0, 50)), "à 71 blocs, la lanterne ne doit plus protéger");
 			level.setBlockAndUpdate(lantern, Blocks.AIR.defaultBlockState());
 			check(!StarLantern.protects(level, lantern.offset(10, 0, 0)), "une lanterne cassée ne protège plus");
 			LOGGER.info("[mcextended-test] Lanterne d'étoile OK (lumière 15, rayon {} blocs)", StarLantern.RADIUS);

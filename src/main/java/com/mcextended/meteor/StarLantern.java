@@ -31,7 +31,7 @@ import net.minecraft.world.level.material.PushReaction;
  */
 public final class StarLantern {
 	/** Rayon sans monstres, en blocs, mesuré à l'horizontale (toute la hauteur du monde est protégée). */
-	public static final int RADIUS = 48;
+	public static final int RADIUS = 64;
 
 	public static final Block BLOCK = Blocks.register(ResourceKey.create(Registries.BLOCK, MinecraftExtended.id("star_lantern")),
 			LanternBlock::new,
