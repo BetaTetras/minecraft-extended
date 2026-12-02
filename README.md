@@ -423,10 +423,11 @@ Textures :
 - le **minerai** est la deepslate de Minecraft avec des éclats de rubis (fragments du minerai de diamant
   recolorés et réarrangés), pour se fondre dans les mines comme les minerais vanilla ;
 - les **outils** et l'**armure** reprennent les textures du diamant de Minecraft, recolorées en rouge rubis ;
-- l'**astérite** suit la même méthode en bleu nuit : outils et armure du diamant recolorés, lingot, fragment et
-  modèle d'amélioration recolorés depuis le lingot de fer, les débris de netherite et le modèle de netherite ;
-  la roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma, le minerai ajoute
-  des cristaux bleu glacé sur la roche météorique.
+- l'**astérite** est un **alliage** gris anthracite à reflets bleu-violet (formes du diamant, du lingot de fer et des
+  débris de netherite repeintes avec une rampe de métal), avec des lignes croisées gravées comme dans le fer
+  météorique et quelques points brillants comme des étoiles ; les outils ont un **manche en métal clair** ; le
+  minerai rappelle les débris antiques (bloc de métal brut, pas de la roche). Script : `art/textures/asterite_alloy.py`.
+  La roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma.
 
 ## Compiler et tester
 

@@ -8,6 +8,7 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 - **Astérite** : 2 fragments par minerai, lingot = 4 fragments + 4 or, modèle d'amélioration dans les cités de l'End (12 % par coffre). Améliore l'équipement en diamant à la table de forge.
 - **Set en astérite** : armure entre le rubis et la netherite ; outils les plus solides du jeu (2500). Armure complète : insensible au feu et à la lave. Casque : vue claire sous la lave.
 - Commande : `/elite evenement meteorites` (météorite garantie au bout de 10 s).
+- Textures de l'astérite : un alliage gris anthracite à reflets bleu-violet (gravures de fer météorique, points d'étoiles), manches en métal clair, minerai en métal brut façon débris antiques.
 
 ## 0.18.1 — Arme lancée dessinée une seule fois
 - **Lancée** : l'arme lancée n'est plus dessinée deux fois en croix, mais une seule fois, comme le trident. Elle tourne autour de son axe de vol pour rester de face pour la caméra. Même orientation qu'avant : la lance vole droite, pointe en avant ; l'épée et la hache tournoient, puis se plantent pointe en avant.
