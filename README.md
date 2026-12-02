@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.19.0 : pluie de météorites et équipement en astérite** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.20.0 : lances, flèches en matériaux et lanterne d'étoile** (en plus des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -294,6 +294,57 @@ jusqu'à l'aube).
 ni de boules de feu, et on ne prend pas feu. **Le casque seul** permet de voir clair sous la lave
 (comme un spectateur), sans protéger de la chaleur.
 
+### Lanterne d'étoile
+
+Une lanterne (posée ou suspendue) qui éclaire au maximum (15) et **empêche les monstres d'apparaître tout seuls
+dans un rayon de 48 blocs** à l'horizontale, sur toute la hauteur du monde. Les monstres qui arrivent à pied,
+les cages à monstres, les patrouilles et les événements du mod (hordes, siège, lune de sang…) ne sont pas bloqués.
+
+Recette (chère : 16 fragments d'astérite et une étoile du Nether) :
+
+```
+Lingot d'astérite | Verre             | Lingot d'astérite
+Verre             | Étoile du Nether  | Verre
+Lingot d'astérite | Verre             | Lingot d'astérite
+```
+
+## Lances, pépites et flèches
+
+### Lances en rubis et en astérite
+
+Elles marchent comme les lances de la 1.21.11 (coup d'estoc, charge en courant) et acceptent les mêmes
+enchantements (Fente, Lancée…).
+
+| | Diamant | **Rubis** | **Astérite** | Netherite |
+|---|---|---|---|---|
+| Fabrication | 1 diamant + 2 bâtons | **1 rubis + 2 bâtons** | **lance en diamant + modèle + 1 lingot (table de forge)** | lance en diamant + modèle + 1 lingot |
+| Dégâts de base | 3 | **3,5** | **5** | 4 |
+| Durée d'un coup (s) | 1,05 | **0,95** (la plus rapide) | **1,1** | 1,15 |
+| Multiplicateur de la charge | ×1,075 | **×1,1** | **×1,15** | ×1,2 |
+| Durabilité | 1561 | **1800** | **2500** | 2031 |
+
+### Pépites
+
+**Pépites de diamant, de rubis, de netherite et d'astérite** : 1 gemme ou 1 lingot = 9 pépites, et 9 pépites = 1
+gemme ou 1 lingot. Le cuivre, le fer et l'or ont déjà les leurs.
+
+### Flèches en matériaux
+
+- **1 pépite → 2 pointes de flèche** de ce matériau.
+- **Pointe + bâton + plume** (en colonne, comme le silex) → **2 flèches**.
+- Elles se tirent à l'arc, à l'arbalète et au distributeur. Infinité ne marche pas avec elles (seulement avec les
+  flèches normales).
+
+| Flèche | Dégâts de base (normale : 2) | Effet |
+|---|---|---|
+| Cuivre | 2,5 | Pendant un orage, **50 %** de chance que la foudre tombe sur la cible (à ciel ouvert) |
+| Fer | 3 | **Passe à travers les boucliers** |
+| Or | 2 | Les créatures tuées lâchent **deux fois plus d'expérience** |
+| Diamant | 2 | **Ignore la moitié de l'armure** de la cible |
+| Rubis | 4 | Beaucoup plus de dégâts, mais **se brise toujours** à l'impact (rien à ramasser) |
+| Netherite | 2 | Ne brûle pas ; **met le feu** à la cible (5 s) |
+| Astérite | 2 | Ne brûle pas ; **assomme** la cible 1,5 s (0,75 s pour un boss), comme Parade |
+
 ## Événements aléatoires
 
 À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
@@ -412,6 +463,7 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/java/com/mcextended/meteor/MeteorContent.java` : stats de l'astérite et chance du modèle dans l'End ; `MeteorFall.java` : explosion, taille de la boule, minerais, chance d'être vide, distance de chute ; `event/MeteorShowerEvent.java` : chance de pluie et de météorite ;
+- `src/main/java/com/mcextended/arrow/ArrowMaterial.java` : dégâts de base des flèches ; `MaterialArrow.java` : chance de foudre, durée de l'étourdissement, part d'armure ignorée, durée du feu ; `meteor/StarLantern.java` : rayon de la lanterne d'étoile ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
 - `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
 - `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
@@ -428,6 +480,11 @@ Textures :
   météorique et quelques points brillants comme des étoiles ; les outils ont un **manche en métal clair** ; le
   minerai rappelle les débris antiques (bloc de métal brut, pas de la roche). Script : `art/textures/asterite_alloy.py`.
   La roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma.
+- la **lance en rubis** reprend la lance en diamant recolorée ; la **lance en astérite**, les **pépites d'astérite** et
+  la **lanterne d'étoile** (cadre en astérite, flamme blanc bleuté) passent par le même script d'alliage ;
+  les autres pépites sont la pépite d'or recolorée ;
+- les **pointes de flèche** sont dessinées par `art/textures/arrows.py` (pointe fine, arête claire, ligature en
+  cuir) ; les **flèches** (objet et en vol) sont celles de Minecraft avec la pointe repeinte dans le matériau.
 
 ## Compiler et tester
 
