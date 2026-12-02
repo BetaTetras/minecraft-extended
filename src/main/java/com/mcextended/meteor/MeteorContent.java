@@ -101,6 +101,10 @@ public final class MeteorContent {
 	public static final Item ASTERITE_SHOVEL = item("asterite_shovel", properties -> new ShovelItem(TOOL_MATERIAL, 1.5F, -3.0F, properties), tool());
 	public static final Item ASTERITE_HOE = item("asterite_hoe", properties -> new HoeItem(TOOL_MATERIAL, -5.0F, 0.0F, properties), tool());
 
+	/** Lance : entre le rubis et la netherite pour l'élan, dégâts de l'astérite. */
+	public static final Item ASTERITE_SPEAR = item("asterite_spear", Item::new,
+			tool().spear(TOOL_MATERIAL, 1.1F, 1.15F, 0.45F, 2.75F, 7.0F, 5.75F, 5.1F, 9.25F, 4.6F));
+
 	public static final Item ASTERITE_HELMET = item("asterite_helmet", Item::new, armor(ArmorType.HELMET));
 	public static final Item ASTERITE_CHESTPLATE = item("asterite_chestplate", Item::new, armor(ArmorType.CHESTPLATE));
 	public static final Item ASTERITE_LEGGINGS = item("asterite_leggings", Item::new, armor(ArmorType.LEGGINGS));
@@ -124,6 +128,7 @@ public final class MeteorContent {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
 			entries.addAfter(Items.NETHERITE_SWORD, ASTERITE_SWORD);
 			entries.addAfter(Items.NETHERITE_AXE, ASTERITE_AXE);
+			entries.addAfter(Items.NETHERITE_SPEAR, ASTERITE_SPEAR);
 			entries.addAfter(Items.NETHERITE_BOOTS, ASTERITE_HELMET, ASTERITE_CHESTPLATE, ASTERITE_LEGGINGS, ASTERITE_BOOTS);
 		});
 
@@ -199,7 +204,8 @@ public final class MeteorContent {
 						Identifier.withDefaultNamespace("container/slot/axe"),
 						Identifier.withDefaultNamespace("container/slot/boots"),
 						Identifier.withDefaultNamespace("container/slot/hoe"),
-						Identifier.withDefaultNamespace("container/slot/shovel")),
+						Identifier.withDefaultNamespace("container/slot/shovel"),
+						Identifier.withDefaultNamespace("container/slot/spear")),
 				List.of(Identifier.withDefaultNamespace("container/slot/ingot")),
 				properties);
 	}

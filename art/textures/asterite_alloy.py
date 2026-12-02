@@ -1,6 +1,7 @@
 import sys,os,colorsys
 from PIL import Image
-H=os.path.expanduser('~/tex/')
+# Dossier de travail : v/ = textures vanilla d'origine, alloy/ = résultats (variable MCEXT_TEX, sinon ~/tex/).
+H=os.environ.get('MCEXT_TEX',os.path.expanduser('~/tex/')).rstrip('/')+'/'
 # Rampe « alliage » : gris anthracite froid, reflets bleu nuit/violet dans les tons clairs.
 RAMP=['0a0a12','171724','252638','35374f','4b4f6e','6d7298','a49ee6']
 RAMP=[tuple(int(c[i:i+2],16) for i in (0,2,4)) for c in RAMP]
@@ -17,6 +18,8 @@ def is_handle(c):
     h,s,v=colorsys.rgb_to_hsv(*(x/255 for x in c[:3]))
     return 0.04<h<0.14 and s>0.3
 def alloy(src,dst,engrave=0,stars=(),keep_handle=True,gamma=1.0):
+    if not os.path.exists(H+src):
+        print('absent, ignoré :',src); return
     im=Image.open(H+src).convert('RGBA'); px=im.load(); W,Hh=im.size
     pts=[(x,y) for y in range(Hh) for x in range(W) if px[x,y][3]>0 and not (keep_handle and is_handle(px[x,y]))]
     L=[lum(px[p]) for p in pts]; mn,mx=min(L),max(L)
@@ -53,3 +56,6 @@ alloy('v/netherite_scrap.png','asterite_fragment.png',engrave=0,stars=[(7,6)],ke
 alloy('v/diamond_layer.png','asterite_layer.png',engrave=4,stars=[(21,24),(9,3)],keep_handle=False)
 alloy('v/diamond_leggings_layer.png','asterite_leggings_layer.png',engrave=4,stars=[(5,23)],keep_handle=False)
 alloy('v/ancient_debris_side.png','asterite_ore.png',engrave=5,stars=[(3,3),(12,6),(6,12)],keep_handle=False,gamma=1.25)
+alloy(T+'spear.png','asterite_spear.png',stars=[(11,4)])
+alloy(T+'spear_in_hand.png','asterite_spear_in_hand.png',stars=[(23,7)])
+alloy('v/iron_nugget.png','asterite_nugget.png',stars=[(8,6)],keep_handle=False)

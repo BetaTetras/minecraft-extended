@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mcextended:asterite_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mcextended:asterite_nugget"
+  }
+}

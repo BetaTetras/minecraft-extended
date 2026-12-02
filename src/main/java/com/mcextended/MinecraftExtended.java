@@ -1,5 +1,6 @@
 package com.mcextended;
 
+import com.mcextended.arrow.ArrowContent;
 import com.mcextended.boss.DevourerContent;
 import com.mcextended.elite.EliteCommands;
 import com.mcextended.elite.EliteEvents;
@@ -22,6 +23,7 @@ public class MinecraftExtended implements ModInitializer {
 		RubyContent.register();
 		RubyEnchanting.register();
 		MeteorContent.register();
+		ArrowContent.register();
 		EliteEvents.register();
 		NemesisManager.register();
 		DevourerContent.register();
