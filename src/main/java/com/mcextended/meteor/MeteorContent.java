@@ -116,6 +116,7 @@ public final class MeteorContent {
 	/** Appelé au démarrage du mod : charge cette classe (donc enregistre tout) et branche le reste. */
 	public static void register() {
 		MeteorFall.register();
+		StarLantern.register();
 
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
 			entries.addAfter(Items.NETHERITE_INGOT, ASTERITE_FRAGMENT, ASTERITE_INGOT);

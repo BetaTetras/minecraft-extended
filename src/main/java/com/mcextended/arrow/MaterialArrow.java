@@ -66,7 +66,8 @@ public class MaterialArrow extends AbstractArrow {
 
 	@Override
 	protected ItemStack getDefaultPickupItem() {
-		return new ItemStack(ArrowContent.arrow(material));
+		// Appelé par le constructeur de la classe mère, avant que « material » soit rempli : on passe par le type.
+		return new ItemStack(ArrowContent.arrow(ArrowContent.materialOf(this.getType())));
 	}
 
 	@Override

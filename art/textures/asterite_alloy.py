@@ -59,3 +59,23 @@ alloy('v/ancient_debris_side.png','asterite_ore.png',engrave=5,stars=[(3,3),(12,
 alloy(T+'spear.png','asterite_spear.png',stars=[(11,4)])
 alloy(T+'spear_in_hand.png','asterite_spear_in_hand.png',stars=[(23,7)])
 alloy('v/iron_nugget.png','asterite_nugget.png',stars=[(8,6)],keep_handle=False)
+
+# Lanterne d'étoile : la lanterne de Minecraft avec un cadre en astérite et une flamme d'étoile (blanc bleuté).
+FLAME=[tuple(int(c[i:i+2],16) for i in (0,2,4)) for c in ['2c3a8c','5a72e0','9fb4ff','d8e2ff','ffffff']]
+def star_lantern(src,dst):
+    if not os.path.exists(H+src):
+        print('absent, ignoré :',src); return
+    im=Image.open(H+src).convert('RGBA'); px=im.load(); W,Hh=im.size
+    pts=[(x,y) for y in range(Hh) for x in range(W) if px[x,y][3]>0]
+    def warm(c):
+        h,s,v=colorsys.rgb_to_hsv(*(x/255 for x in c[:3]))
+        return s>0.25 and (h<0.2 or h>0.95)
+    fl=[p for p in pts if warm(px[p])]; mt=[p for p in pts if not warm(px[p])]
+    for group,ramp_f in ((fl,lambda t:FLAME[min(4,round(t*4))]),(mt,ramp)):
+        if not group: continue
+        L=[lum(px[p]) for p in group]; a,b=min(L),max(L)
+        for p,l in zip(group,L):
+            px[p]=ramp_f((l-a)/max(1,b-a))+(px[p][3],)
+    im.save(H+'alloy/'+dst)
+star_lantern('v/lantern_block.png','star_lantern_block.png')
+star_lantern('v/lantern.png','star_lantern.png')

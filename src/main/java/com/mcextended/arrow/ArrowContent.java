@@ -96,6 +96,16 @@ public final class ArrowContent {
 		return ENTITY_TYPES.get(material);
 	}
 
+	/** Le matériau d'une flèche d'après son type d'entité. */
+	public static ArrowMaterial materialOf(EntityType<?> type) {
+		for (Map.Entry<ArrowMaterial, EntityType<MaterialArrow>> entry : ENTITY_TYPES.entrySet()) {
+			if (entry.getValue() == type) {
+				return entry.getKey();
+			}
+		}
+		throw new IllegalArgumentException("Pas une flèche en matériau : " + type);
+	}
+
 	public static Item arrowhead(ArrowMaterial material) {
 		return ARROWHEADS.get(material);
 	}

@@ -3,6 +3,9 @@ package com.mcextended.client;
 import com.mcextended.arrow.ArrowContent;
 import com.mcextended.arrow.ArrowMaterial;
 import com.mcextended.enchant.RubyEnchanting;
+import com.mcextended.meteor.StarLantern;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import com.mcextended.enchant.ThrownWeapon;
 import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerEntity;
@@ -19,6 +22,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
+		BlockRenderLayerMap.putBlock(StarLantern.BLOCK, ChunkSectionLayer.CUTOUT);
 		DoubleJumpClient.register();
 		NightOwlClient.register();
 		LiftoffClient.register();
