@@ -97,6 +97,12 @@ Pour ajouter un détail (gemme sur le plastron, bande dorée, motif), convertis 
   dégradés dans chaque facette, arêtes claires, un éclat. Compare-le toujours côte à côte avec le
   vanilla (diamant, émeraude…) dans la même planche `Preview` avant de le montrer.
 - **La couleur** : un rouge rubis vif mais pas trop sombre (l'auteur a demandé « légèrement plus clair »).
+- **Contour net obligatoire** sur les petits objets (pépites…) : 1 pixel de contour, plus clair en haut à gauche,
+  presque noir en bas à droite, intérieur clair avec un reflet, comme les pépites vanilla. Sans contour : « encore pire ».
+- **Gemmes brisées = éclats tranchants** (longs éclats en pointe, facettes nettes), pas des petites gemmes rondes.
+- **Pas de pixels « décoratifs » isolés** (points blancs d'étoiles) : l'auteur les voit comme des « pixels blancs random ».
+- **Un matériau ne doit pas ressembler à un autre** : l'astérite trop grise passait pour de la netherite (rendue plus
+  bleutée) ; un minerai qui n'est qu'une texture vanilla retournée est « moche », et un minerai doit avoir un dessus.
 
 ## Originalité et droits
 
