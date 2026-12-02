@@ -6,7 +6,8 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 - **Lanterne d'étoile** : éclaire au maximum et empêche les monstres d'apparaître tout seuls à 64 blocs autour (toute la hauteur). Recette : 4 lingots d'astérite, 4 verres, 1 étoile du Nether. Les cages et les événements du mod marchent toujours.
 - **Lances en rubis et en astérite** : comme les lances de la 1.21.11. Rubis : fabriquée avec 1 rubis, la plus rapide. Astérite : améliorée depuis la lance en diamant.
 - **Pépites** de diamant, de rubis, de netherite et d'astérite (1 gemme ou 1 lingot = 9 pépites ; seules la netherite et l'astérite se recomposent).
-- **Flèches en 7 matériaux** : 1 pépite = 2 pointes ; pointe + bâton + plume = 2 flèches. Cuivre : foudre pendant l'orage ; fer : traverse les boucliers ; or : double expérience ; diamant : ignore la moitié de l'armure ; rubis : gros dégâts mais se brise ; netherite : met le feu ; astérite : assomme.
+- **Flèches en 7 matériaux** : 1 pépite = 2 pointes ; pointe + bâton + plume = 2 flèches. Cuivre : foudre pendant l'orage ; fer : traverse les boucliers ; or : double expérience ; diamant : ignore la moitié de l'armure ; rubis : gros dégâts mais se brise ; netherite : met le feu ; astérite : assomme. Les flèches en netherite et en astérite laissent une traînée en vol.
+- Textures : nouveau **minerai d'astérite** (éclats de métal dans la roche météorique, dessus différent), lingot et fragments d'astérite plus bleutés, pépites dessinées pour le mod.
 
 ## 0.19.0 — Pluie de météorites et astérite
 - **Pluie d'étoiles filantes** : 10 % des nuits claires, des étoiles filantes toute la nuit. Pas un combat : elle ne bloque pas les autres événements.

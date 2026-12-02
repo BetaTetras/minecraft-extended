@@ -343,8 +343,8 @@ de gemme). Le cuivre, le fer et l'or ont déjà les leurs.
 | Or | 2 | Les créatures tuées lâchent **deux fois plus d'expérience** |
 | Diamant | 2 | **Ignore la moitié de l'armure** de la cible |
 | Rubis | 4 | Beaucoup plus de dégâts, mais **se brise toujours** à l'impact (rien à ramasser) |
-| Netherite | 2 | Ne brûle pas ; **met le feu** à la cible (5 s) |
-| Astérite | 2 | Ne brûle pas ; **assomme** la cible 1,5 s (0,75 s pour un boss), comme Parade |
+| Netherite | 2 | Ne brûle pas ; **met le feu** à la cible (5 s). Traînée de flammes en vol |
+| Astérite | 2 | Ne brûle pas ; **assomme** la cible 1,5 s (0,75 s pour un boss), comme Parade. Traînée d'étoile en vol |
 
 ## Événements aléatoires
 
@@ -479,13 +479,17 @@ Textures :
 - l'**astérite** est un **alliage** gris anthracite à reflets bleu-violet (formes du diamant, du lingot de fer et des
   débris de netherite repeintes avec une rampe de métal), avec des lignes croisées gravées comme dans le fer
   météorique et quelques points brillants comme des étoiles ; les outils ont un **manche en métal clair** ; le
-  minerai rappelle les débris antiques (bloc de métal brut, pas de la roche). Script : `art/textures/asterite_alloy.py`.
+  lingot et les fragments sont un peu plus bleutés pour ne pas ressembler à la netherite. Script : `art/textures/asterite_alloy.py`.
+  Le **minerai** est la roche météorique avec des éclats de métal incrustés ; son **dessus** montre un gros éclat scié
+  à plat avec le quadrillage du fer météorique (script : `art/textures/asterite_ore.py`).
   La roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma.
 - la **lance en rubis** reprend la lance en diamant recolorée ; la **lance en astérite**, les **pépites d'astérite** et
   la **lanterne d'étoile** (cadre en astérite, flamme blanc bleuté) passent par le même script d'alliage ;
-  les autres pépites sont la pépite d'or recolorée ;
-- les **pointes de flèche** sont dessinées par `art/textures/arrows.py` (pointe fine, arête claire, ligature en
-  cuir) ; les **flèches** (objet et en vol) sont celles de Minecraft avec la pointe repeinte dans le matériau.
+  les **pépites** sont dessinées pour le mod (`art/textures/item/*_nugget.sprite.txt`) : éclats tranchants d'une gemme
+  brisée pour le diamant et le rubis, pépites à contour net (comme le fer et l'or) pour la netherite et l'astérite ;
+- les **pointes de flèche** sont dessinées par `art/textures/arrows.py` (seulement la pointe en matériau, arête claire) ;
+  les **flèches** (objet et en vol) sont celles de Minecraft avec la pointe repeinte dans le matériau. En vol, la flèche
+  en netherite laisse des flammes et de la fumée, celle en astérite de la poussière d'étoile bleu-violet.
 
 ## Compiler et tester
 

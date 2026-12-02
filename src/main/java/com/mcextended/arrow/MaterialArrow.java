@@ -1,6 +1,7 @@
 package com.mcextended.arrow;
 
 import com.mcextended.enchant.Parry;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +32,9 @@ public class MaterialArrow extends AbstractArrow {
 	public static final double ARMOR_IGNORED = 0.5;
 	/** Flèche en netherite : durée du feu sur la cible, en secondes. */
 	public static final float FIRE_SECONDS = 5.0F;
+
+	/** Poussière bleu-violet de la traînée de l'astérite. */
+	private static final DustParticleOptions STAR_DUST = new DustParticleOptions(0xA49EE6, 1.0F);
 
 	private final ArrowMaterial material;
 	/** Copie des dégâts de base (le champ de la classe mère n'a pas de lecture publique). */
@@ -73,8 +77,29 @@ public class MaterialArrow extends AbstractArrow {
 	@Override
 	public void tick() {
 		super.tick();
-		if (material == ArrowMaterial.NETHERITE && this.level().isClientSide() && !this.isInGround() && this.random.nextInt(2) == 0) {
-			this.level().addParticle(ParticleTypes.SMALL_FLAME, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+		if (this.level().isClientSide() && !this.isInGround()) {
+			trail();
+		}
+	}
+
+	/** Traînée en vol : flammes et fumée pour la netherite, poussière d'étoile bleu-violet pour l'astérite. */
+	private void trail() {
+		Level level = this.level();
+		double x = this.getX(), y = this.getY(), z = this.getZ();
+		if (material == ArrowMaterial.NETHERITE) {
+			level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.01, 0.0);
+			level.addParticle(ParticleTypes.SMALL_FLAME, x - this.getDeltaMovement().x * 0.5, y - this.getDeltaMovement().y * 0.5,
+					z - this.getDeltaMovement().z * 0.5, 0.0, 0.0, 0.0);
+			if (this.random.nextInt(3) == 0) {
+				level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.02, 0.0);
+			}
+		} else if (material == ArrowMaterial.ASTERITE) {
+			level.addParticle(STAR_DUST, x, y, z, 0.0, 0.0, 0.0);
+			level.addParticle(STAR_DUST, x - this.getDeltaMovement().x * 0.5, y - this.getDeltaMovement().y * 0.5,
+					z - this.getDeltaMovement().z * 0.5, 0.0, 0.0, 0.0);
+			if (this.random.nextInt(3) == 0) {
+				level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.0, 0.0);
+			}
 		}
 	}
 

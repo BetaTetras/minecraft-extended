@@ -1,7 +1,7 @@
 """Textures des pointes et des flèches en matériaux.
 
-- Pointe de flèche (objet 16x16) : dessinée ici, une pointe en losange orientée vers le haut à droite, avec une
-  arête claire au centre, la lumière en haut à gauche et une ligature sombre à l'arrière.
+- Pointe de flèche (objet 16x16) : dessinée ici, seulement la pointe en matériau, orientée vers le haut à droite,
+  avec une arête claire au centre et la lumière en haut à gauche.
 - Flèche (objet) et flèche en vol (entité) : la flèche de Minecraft dont seule la pointe (pixels gris) est
   repeinte avec la rampe du matériau ; le bois et les plumes ne changent pas.
 
@@ -16,10 +16,9 @@ RAMPS = {
     'gold':      ['5a3a07', 'a0700f', 'dca11d', 'f5cf3b', 'fff5a0'],
     'diamond':   ['0d3d3a', '1a8a80', '2fc9b8', '6eeedd', 'd8fff8'],
     'ruby':      ['3a0610', '8a1024', 'c81c38', 'ee4d62', 'ffb0bb'],
-    'netherite': ['1d181b', '3a3237', '5a4f55', '7d7177', 'a69aa0'],
-    'asterite':  ['171724', '35374f', '4b4f6e', '6d7298', 'a49ee6'],
+    'netherite': ['2a2327', '4d4449', '74686e', 'a0939a', 'd2c6cc'],
+    'asterite':  ['252638', '4b4f6e', '6d7298', 'a49ee6', 'dcd8ff'],
 }
-BINDING = [(0x3b, 0x2a, 0x14), (0x6b, 0x4e, 0x26)]  # ligature en cuir
 
 
 def rgb(h):
@@ -31,10 +30,10 @@ def lum(c):
 
 
 def arrowhead(ramp):
-    """Pointe en losange : pointe en (13,2), axe vers le bas à gauche."""
+    """Pointe seule, centrée : la pointe en haut à droite, l'axe vers le bas à gauche."""
     ramp = [rgb(c) for c in ramp]
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    tip = (14.2, 1.8)
+    tip = (13.6, 2.4)
     d = (-1 / math.sqrt(2), 1 / math.sqrt(2))   # de la pointe vers l'arrière
     n = (1 / math.sqrt(2), 1 / math.sqrt(2))    # perpendiculaire (négatif = côté haut gauche, éclairé)
     kind = {}
@@ -43,30 +42,26 @@ def arrowhead(ramp):
             px, py = x + 0.5 - tip[0], y + 0.5 - tip[1]
             u = px * d[0] + py * d[1]
             w = px * n[0] + py * n[1]
-            if -0.3 <= u <= 9.0:
+            if 0.4 <= u <= 11.6:
                 # pointe fine qui s'élargit jusqu'aux ailerons, puis encoche nette vers la ligature
-                half = u * 0.4 if u <= 7.5 else 0.6
+                half = 0.15 + u * 0.36 if u <= 9.6 else 1.0
                 if abs(w) <= half + 0.3:
                     kind[(x, y)] = ('head', u, w)
                     continue
-            if 9.0 < u <= 12.2 and abs(w) <= 0.75:
-                kind[(x, y)] = ('bind', u, w)
     for (x, y), (k, u, w) in kind.items():
         edge = any((x + dx, y + dy) not in kind for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        if k == 'bind':
-            c = BINDING[0] if edge or (int(u * 1.4) % 2 == 0) else BINDING[1]
-        elif edge:
+        if edge:
             c = ramp[0]
         else:
             # arête centrale claire, côté haut gauche éclairé, côté bas droit dans l'ombre
-            if u > 7.6:
+            if u > 9.8:
                 i = 1
             elif abs(w) < 0.5:
-                i = 4 if u < 4 else 3
+                i = 4 if u < 5 else 3
             elif w < 0:
                 i = 3
             else:
-                i = 2 if u < 4 else 1
+                i = 2 if u < 5 else 1
             c = ramp[i]
         im.putpixel((x, y), c + (255,))
     return im
