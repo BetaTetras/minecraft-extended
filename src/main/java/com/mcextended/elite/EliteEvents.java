@@ -1,5 +1,6 @@
 package com.mcextended.elite;
 
+import com.mcextended.event.ChallengeEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -201,6 +202,7 @@ public final class EliteEvents {
 			}
 			minion.finalizeSpawn(level, level.getCurrentDifficultyAt(minion.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
 			minion.addTag(EliteManager.TAG_MINION);
+			ChallengeEvent.joinChallenge(mob, minion);
 			minion.setTarget(target);
 			level.addFreshEntityWithPassengers(minion);
 			level.sendParticles(ParticleTypes.POOF, minion.getX(), minion.getY() + 0.5, minion.getZ(), 8, 0.3, 0.5, 0.3, 0.02);

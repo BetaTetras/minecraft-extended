@@ -1,9 +1,7 @@
 package com.mcextended.challenge;
 
-import com.mcextended.event.ChallengeEvent;
 import com.mcextended.event.ChallengeKind;
 import com.mcextended.event.EventManager;
-import com.mcextended.event.WorldEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** Clic droit dans son monde : lance le défi ; pendant une pause entre deux vagues, l'arrête en gardant le butin. */
+/** Clic droit dans son monde : lance le défi, et la cloche va se poser au centre de la zone. */
 public class ChallengeBellItem extends Item {
 	private final ChallengeKind kind;
 
@@ -32,11 +30,6 @@ public class ChallengeBellItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 		player.getCooldowns().addCooldown(player.getItemInHand(hand), 20);
-		for (WorldEvent event : EventManager.active()) {
-			if (event instanceof ChallengeEvent challenge && !challenge.isFinished() && challenge.playerId().equals(player.getUUID())) {
-				return challenge.tryCashOut(serverPlayer) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
-			}
-		}
 		if (level.dimension() != kind.dimension()) {
 			serverPlayer.level().playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8F, 1.0F);
 			return InteractionResult.FAIL;
@@ -49,6 +42,8 @@ public class ChallengeBellItem extends Item {
 			serverPlayer.level().playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8F, 1.0F);
 			return InteractionResult.FAIL;
 		}
+		// Usage unique : la cloche quitte la main, flotte au centre de la zone et éclate à la fin du défi.
+		player.getItemInHand(hand).shrink(1);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 }

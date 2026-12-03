@@ -1,6 +1,5 @@
 package com.mcextended.event;
 
-import com.mcextended.challenge.ChallengeBell;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.meteor.MeteorContent;
@@ -10,12 +9,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,6 +27,7 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -43,16 +48,21 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  *   <li>Difficulté fixe pour chaque cloche (Overworld &lt; Nether &lt; End) : elle ne dépend pas de la menace.</li>
  *   <li>Chaque vague tenue ajoute de l'équipement au butin. On ne le touche qu'en s'arrêtant entre deux vagues
- *       (clic droit avec la cloche) ou après la 5e vague. Mort, fuite (plus de 32 blocs de la cloche) = tout est perdu.</li>
+ *       (clic droit sur la cloche posée au centre) ou après la 5e vague.</li>
+ *   <li>La zone est un cercle de particules de 32 blocs de rayon. Dehors : Assombrissement et compte à rebours de
+ *       10 secondes. Compte à rebours écoulé ou mort = monstres et butin disparaissent.</li>
+ *   <li>La cloche est à usage unique : quelle que soit la fin du défi, elle éclate comme un œil de l'Ender.</li>
+ *   <li>Tout ce que lâchent les monstres va dans le butin du défi, pas au sol.</li>
  *   <li>20 secondes de pause entre les vagues. Les monstres arrivent de tous les côtés ; bloqués, ils cassent les
  *       blocs tendres qui les gênent ou montent sur des piliers de pierre pour t'atteindre.</li>
  * </ul>
  */
 public class ChallengeEvent extends WorldEvent {
 	public static final int WAVES = 5;
-	/** Au-delà de cette distance (à l'horizontale) de l'endroit où la cloche a sonné, le défi échoue. */
+	/** Rayon de la zone du défi (à l'horizontale) autour de l'endroit où la cloche a sonné. */
 	public static final double MAX_DISTANCE = 32.0;
-	private static final double WARN_DISTANCE = 24.0;
+	/** Temps passé hors de la zone avant de perdre le défi, en ticks. */
+	public static final int OUTSIDE_TICKS = 20 * 10;
 	/** Pause entre deux vagues, en ticks. */
 	public static final int PAUSE_TICKS = 20 * 20;
 	/** Temps passé bloqué (en mises à jour de 1/2 s) avant qu'un monstre creuse ou monte. */
@@ -69,7 +79,13 @@ public class ChallengeEvent extends WorldEvent {
 	private int waveTotal;
 	/** Tick de fin de la pause en cours, ou -1 pendant une vague. */
 	private long pauseEnd = -1;
-	private final List<ItemStack> loot = new ArrayList<>();
+	/** Tick où le joueur est sorti de la zone, ou -1 s'il est dedans. */
+	private long outsideSince = -1;
+	private ChallengeZone zone;
+	/** L'équipement gagné en tenant les vagues. */
+	private final List<ItemStack> prizes = new ArrayList<>();
+	/** Tout ce que les monstres du défi ont lâché. */
+	private final List<ItemStack> mobLoot = new ArrayList<>();
 	private final Map<Mob, Double> lastDistance = new HashMap<>();
 	private final Map<Mob, Integer> stuck = new HashMap<>();
 	private final List<BlockPos> pillars = new ArrayList<>();
@@ -103,9 +119,14 @@ public class ChallengeEvent extends WorldEvent {
 			return false;
 		}
 		center = player.blockPosition();
+		zone = new ChallengeZone(this, level, kind, center);
 		level.playSound(null, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.6F);
 		level.playSound(null, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, SoundEvents.RAID_HORN, SoundSource.HOSTILE, 1.5F, 0.8F);
-		return startWave(player, 1);
+		if (!startWave(player, 1)) {
+			return false;
+		}
+		zone.showBell();
+		return true;
 	}
 
 	// ------------------------------------------------------------------
@@ -126,6 +147,7 @@ public class ChallengeEvent extends WorldEvent {
 		if (spawned.isEmpty()) {
 			return false;
 		}
+		spawned.forEach(zone::mark);
 		waveTotal = spawned.size();
 		level.playSound(null, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.5F + 0.1F * number);
 		return true;
@@ -285,14 +307,10 @@ public class ChallengeEvent extends WorldEvent {
 
 	@Override
 	protected void tick(ServerPlayer player, long time) {
-		double distance = Math.sqrt(horizontalDistanceSqr(player));
-		if (distance > MAX_DISTANCE) {
-			finish(false);
+		zone.tick(time);
+		checkZone(player, time);
+		if (isFinished()) {
 			return;
-		}
-		if (distance > WARN_DISTANCE && time % 20 == 0) {
-			// Trop loin : une note grave par seconde, avant de tout perdre.
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
 		}
 
 		if (pauseEnd >= 0) {
@@ -313,9 +331,41 @@ public class ChallengeEvent extends WorldEvent {
 		}
 	}
 
+	/** Hors de la zone : Assombrissement et compte à rebours. Revenir l'annule ; à 0, tout est perdu. */
+	private void checkZone(ServerPlayer player, long time) {
+		if (horizontalDistanceSqr(player) <= MAX_DISTANCE * MAX_DISTANCE) {
+			if (outsideSince >= 0) {
+				clearCountdown(player);
+			}
+			return;
+		}
+		if (outsideSince < 0) {
+			outsideSince = time;
+		}
+		long elapsed = time - outsideSince;
+		if (elapsed >= OUTSIDE_TICKS) {
+			finish(false);
+			return;
+		}
+		// Renouvelé tant qu'on est dehors ; il s'efface tout seul 3 secondes après le retour.
+		player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
+		if (elapsed % 20 == 0) {
+			long seconds = (OUTSIDE_TICKS - elapsed) / 20;
+			player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 25, 5));
+			player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("mcextended.event.defi.outside")));
+			player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(Long.toString(seconds)).withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1.0F, seconds <= 3 ? 1.6F : 1.0F);
+		}
+	}
+
+	private void clearCountdown(ServerPlayer player) {
+		outsideSince = -1;
+		player.connection.send(new ClientboundClearTitlesPacket(true));
+	}
+
 	private void endOfWave(ServerPlayer player, long time) {
 		ItemStack prize = prizeFor(wave);
-		loot.add(prize);
+		prizes.add(prize);
 		if (wave >= WAVES) {
 			finish(true);
 			return;
@@ -324,7 +374,7 @@ public class ChallengeEvent extends WorldEvent {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
-	/** Clic droit avec la cloche pendant le défi : on part avec le butin, mais seulement entre deux vagues. */
+	/** Clic droit sur la cloche posée au centre : on part avec le butin, mais seulement entre deux vagues. */
 	public boolean tryCashOut(ServerPlayer player) {
 		if (isFinished() || !player.getUUID().equals(playerId)) {
 			return false;
@@ -345,8 +395,33 @@ public class ChallengeEvent extends WorldEvent {
 		return wave;
 	}
 
-	public List<ItemStack> loot() {
-		return List.copyOf(loot);
+	/** L'équipement gagné en tenant les vagues. */
+	public List<ItemStack> prizes() {
+		return List.copyOf(prizes);
+	}
+
+	/** Tout ce que les monstres du défi ont lâché. */
+	public List<ItemStack> mobLoot() {
+		return List.copyOf(mobLoot);
+	}
+
+	/** Nombre total d'objets dans le butin. */
+	public int lootCount() {
+		return prizes.stream().mapToInt(ItemStack::getCount).sum() + mobLoot.stream().mapToInt(ItemStack::getCount).sum();
+	}
+
+	/** Vrai pendant le compte à rebours hors de la zone. */
+	public boolean isOutside() {
+		return outsideSince >= 0;
+	}
+
+	/** La zone où cliquer pour partir avec le butin, à l'endroit de la cloche. */
+	public Entity bellButton() {
+		return zone.button();
+	}
+
+	public Entity bellDisplay() {
+		return zone.display();
 	}
 
 	public BlockPos center() {
@@ -503,10 +578,54 @@ public class ChallengeEvent extends WorldEvent {
 		return EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, 1 + random.nextInt(max)));
 	}
 
+	public static void register() {
+		ChallengeZone.register();
+	}
+
+	/** Vrai pour un monstre de défi : il disparaît avec le défi, il ne doit donc rien voler à un joueur. */
+	public static boolean isChallengeMob(Entity entity) {
+		return ChallengeZone.isChallengeEntity(entity);
+	}
+
+	/** Un monstre appelé en renfort par un monstre du défi en fait partie aussi. */
+	public static void joinChallenge(Entity summoner, Entity summoned) {
+		ChallengeZone.join(summoner, summoned);
+	}
+
+	/** Un monstre lâche un objet en mourant : s'il est du défi, l'objet va dans le butin (renvoie vrai) au lieu de tomber. */
+	public static boolean takeDrop(Entity entity, ItemStack stack) {
+		if (stack.isEmpty() || !(entity instanceof Mob mob) || !mob.isDeadOrDying()) {
+			return false;
+		}
+		ChallengeEvent challenge = ChallengeZone.challengeOf(mob);
+		if (challenge == null || challenge.isFinished()) {
+			return false;
+		}
+		challenge.addMobLoot(stack.copy());
+		return true;
+	}
+
+	private void addMobLoot(ItemStack stack) {
+		for (ItemStack existing : mobLoot) {
+			if (ItemStack.isSameItemSameComponents(existing, stack)) {
+				int moved = Math.min(stack.getCount(), existing.getMaxStackSize() - existing.getCount());
+				existing.grow(moved);
+				stack.shrink(moved);
+				if (stack.isEmpty()) {
+					return;
+				}
+			}
+		}
+		mobLoot.add(stack);
+	}
+
 	/** Victoire ou départ entre deux vagues : tout le butin gagné va dans l'inventaire (au sol s'il est plein). */
 	@Override
 	protected void reward(ServerPlayer player) {
-		for (ItemStack stack : loot) {
+		for (ItemStack stack : prizes) {
+			player.getInventory().placeItemBackInInventory(stack.copy());
+		}
+		for (ItemStack stack : mobLoot) {
 			player.getInventory().placeItemBackInInventory(stack.copy());
 		}
 	}
@@ -519,9 +638,9 @@ public class ChallengeEvent extends WorldEvent {
 	protected Component barTitle() {
 		if (pauseEnd >= 0) {
 			long seconds = Math.max(0, (pauseEnd - level.getGameTime()) / 20);
-			return Component.translatable("mcextended.event.defi.bar_pause", wave + 1, WAVES, seconds, loot.size());
+			return Component.translatable("mcextended.event.defi.bar_pause", wave + 1, WAVES, seconds, lootCount());
 		}
-		return Component.translatable("mcextended.event.defi.bar", wave, WAVES, aliveCount(), waveTotal);
+		return Component.translatable("mcextended.event.defi.bar", wave, WAVES, aliveCount(), waveTotal, lootCount());
 	}
 
 	@Override
@@ -539,6 +658,15 @@ public class ChallengeEvent extends WorldEvent {
 
 	@Override
 	protected void cleanup() {
+		if (zone == null) {
+			return;
+		}
+		ServerPlayer player = player();
+		if (player != null && outsideSince >= 0) {
+			clearCountdown(player);
+		}
+		// Défi perdu (fuite, mort, arrêt du jeu…) : les monstres disparaissent. Gagné : les derniers redeviennent normaux.
+		zone.close(!won());
 		super.cleanup();
 		// Les piliers des monstres disparaissent.
 		for (BlockPos pos : pillars) {
@@ -547,12 +675,5 @@ public class ChallengeEvent extends WorldEvent {
 			}
 		}
 		pillars.clear();
-		// La cloche s'use à la fin de chaque défi : elle se casse au bout de 2.
-		// (Pas terminé = le défi n'a pas pu démarrer : la cloche ne s'use pas.)
-		// (Aussi quand on meurt : sinon on pourrait retenter sans rien perdre.)
-		ServerPlayer player = player();
-		if (isFinished() && player != null) {
-			ChallengeBell.wearOut(player, kind);
-		}
 	}
 }

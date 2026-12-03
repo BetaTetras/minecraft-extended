@@ -47,3 +47,11 @@ Supprime l'ancienne version de `minecraft-extended-*.jar` avant de copier la nou
 
 Une branche par fonctionnalité ; fusion dans `main` et envoi sur GitHub (`origin`) uniquement quand
 l'auteur le demande. Commits en français.
+
+## Économiser le contexte
+
+- Filtre toujours les sorties de commandes : `./gradlew build -q 2>&1 | tail -30`, `javap ... | grep <nom>`.
+  Ne lis jamais un log entier, uniquement le grep indiqué plus bas.
+- Ne lis pas README.md, CHANGELOG.md ou decisions.md en entier : cherche avec Grep puis lis seulement
+  la section utile.
+- Un fil = une fonctionnalité. Quand c'est terminé et committé, on repart sur un nouveau fil.

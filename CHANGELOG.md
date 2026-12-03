@@ -2,11 +2,20 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
-## 0.25.0 — Plus de messages dans le chat
+## 0.27.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.
 - **Plus de petits textes au-dessus de la barre d'objets** pour les enchantements (Envol, Méga saut, Second souffle, Nyctalope) ni pour les élites (évolution, élite proche). Envol prêt : un petit son à la place.
 - **Un son adapté à la place des messages** : les élites qui croquent le filon (Festin), un carillon pour la pluie d'étoiles filantes, un nid d'infestation qui meurt, le bouclier du porte-étendard qui se brise, une balise qui s'éteint quand un événement est raté, la longue-vue quand on allume ou éteint Nyctalope, une note quand Envol est prêt. Les autres événements avaient déjà le leur (cor de raid, rugissement, portail…).
 - Restent : les messages de la marmite et de l'orbe d'âme (informations utiles) et les retours des commandes.
+
+## 0.26.1 — Nouvelles textures des cloches
+- Nouvelles textures des cloches de défi : cuivre oxydé (Overworld), pierre noire et or (Nether), obsidienne violette et pourpre (End).
+
+## 0.26.0 — Zone de défi visible
+- **Cercle de particules** autour de la zone du défi (32 blocs), de la couleur de la cloche. En sortir donne l'Assombrissement et un **compte à rebours de 10 s** ; à 0, les monstres et le butin disparaissent.
+- **La cloche flotte au centre** et tourne sur elle-même pendant le défi. Clic droit dessus entre deux vagues pour partir avec le butin.
+- **Tout ce que lâchent les monstres** du défi va dans le butin, donné à la fin.
+- **Les cloches sont à usage unique** (au lieu de 2 utilisations) : à la fin du défi, gagné ou perdu, la cloche **éclate comme un œil de l'Ender**.
 
 ## 0.24.0 — Cloches de défi
 - **3 cloches de défi**, une par monde : Overworld (donjons, puits de mine, avant-postes), Nether (forteresses, bastions), End (cités de l'End). 10 % par coffre, 2 utilisations chacune, et elles ne sonnent que dans leur monde.
