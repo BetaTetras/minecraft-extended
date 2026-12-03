@@ -15,6 +15,7 @@
 		"LivingEntityMixin",
 		"MobAccessor",
 		"MobMixin",
+		"NaturalSpawnerMixin",
 		"ProjectileMixin",
 		"ServerPlayerGameModeMixin",
 		"ThrownTridentMixin"

@@ -2,6 +2,24 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.22.0 — Marmite et soupes
+- **Marmite** : un chaudron d'eau plein qui reçoit un aliment devient une marmite ; avec une source de chaleur dessous (feu de camp allumé, feu, bloc de magma, lave), la soupe cuit **30 s** après le dernier ingrédient, puis se sert au bol (3 bols).
+- **Soupe libre** : 1 à 5 ingrédients consommables (plus sucre, œufs, champignons…), nourriture et saturation additionnées (viande crue comptée cuite), +10 % par ingrédient différent, partagées en 3 bols. 4 niveaux avec leur texture : Bouillon clair, Soupe, Soupe épaisse, Potée copieuse.
+- **Un seul mauvais ingrédient** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : ragoût suspect à effet négatif au hasard.
+- **6 recettes secrètes** de l'auteur, avec leurs effets : soupe de mami, de viande, de poisson, sucrée, dorée, terremerair.
+
+## 0.21.0 — Orbe d'âme
+- **Orbe d'âme** : clic droit sur un mob paisible pour le garder dedans, clic droit sur un bloc pour le relâcher. Il garde toutes ses données (vie, nom, échanges des villageois…).
+- Un seul mob à la fois ; ni monstres, ni mobs en colère, ni boss. L'orbe se brise après 8 mobs relâchés.
+- Recette : 4 éclats d'améthyste, 3 verres, 1 perle de l'Ender, 1 sable des âmes.
+
+## 0.20.0 — Lances, flèches en matériaux et lanterne d'étoile
+- **Lanterne d'étoile** : éclaire au maximum et empêche les monstres d'apparaître tout seuls à 64 blocs autour (toute la hauteur). Recette : 4 lingots d'astérite, 4 verres, 1 étoile du Nether. Les cages et les événements du mod marchent toujours.
+- **Lances en rubis et en astérite** : comme les lances de la 1.21.11. Rubis : fabriquée avec 1 rubis, la plus rapide. Astérite : améliorée depuis la lance en diamant.
+- **Pépites** de diamant, de rubis, de netherite et d'astérite (1 gemme ou 1 lingot = 9 pépites ; seules la netherite et l'astérite se recomposent).
+- **Flèches en 7 matériaux** : 1 pépite = 2 pointes ; pointe + bâton + plume = 2 flèches. Cuivre : foudre pendant l'orage ; fer : traverse les boucliers ; or : double expérience ; diamant : ignore la moitié de l'armure ; rubis : gros dégâts mais se brise ; netherite : met le feu ; astérite : assomme. Les flèches en netherite et en astérite laissent une traînée en vol.
+- Textures : nouveau **minerai d'astérite** (éclats de métal dans la roche météorique, dessus différent), lingot et fragments d'astérite plus bleutés, pépites dessinées pour le mod.
+
 ## 0.19.0 — Pluie de météorites et astérite
 - **Pluie d'étoiles filantes** : 10 % des nuits claires, des étoiles filantes toute la nuit. Pas un combat : elle ne bloque pas les autres événements.
 - **Météorite** : une pluie sur 4, une boule de feu s'écrase à 40-80 blocs du joueur. Explosion, puis une boule de roche météorique d'environ 9 blocs à moitié enfoncée, avec une colonne de fumée jusqu'à l'aube. Une sur 3 est vide ; les autres cachent 2 à 4 minerais d'astérite au cœur.

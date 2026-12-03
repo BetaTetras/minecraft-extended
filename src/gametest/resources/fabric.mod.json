@@ -11,7 +11,10 @@
 			"com.mcextended.test.RubyClientGameTest",
 			"com.mcextended.test.EnchantClientGameTest",
 			"com.mcextended.test.BossClientGameTest",
-			"com.mcextended.test.MeteorClientGameTest"
+			"com.mcextended.test.MeteorClientGameTest",
+			"com.mcextended.test.ArsenalClientGameTest",
+			"com.mcextended.test.CaptureClientGameTest",
+			"com.mcextended.test.CookingClientGameTest"
 		]
 	},
 	"depends": {

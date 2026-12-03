@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "cooked=false,level=1,quality=0": {
+      "model": "mcextended:block/soup_cauldron_raw_level1"
+    },
+    "cooked=false,level=1,quality=1": {
+      "model": "mcextended:block/soup_cauldron_raw_level1"
+    },
+    "cooked=false,level=1,quality=2": {
+      "model": "mcextended:block/soup_cauldron_raw_level1"
+    },
+    "cooked=false,level=1,quality=3": {
+      "model": "mcextended:block/soup_cauldron_raw_level1"
+    },
+    "cooked=false,level=2,quality=0": {
+      "model": "mcextended:block/soup_cauldron_raw_level2"
+    },
+    "cooked=false,level=2,quality=1": {
+      "model": "mcextended:block/soup_cauldron_raw_level2"
+    },
+    "cooked=false,level=2,quality=2": {
+      "model": "mcextended:block/soup_cauldron_raw_level2"
+    },
+    "cooked=false,level=2,quality=3": {
+      "model": "mcextended:block/soup_cauldron_raw_level2"
+    },
+    "cooked=false,level=3,quality=0": {
+      "model": "mcextended:block/soup_cauldron_raw_full"
+    },
+    "cooked=false,level=3,quality=1": {
+      "model": "mcextended:block/soup_cauldron_raw_full"
+    },
+    "cooked=false,level=3,quality=2": {
+      "model": "mcextended:block/soup_cauldron_raw_full"
+    },
+    "cooked=false,level=3,quality=3": {
+      "model": "mcextended:block/soup_cauldron_raw_full"
+    },
+    "cooked=true,level=1,quality=0": {
+      "model": "mcextended:block/soup_cauldron_clear_broth_level1"
+    },
+    "cooked=true,level=1,quality=1": {
+      "model": "mcextended:block/soup_cauldron_soup_level1"
+    },
+    "cooked=true,level=1,quality=2": {
+      "model": "mcextended:block/soup_cauldron_thick_soup_level1"
+    },
+    "cooked=true,level=1,quality=3": {
+      "model": "mcextended:block/soup_cauldron_hearty_stew_level1"
+    },
+    "cooked=true,level=2,quality=0": {
+      "model": "mcextended:block/soup_cauldron_clear_broth_level2"
+    },
+    "cooked=true,level=2,quality=1": {
+      "model": "mcextended:block/soup_cauldron_soup_level2"
+    },
+    "cooked=true,level=2,quality=2": {
+      "model": "mcextended:block/soup_cauldron_thick_soup_level2"
+    },
+    "cooked=true,level=2,quality=3": {
+      "model": "mcextended:block/soup_cauldron_hearty_stew_level2"
+    },
+    "cooked=true,level=3,quality=0": {
+      "model": "mcextended:block/soup_cauldron_clear_broth_full"
+    },
+    "cooked=true,level=3,quality=1": {
+      "model": "mcextended:block/soup_cauldron_soup_full"
+    },
+    "cooked=true,level=3,quality=2": {
+      "model": "mcextended:block/soup_cauldron_thick_soup_full"
+    },
+    "cooked=true,level=3,quality=3": {
+      "model": "mcextended:block/soup_cauldron_hearty_stew_full"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": {
+    "layer0": "mcextended:item/asterite_spear_in_hand"
+  }
+}

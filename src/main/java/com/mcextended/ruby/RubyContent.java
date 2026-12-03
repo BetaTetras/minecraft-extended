@@ -93,6 +93,10 @@ public final class RubyContent {
 	public static final Item RUBY_SHOVEL = item("ruby_shovel", properties -> new ShovelItem(TOOL_MATERIAL, 1.5F, -3.0F, properties), new Item.Properties());
 	public static final Item RUBY_HOE = item("ruby_hoe", properties -> new HoeItem(TOOL_MATERIAL, -3.5F, 0.0F, properties), new Item.Properties());
 
+	/** Lance (comme celles de la 1.21.11). Diamant : 1,05 / ×1,075 ; netherite : 1,15 / ×1,2. Le rubis frappe plus vite. */
+	public static final Item RUBY_SPEAR = item("ruby_spear", Item::new,
+			new Item.Properties().spear(TOOL_MATERIAL, 0.95F, 1.1F, 0.45F, 2.75F, 7.25F, 6.0F, 5.1F, 9.5F, 4.6F));
+
 	public static final Item RUBY_HELMET = item("ruby_helmet", Item::new, armor(ArmorType.HELMET));
 	public static final Item RUBY_CHESTPLATE = item("ruby_chestplate", Item::new, armor(ArmorType.CHESTPLATE));
 	public static final Item RUBY_LEGGINGS = item("ruby_leggings", Item::new, armor(ArmorType.LEGGINGS));
@@ -118,6 +122,7 @@ public final class RubyContent {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
 			entries.addAfter(Items.DIAMOND_SWORD, RUBY_SWORD);
 			entries.addAfter(Items.DIAMOND_AXE, RUBY_AXE);
+			entries.addAfter(Items.DIAMOND_SPEAR, RUBY_SPEAR);
 			entries.addAfter(Items.DIAMOND_BOOTS, RUBY_HELMET, RUBY_CHESTPLATE, RUBY_LEGGINGS, RUBY_BOOTS);
 		});
 	}

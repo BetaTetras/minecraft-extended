@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:glass",
+    "E": "minecraft:ender_pearl",
+    "S": "minecraft:soul_sand"
+  },
+  "pattern": [
+    "AGA",
+    "GEG",
+    "ASA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcextended:soul_orb"
+  }
+}

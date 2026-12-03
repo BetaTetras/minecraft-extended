@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.19.0 : pluie de météorites et équipement en astérite** (en plus du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.22.0 : marmite et soupes** (en plus de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -294,6 +294,108 @@ jusqu'à l'aube).
 ni de boules de feu, et on ne prend pas feu. **Le casque seul** permet de voir clair sous la lave
 (comme un spectateur), sans protéger de la chaleur.
 
+### Lanterne d'étoile
+
+Une lanterne (posée ou suspendue) qui éclaire au maximum (15) et **empêche les monstres d'apparaître tout seuls
+dans un rayon de 64 blocs** à l'horizontale, sur toute la hauteur du monde. Les monstres qui arrivent à pied,
+les cages à monstres, les patrouilles et les événements du mod (hordes, siège, lune de sang…) ne sont pas bloqués.
+
+Recette (chère : 16 fragments d'astérite et une étoile du Nether) :
+
+```
+Lingot d'astérite | Verre             | Lingot d'astérite
+Verre             | Étoile du Nether  | Verre
+Lingot d'astérite | Verre             | Lingot d'astérite
+```
+
+## Orbe d'âme
+
+Un objet pour **transporter un mob** : clic droit sur lui pour le garder dans l'orbe, clic droit sur un bloc pour le
+relâcher. Il garde toutes ses données : vie, nom, métier et échanges des villageois, propriétaire, inventaire…
+
+- **Un seul mob à la fois**, et seulement un mob paisible, ou neutre s'il n'est pas en colère (loup, abeille, golem…).
+  Impossible avec les monstres (Enderman et araignées compris), les boss, les élites et l'animal apprivoisé d'un autre joueur.
+- **Fragile** : elle se brise après 8 mobs relâchés (jamais avec un mob dedans). Vide, deux orbes abîmées se réparent ensemble.
+- Un villageois capturé quitte son lit et son poste de travail, mais **son métier et ses échanges sont fixés**.
+
+```
+Éclat d'améthyste | Verre             | Éclat d'améthyste
+Verre             | Perle de l'Ender  | Verre
+Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
+```
+
+## Marmite et soupes
+
+Un **chaudron d'eau plein** devient une **marmite** dès qu'on y met un ingrédient (clic droit, 1 à 5 au choix). Avec une
+source de chaleur juste en dessous (feu de camp allumé, feu, bloc de magma ou lave), la soupe cuit **30 s après le dernier
+ingrédient**, puis se sert avec un bol (**3 bols** par marmite). Sans chaleur, rien ne cuit.
+
+- **Ingrédients** : tout ce qui se consomme (nourriture, potions, lait, miel…) plus le sucre, les œufs, le cacao, le blé,
+  la citrouille, les champignons, la verrue du Nether, le varech et le rayon de miel. Une fiole ou un bol est rendu.
+- **Soupe libre** : la nourriture et la saturation des ingrédients s'additionnent (une viande crue compte comme cuite),
+  avec **+10 % par ingrédient différent**, puis sont partagées en 3 bols (20 au plus par bol).
+- **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : un seul suffit
+  pour que chaque bol soit un **ragoût suspect** avec un effet négatif au hasard (poison, faiblesse, cécité, nausée,
+  faim ou wither).
+
+| Soupe | Nourriture par bol |
+|---|---|
+| Bouillon clair | 1 à 4 |
+| Soupe | 5 à 8 |
+| Soupe épaisse | 9 à 12 |
+| Potée copieuse | 13 et plus |
+
+### Recettes secrètes
+
+Les 5 ingrédients exacts, dans n'importe quel ordre. La soupe nourrit comme une soupe libre et donne ses effets.
+
+| Soupe | Ingrédients | Effets |
+|---|---|---|
+| Soupe de mami | carotte, 2 pommes de terre, 2 bœufs crus | Régénération I (30 s) |
+| Soupe de viande | bœuf, porc, mouton, 2 poulets (crus) | Force I (3 min) |
+| Soupe de poisson | carotte, pomme de terre, betterave, 2 morues crues | Respiration aquatique (5 min), Grâce du dauphin (1 min) |
+| Soupe sucrée | sucre, œuf, pomme, baies sucrées, baies lumineuses | Rapidité I (3 min) |
+| Soupe dorée | carotte dorée, pomme dorée, fiole de miel, tranche de pastèque scintillante, œuf bleu | Régénération II (10 s), Absorption II (2 min) |
+| Soupe terremerair | poulet, saumon, bœuf (crus), pomme de terre, carotte | Rapidité I, Grâce du dauphin, Chute lente (2 min) |
+
+## Lances, pépites et flèches
+
+### Lances en rubis et en astérite
+
+Elles marchent comme les lances de la 1.21.11 (coup d'estoc, charge en courant) et acceptent les mêmes
+enchantements (Fente, Lancée…).
+
+| | Diamant | **Rubis** | **Astérite** | Netherite |
+|---|---|---|---|---|
+| Fabrication | 1 diamant + 2 bâtons | **1 rubis + 2 bâtons** | **lance en diamant + modèle + 1 lingot (table de forge)** | lance en diamant + modèle + 1 lingot |
+| Dégâts de base | 3 | **3,5** | **5** | 4 |
+| Durée d'un coup (s) | 1,05 | **0,95** (la plus rapide) | **1,1** | 1,15 |
+| Multiplicateur de la charge | ×1,075 | **×1,1** | **×1,15** | ×1,2 |
+| Durabilité | 1561 | **1800** | **2500** | 2031 |
+
+### Pépites
+
+**Pépites de diamant, de rubis, de netherite et d'astérite** : 1 gemme ou 1 lingot = 9 pépites. On peut refaire un
+lingot de netherite ou d'astérite avec 9 pépites, mais **pas un diamant ni un rubis** (on ne recolle pas des éclats
+de gemme). Le cuivre, le fer et l'or ont déjà les leurs.
+
+### Flèches en matériaux
+
+- **1 pépite → 2 pointes de flèche** de ce matériau.
+- **Pointe + bâton + plume** (en colonne, comme le silex) → **2 flèches**.
+- Elles se tirent à l'arc, à l'arbalète et au distributeur. Infinité ne marche pas avec elles (seulement avec les
+  flèches normales).
+
+| Flèche | Dégâts de base (normale : 2) | Effet |
+|---|---|---|
+| Cuivre | 3 | Pendant un orage, **50 %** de chance que la foudre tombe sur la cible (à ciel ouvert) |
+| Fer | 3 | **Passe à travers les boucliers** |
+| Or | 2 | Les créatures tuées lâchent **deux fois plus d'expérience** |
+| Diamant | 2 | **Ignore la moitié de l'armure** de la cible |
+| Rubis | 4 | Beaucoup plus de dégâts, mais **se brise toujours** à l'impact (rien à ramasser) |
+| Netherite | 2 | Ne brûle pas ; **met le feu** à la cible (5 s). Traînée de flammes en vol |
+| Astérite | 2 | Ne brûle pas ; **assomme** la cible 1,5 s (0,75 s pour un boss), comme Parade. Traînée d'étoile en vol |
+
 ## Événements aléatoires
 
 À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
@@ -412,6 +514,8 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/event/EventManager.java` : chances des événements (`COMMON_CHANCE`, `RARE_CHANCE`…) ;
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/java/com/mcextended/meteor/MeteorContent.java` : stats de l'astérite et chance du modèle dans l'End ; `MeteorFall.java` : explosion, taille de la boule, minerais, chance d'être vide, distance de chute ; `event/MeteorShowerEvent.java` : chance de pluie et de météorite ;
+- `src/main/java/com/mcextended/arrow/ArrowMaterial.java` : dégâts de base des flèches ; `MaterialArrow.java` : chance de foudre, durée de l'étourdissement, part d'armure ignorée, durée du feu ; `meteor/StarLantern.java` : rayon de la lanterne d'étoile ;
+- `src/main/java/com/mcextended/capture/SoulOrb.java` : nombre d'utilisations de l'orbe d'âme ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
 - `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
 - `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).
@@ -426,8 +530,17 @@ Textures :
 - l'**astérite** est un **alliage** gris anthracite à reflets bleu-violet (formes du diamant, du lingot de fer et des
   débris de netherite repeintes avec une rampe de métal), avec des lignes croisées gravées comme dans le fer
   météorique et quelques points brillants comme des étoiles ; les outils ont un **manche en métal clair** ; le
-  minerai rappelle les débris antiques (bloc de métal brut, pas de la roche). Script : `art/textures/asterite_alloy.py`.
+  lingot et les fragments sont un peu plus bleutés pour ne pas ressembler à la netherite. Script : `art/textures/asterite_alloy.py`.
+  Le **minerai** est la roche météorique avec des éclats de métal incrustés ; son **dessus** montre un gros éclat scié
+  à plat avec le quadrillage du fer météorique (script : `art/textures/asterite_ore.py`).
   La roche météorique et la roche brûlante (animée) viennent de la roche noire et du magma.
+- la **lance en rubis** reprend la lance en diamant recolorée ; la **lance en astérite**, les **pépites d'astérite** et
+  la **lanterne d'étoile** (cadre en astérite, flamme blanc bleuté) passent par le même script d'alliage ;
+  les **pépites** sont dessinées pour le mod (`art/textures/item/*_nugget.sprite.txt`) : éclats tranchants d'une gemme
+  brisée pour le diamant et le rubis, pépites à contour net (comme le fer et l'or) pour la netherite et l'astérite ;
+- les **pointes de flèche** sont dessinées par `art/textures/arrows.py` (seulement la pointe en matériau, arête claire) ;
+  les **flèches** (objet et en vol) sont celles de Minecraft avec la pointe repeinte dans le matériau. En vol, la flèche
+  en netherite laisse des flammes et de la fumée, celle en astérite de la poussière d'étoile bleu-violet.
 
 ## Compiler et tester
 
