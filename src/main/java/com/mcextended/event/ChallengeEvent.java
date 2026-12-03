@@ -55,6 +55,8 @@ public class ChallengeEvent extends WorldEvent {
 	public static final int PAUSE_TICKS = 20 * 20;
 	/** Temps passé bloqué (en mises à jour de 1/2 s) avant qu'un monstre creuse ou monte. */
 	private static final int STUCK_UPDATES = 6;
+	/** Nombre d'endroits essayés pour faire apparaître chaque monstre. */
+	private static final int SPAWN_ATTEMPTS = 10;
 	/** Les blocs plus durs que ça résistent aux monstres (pierre 1,5, planches 2, pierre des abîmes 3, obsidienne 50). */
 	private static final float MAX_BREAKABLE_HARDNESS = 3.0F;
 
@@ -155,15 +157,19 @@ public class ChallengeEvent extends WorldEvent {
 
 	private void spawnMany(ServerPlayer player, EntityType<? extends Mob> type, int count, List<Mob> out) {
 		for (int i = 0; i < count; i++) {
-			// Tout autour de la cloche, pas d'une seule direction.
-			BlockPos pos = EventSpawns.findStandingPos(level, center, 14, 22, random, 12);
-			if (pos == null) {
-				pos = EventSpawns.findStandingPos(level, center, 6, 14, random, 12);
+			Mob mob = null;
+			// L'endroit tiré peut être trop étroit (une araignée contre une pente) : on en essaie d'autres.
+			for (int attempt = 0; attempt < SPAWN_ATTEMPTS && mob == null; attempt++) {
+				// Tout autour de la cloche, pas d'une seule direction.
+				BlockPos pos = EventSpawns.findStandingPos(level, center, 14, 22, random, 12);
+				if (pos == null) {
+					pos = EventSpawns.findStandingPos(level, center, 6, 14, random, 12);
+				}
+				if (pos == null) {
+					break;
+				}
+				mob = EventSpawns.spawn(level, type, pos, player, EntitySpawnReason.TRIGGERED);
 			}
-			if (pos == null) {
-				continue;
-			}
-			Mob mob = EventSpawns.spawn(level, type, pos, player, EntitySpawnReason.TRIGGERED);
 			if (mob != null) {
 				mobs.add(mob);
 				out.add(mob);
@@ -419,8 +425,9 @@ public class ChallengeEvent extends WorldEvent {
 		}
 		pillars.clear();
 		// La cloche s'use à la fin de chaque défi : elle se casse au bout de 2.
+		// (Pas terminé = le défi n'a pas pu démarrer : la cloche ne s'use pas.)
 		ServerPlayer player = player();
-		if (player != null) {
+		if (isFinished() && player != null) {
 			ChallengeBell.wearOut(player);
 		}
 	}

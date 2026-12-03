@@ -32,12 +32,30 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode creative @a");
 			server.runCommand("time set noon");
 			context.waitTicks(10);
+			// En créatif, les objets ne s'usent pas : on garde l'invulnérabilité mais on réactive l'usure de la cloche.
+			server.runOnServer(mc -> player(mc).getAbilities().instabuild = false);
 
+			testPeaceful(context, server);
 			testCashOut(context, server);
 			testAllWaves(context, server);
 			testFlee(context, server);
 			LOGGER.info("[mcextended-test] CLOCHE DE DÉFI : TOUT EST PASSÉ");
 		}
+	}
+
+	/** En Paisible, le défi ne démarre pas et la cloche ne perd pas d'utilisation. */
+	private void testPeaceful(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("difficulty peaceful");
+		server.runOnServer(mc -> {
+			player(mc).getInventory().clearContent();
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ChallengeBell.ITEM));
+			player(mc).getMainHandItem().use(level(mc), player(mc), InteractionHand.MAIN_HAND);
+			check(challenge(mc) == null, "le défi ne doit pas démarrer en Paisible");
+			ItemStack bell = player(mc).getMainHandItem();
+			check(bell.is(ChallengeBell.ITEM) && bell.getDamageValue() == 0, "un défi qui ne démarre pas ne doit pas user la cloche");
+		});
+		server.runCommand("difficulty normal");
+		context.waitTicks(5);
 	}
 
 	/** Vague 1 tenue, puis départ pendant la pause : on garde 1 objet, la cloche perd une utilisation. */
