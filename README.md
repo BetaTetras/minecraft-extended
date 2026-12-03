@@ -428,6 +428,31 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 | **Revanche** | Un ennemi juré qui t'a tué vient te chercher, avec une escorte de son espèce |
 | **Éclipse** | En plein jour, la nuit tombe d'un coup pendant 5 minutes : **chaque monstre qui apparaît est un élite** |
 
+### Le défi de la cloche (lancé par le joueur)
+
+La **cloche de défi** se trouve dans les coffres des **donjons**, des **puits de mine abandonnés** et des
+**avant-postes de pillards** (10 % par coffre). Clic droit : le défi commence à l'endroit où elle a sonné.
+Ce n'est pas un boss : c'est un événement pour le **milieu de partie**, à difficulté **fixe** (il ne dépend
+pas de la menace), qui rapporte de l'**équipement**. La cloche sert **2 fois**, puis se casse.
+
+| Vague | Monstres | Butin si on la tient |
+|---|---|---|
+| 1 | 4 zombies, 4 squelettes | pièce en fer enchantée (niveau 8 à 12) |
+| 2 | 5 zombies, 4 squelettes, 3 araignées ; 1 élite Fer | pièce en fer bien enchantée (20 à 30), ou arc (30 %) |
+| 3 | 5 zombies, 4 squelettes, 6 poissons d'argent ; élites Or et Fer | pièce en diamant enchantée (10 à 15) |
+| 4 | 5 zombies, 4 squelettes, 4 zombies du désert, 5 araignées sauteuses ; élites Or, Fer, Fer | pièce en diamant bien enchantée (25 à 30), ou livre de la table en rubis (30 %) |
+| 5 | 6 zombies, 5 squelettes, 4 vagabonds, 5 araignées ; **chef élite Diamant** et 2 élites Or | pièce d'armure, épée ou hache **en rubis** enchantée (30) |
+
+- Les monstres arrivent **de tous les côtés**, entre 14 et 22 blocs de la cloche.
+- **20 s de pause** entre deux vagues. Pendant la pause, **clic droit avec la cloche** : on s'arrête et on part
+  avec le butin gagné. Pendant une vague, impossible de s'arrêter.
+- Le butin n'est donné qu'à l'arrêt ou après la 5e vague. **Mort** ou **fuite** (plus de **32 blocs** de la
+  cloche, avec un avertissement à 24) : tout le butin est perdu.
+- Un monstre **bloqué** 3 s casse le bloc qui le gêne (blocs tendres seulement : terre, bois, pierre, pierre
+  des abîmes ; jamais l'obsidienne ni un coffre) ou, si tu es au-dessus de lui, **monte sur un pilier** de
+  pierre (les piliers disparaissent à la fin).
+- Commande : `/elite evenement defi` (sans cloche).
+
 ## Boss : le Dévoreur des Profondeurs
 
 Quelque part, très loin sous la couche 0, quelque chose dort enroulé au milieu d'une caverne tapissée de
@@ -502,7 +527,7 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
 - `/elite evoluer` : fait évoluer l'élite le plus proche (16 blocs).
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
-- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
+- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`, `defi`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 

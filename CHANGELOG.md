@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.23.0 — Cloche de défi
+- **Cloche de défi** (donjons, puits de mine, avant-postes de pillards ; 10 % par coffre ; 2 utilisations) : clic droit pour lancer **5 vagues** de plus en plus dures autour de soi, avec des élites et un chef élite Diamant à la fin.
+- Chaque vague tenue ajoute de l'**équipement enchanté** au butin (fer, puis diamant, puis une pièce en rubis). On peut partir avec entre deux vagues (clic droit avec la cloche) ; mourir ou s'éloigner à plus de 32 blocs fait tout perdre.
+- Les monstres du défi cassent les blocs tendres qui les bloquent et montent sur des piliers pour t'atteindre.
+
 ## 0.22.1 — Soupe plus appétissante et chaudron qui bout
 - **Nouvelle texture de la soupe dans la marmite** (4 niveaux) : liquide lisse et plus opaque, reflet, gouttes de gras et morceaux reconnaissables (carotte, pomme de terre, viande, herbes).
 - **Le chaudron bout** quand il est prêt à recevoir des ingrédients (chaudron d'eau plein avec une source de chaleur dessous) : bulles, vapeur et bruit de bulles. La marmite qui cuit bout de la même façon, un peu plus fort qu'avant.
