@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** Clic droit dans son monde : lance le défi ; pendant une pause entre deux vagues, l'arrête en gardant le butin. */
+/** Clic droit dans son monde : lance le défi, et la cloche va se poser au centre de la zone. */
 public class ChallengeBellItem extends Item {
 	private final ChallengeKind kind;
 
@@ -31,11 +31,6 @@ public class ChallengeBellItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 		player.getCooldowns().addCooldown(player.getItemInHand(hand), 20);
-		for (WorldEvent event : EventManager.active()) {
-			if (event instanceof ChallengeEvent challenge && !challenge.isFinished() && challenge.playerId().equals(player.getUUID())) {
-				return challenge.tryCashOut(serverPlayer) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
-			}
-		}
 		if (level.dimension() != kind.dimension()) {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.event.defi.wrong_world." + kind.suffix()), true);
 			return InteractionResult.FAIL;
@@ -44,10 +39,12 @@ public class ChallengeBellItem extends Item {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.event.defi.busy"), true);
 			return InteractionResult.FAIL;
 		}
-		if (EventManager.start(kind.eventId(), serverPlayer, false) == null) {
+		WorldEvent event = EventManager.start(kind.eventId(), serverPlayer, false);
+		if (event == null) {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.command.event.cannot_start.defi"), true);
 			return InteractionResult.FAIL;
 		}
+		((ChallengeEvent) event).placeBell(player.getItemInHand(hand));
 		return InteractionResult.SUCCESS_SERVER;
 	}
 }
