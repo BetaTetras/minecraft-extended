@@ -74,6 +74,9 @@ public class SoupCauldronBlockEntity extends BlockEntity {
 			output.putInt("Nutrition", result.nutrition());
 			output.putFloat("Saturation", result.saturation());
 			output.putInt("Bad", result.bad());
+			if (result.secret() != null) {
+				output.putString("Secret", result.secret().name());
+			}
 		}
 	}
 
@@ -84,6 +87,16 @@ public class SoupCauldronBlockEntity extends BlockEntity {
 		input.read("Ingredients", ItemStack.CODEC.listOf()).ifPresent(ingredients::addAll);
 		cookTime = input.getIntOr("CookTime", 0);
 		int nutrition = input.getIntOr("Nutrition", -1);
-		result = nutrition < 0 ? null : new Soup.Result(nutrition, input.getFloatOr("Saturation", 0.0F), input.getIntOr("Bad", 0));
+		result = nutrition < 0 ? null : new Soup.Result(nutrition, input.getFloatOr("Saturation", 0.0F), input.getIntOr("Bad", 0),
+				secret(input.getStringOr("Secret", "")));
+	}
+
+	private static SecretSoup secret(String name) {
+		for (SecretSoup soup : SecretSoup.values()) {
+			if (soup.name().equals(name)) {
+				return soup;
+			}
+		}
+		return null;
 	}
 }

@@ -1,6 +1,7 @@
 package com.mcextended.test;
 
 import com.mcextended.cooking.CookingContent;
+import com.mcextended.cooking.SecretSoup;
 import com.mcextended.cooking.Soup;
 import com.mcextended.cooking.SoupCauldronBlock;
 import com.mcextended.cooking.SoupCauldronBlockEntity;
@@ -17,7 +18,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,17 +41,19 @@ public class CookingClientGameTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(10);
-			BlockPos[] pots = new BlockPos[3];
+			BlockPos[] pots = new BlockPos[4];
 			server.runOnServer(mc -> {
 				ServerPlayer player = mc.getPlayerList().getPlayers().getFirst();
 				ServerLevel level = (ServerLevel) player.level();
 				BlockPos base = player.blockPosition().offset(2, 3, 0);
 				pots[0] = base; // sur un feu de camp
 				pots[1] = base.offset(0, 0, 3); // sans chaleur
-				pots[2] = base.offset(0, 0, -3); // sur du magma, mauvais ingrédients
+				pots[2] = base.offset(0, 0, -3); // sur du magma, un mauvais ingrédient
+				pots[3] = base.offset(-3, 0, 0); // recette secrète : soupe de mami
 				level.setBlockAndUpdate(pots[0].below(), Blocks.CAMPFIRE.defaultBlockState());
 				level.setBlockAndUpdate(pots[1].below(), Blocks.STONE.defaultBlockState());
 				level.setBlockAndUpdate(pots[2].below(), Blocks.MAGMA_BLOCK.defaultBlockState());
+				level.setBlockAndUpdate(pots[3].below(), Blocks.MAGMA_BLOCK.defaultBlockState());
 				BlockState water = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3);
 				for (BlockPos pot : pots) {
 					level.setBlockAndUpdate(pot, water);
@@ -78,15 +84,26 @@ public class CookingClientGameTest implements FabricClientGameTest {
 
 				// Marmite 2 : un ingrédient, pas de chaleur. Marmite 3 : 2 mauvais ingrédients et une carotte.
 				use(player, level, pots[1], new ItemStack(Items.CARROT));
-				use(player, level, pots[2], new ItemStack(Items.ROTTEN_FLESH));
-				use(player, level, pots[2], new ItemStack(Items.SPIDER_EYE));
 				use(player, level, pots[2], new ItemStack(Items.CARROT));
+				use(player, level, pots[2], new ItemStack(Items.ROTTEN_FLESH));
+				// Soupe de mami, dans le désordre : bœuf, pomme de terre, carotte, bœuf, pomme de terre.
+				for (var item : java.util.List.of(Items.BEEF, Items.POTATO, Items.CARROT, Items.BEEF, Items.POTATO)) {
+					use(player, level, pots[3], new ItemStack(item));
+				}
+				// Les ingrédients qui ne nourrissent pas sont acceptés : sucre, œuf, potion (qui rend sa fiole).
+				ItemStack sugar = new ItemStack(Items.SUGAR);
+				use(player, level, pots[2], sugar);
+				check(sugar.isEmpty(), "le sucre doit être accepté");
+				use(player, level, pots[2], new ItemStack(Items.EGG));
+				use(player, level, pots[2], new ItemStack(Items.POTION));
+				check(player.getMainHandItem().is(Items.GLASS_BOTTLE), "une potion doit rendre sa fiole");
+				check(entity(level, pots[2]).ingredients().size() == 5, "carotte, chair, sucre, œuf et potion doivent être dans la marmite");
 			});
 			context.waitTicks(Soup.COOK_TICKS + 20);
 			server.runOnServer(mc -> {
 				ServerPlayer player = mc.getPlayerList().getPlayers().getFirst();
 				ServerLevel level = (ServerLevel) player.level();
-				check(level.getBlockState(pots[0]).getValue(SoupCauldronBlock.COOKED), "la soupe sur le feu de camp doit être cuite après 10 s");
+				check(level.getBlockState(pots[0]).getValue(SoupCauldronBlock.COOKED), "la soupe sur le feu de camp doit être cuite après 30 s");
 				check(!level.getBlockState(pots[1]).getValue(SoupCauldronBlock.COOKED), "sans chaleur, la soupe ne doit pas cuire");
 				check(entity(level, pots[1]).cookTime() == 0, "sans chaleur, la cuisson ne doit pas avancer");
 
@@ -107,14 +124,22 @@ public class CookingClientGameTest implements FabricClientGameTest {
 					check(i > 1 ? after.getValue(LayeredCauldronBlock.LEVEL) == i - 1 : after.is(Blocks.CAULDRON), "chaque bol doit vider un tiers de la marmite");
 				}
 
-				// Mauvais ingrédients : soupe pauvre et effets.
+				// Un mauvais ingrédient : ragoût suspect à effet négatif.
 				check(level.getBlockState(pots[2]).getValue(SoupCauldronBlock.COOKED), "le magma doit chauffer la marmite");
-				Soup.Result bad = entity(level, pots[2]).result();
-				check(bad.bad() == 2 && bad.nutrition() == 1, "2 mauvais ingrédients : 1 de nourriture attendu, obtenu " + bad.nutrition());
 				use(player, level, pots[2], new ItemStack(Items.BOWL));
 				ItemStack spoiled = player.getMainHandItem();
-				check(spoiled.is(CookingContent.soupItem(Soup.Quality.CLEAR_BROTH)), "une soupe ratée doit être un bouillon clair");
-				check(!spoiled.get(DataComponents.CONSUMABLE).onConsumeEffects().isEmpty(), "une soupe ratée doit donner des effets");
+				check(spoiled.is(Items.SUSPICIOUS_STEW), "une soupe avec un mauvais ingrédient doit être un ragoût suspect");
+				SuspiciousStewEffects effects = spoiled.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
+				check(effects != null && effects.effects().size() == 1
+						&& !effects.effects().getFirst().effect().value().isBeneficial(), "le ragoût suspect doit avoir un effet négatif");
+				// Recette secrète : 3 + 5 + 5 + 8 + 8 = 29, ×1,3 (3 ingrédients différents), ÷3 = 12,6 → 13, et Régénération.
+				check(entity(level, pots[3]).result().secret() == SecretSoup.GRANDMA, "la soupe de mami doit être reconnue");
+				use(player, level, pots[3], new ItemStack(Items.BOWL));
+				ItemStack grandma = player.getMainHandItem();
+				check(grandma.is(CookingContent.secretSoupItem(SecretSoup.GRANDMA)), "le bol doit être une soupe de mami");
+				check(grandma.get(DataComponents.FOOD).nutrition() == 13, "la soupe de mami doit donner 13 de nourriture, obtenu " + grandma.get(DataComponents.FOOD).nutrition());
+				check(grandma.get(DataComponents.CONSUMABLE).onConsumeEffects().getFirst() instanceof ApplyStatusEffectsConsumeEffect apply
+						&& apply.effects().getFirst().getEffect().equals(MobEffects.REGENERATION), "la soupe de mami doit donner Régénération");
 				LOGGER.info("[mcextended-test] MARMITE : TOUT EST PASSÉ");
 			});
 		}

@@ -1,4 +1,5 @@
 # soup_surface (soupe vue de dessus dans la marmite)
+# Pixels 1, 2 et 3 rendus à 190/255 d'opacité (soupe un peu transparente, comme l'eau)
 palette
 1  #F2AE5C
 2  #DE8530

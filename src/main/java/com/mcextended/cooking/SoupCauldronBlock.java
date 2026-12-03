@@ -116,7 +116,7 @@ public class SoupCauldronBlock extends LayeredCauldronBlock implements EntityBlo
 				return InteractionResult.FAIL;
 			}
 			if (!level.isClientSide()) {
-				player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, Soup.bowl(entity.result())));
+				player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, Soup.bowl(entity.result(), level.getRandom())));
 				int left = state.getValue(LEVEL) - 1;
 				BlockState next = left == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, left);
 				level.setBlockAndUpdate(pos, next);

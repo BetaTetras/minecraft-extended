@@ -261,5 +261,11 @@
 	"mcextended.soup_cauldron.not_full": "Fill the cauldron with water to make soup",
 	"mcextended.soup_cauldron.full": "The pot is full (5 ingredients)",
 	"mcextended.soup_cauldron.already_cooked": "The soup is ready: serve it with a bowl",
-	"mcextended.soup_cauldron.not_cooked": "The soup isn't cooked yet (it needs heat below)"
+	"mcextended.soup_cauldron.not_cooked": "The soup isn't cooked yet (it needs heat below)",
+	"item.mcextended.grandma_soup": "Grandma's Soup",
+	"item.mcextended.meat_soup": "Meat Soup",
+	"item.mcextended.fish_soup": "Fish Soup",
+	"item.mcextended.sweet_soup": "Sweet Soup",
+	"item.mcextended.golden_soup": "Golden Soup",
+	"item.mcextended.terremerair_soup": "Land-Sea-Air Soup"
 }

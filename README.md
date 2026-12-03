@@ -326,14 +326,17 @@ Verre             | Perle de l'Ender  | Verre
 
 ## Marmite et soupes
 
-Un **chaudron d'eau plein** posé sur une source de chaleur (feu de camp allumé, feu, bloc de magma ou lave) sert de
-**marmite** : clic droit avec 1 à 5 aliments, au choix. La soupe cuit **10 s après le dernier ingrédient**, puis se sert
-avec un bol (**3 bols** par marmite).
+Un **chaudron d'eau plein** devient une **marmite** dès qu'on y met un ingrédient (clic droit, 1 à 5 au choix). Avec une
+source de chaleur juste en dessous (feu de camp allumé, feu, bloc de magma ou lave), la soupe cuit **30 s après le dernier
+ingrédient**, puis se sert avec un bol (**3 bols** par marmite). Sans chaleur, rien ne cuit.
 
+- **Ingrédients** : tout ce qui se consomme (nourriture, potions, lait, miel…) plus le sucre, les œufs, le cacao, le blé,
+  la citrouille, les champignons, la verrue du Nether, le varech et le rayon de miel. Une fiole ou un bol est rendu.
 - **Soupe libre** : la nourriture et la saturation des ingrédients s'additionnent (une viande crue compte comme cuite),
-  avec **+10 % par ingrédient différent**, puis sont partagées en 3 bols.
-- **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : −1 de nourriture
-  et de saturation par bol chacun. 1 donne la nausée, 2 ajoutent le poison, 3 ou plus ajoutent la faim.
+  avec **+10 % par ingrédient différent**, puis sont partagées en 3 bols (20 au plus par bol).
+- **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : un seul suffit
+  pour que chaque bol soit un **ragoût suspect** avec un effet négatif au hasard (poison, faiblesse, cécité, nausée,
+  faim ou wither).
 
 | Soupe | Nourriture par bol |
 |---|---|
@@ -341,6 +344,19 @@ avec un bol (**3 bols** par marmite).
 | Soupe | 5 à 8 |
 | Soupe épaisse | 9 à 12 |
 | Potée copieuse | 13 et plus |
+
+### Recettes secrètes
+
+Les 5 ingrédients exacts, dans n'importe quel ordre. La soupe nourrit comme une soupe libre et donne ses effets.
+
+| Soupe | Ingrédients | Effets |
+|---|---|---|
+| Soupe de mami | carotte, 2 pommes de terre, 2 bœufs crus | Régénération I (30 s) |
+| Soupe de viande | bœuf, porc, mouton, 2 poulets (crus) | Force I (3 min) |
+| Soupe de poisson | carotte, pomme de terre, betterave, 2 morues crues | Respiration aquatique (5 min), Grâce du dauphin (1 min) |
+| Soupe sucrée | sucre, œuf, pomme, baies sucrées, baies lumineuses | Rapidité I (3 min) |
+| Soupe dorée | carotte dorée, pomme dorée, fiole de miel, tranche de pastèque scintillante, œuf bleu | Régénération II (10 s), Absorption II (2 min) |
+| Soupe terremerair | poulet, saumon, bœuf (crus), pomme de terre, carotte | Rapidité I, Grâce du dauphin, Chute lente (2 min) |
 
 ## Lances, pépites et flèches
 

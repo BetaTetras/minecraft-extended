@@ -27,6 +27,8 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
 		BlockRenderLayerMap.putBlock(StarLantern.BLOCK, ChunkSectionLayer.CUTOUT);
+		// Marmite : la soupe est un peu transparente, comme l'eau d'un chaudron.
+		BlockRenderLayerMap.putBlock(CookingContent.SOUP_CAULDRON, ChunkSectionLayer.TRANSLUCENT);
 		// Marmite : l'eau garde la couleur du biome tant que la soupe n'est pas cuite, puis prend sa propre texture.
 		ColorProviderRegistry.BLOCK.register((state, getter, pos, tint) -> !state.getValue(SoupCauldronBlock.COOKED) && getter != null && pos != null
 				? BiomeColors.getAverageWaterColor(getter, pos) : -1, CookingContent.SOUP_CAULDRON);

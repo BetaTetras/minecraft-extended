@@ -1,4 +1,5 @@
 # clear_broth_surface (soupe vue de dessus dans la marmite)
+# Pixels 1, 2 et 3 rendus à 190/255 d'opacité (soupe un peu transparente, comme l'eau)
 palette
 1  #FBE58A
 2  #F0C850
