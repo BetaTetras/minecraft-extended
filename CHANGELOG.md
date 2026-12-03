@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.26.0 — Zone de défi visible
+- **Cercle de particules** autour de la zone du défi (32 blocs), de la couleur de la cloche. En sortir donne l'Assombrissement et un **compte à rebours de 10 s** ; à 0, les monstres et le butin disparaissent.
+- **La cloche flotte au centre** et tourne sur elle-même pendant le défi. Clic droit dessus entre deux vagues pour partir avec le butin.
+- **Tout ce que lâchent les monstres** du défi va dans le butin, donné à la fin.
+- **Les cloches sont à usage unique** (au lieu de 2 utilisations) : à la fin du défi, gagné ou perdu, la cloche **éclate comme un œil de l'Ender**.
+
 ## 0.24.0 — Cloches de défi
 - **3 cloches de défi**, une par monde : Overworld (donjons, puits de mine, avant-postes), Nether (forteresses, bastions), End (cités de l'End). 10 % par coffre, 2 utilisations chacune, et elles ne sonnent que dans leur monde.
 - Clic droit : **5 vagues** de plus en plus dures autour de soi, avec des élites et un chef à la fin. Monstres propres à chaque monde, de plus en plus durs : Overworld < Nether < End.

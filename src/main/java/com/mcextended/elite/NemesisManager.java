@@ -1,6 +1,7 @@
 package com.mcextended.elite;
 
 import com.mcextended.MinecraftExtended;
+import com.mcextended.event.ChallengeEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -99,6 +100,8 @@ public final class NemesisManager {
 
 	private static void onPlayerKilled(ServerPlayer player, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob killer) || killer instanceof Creeper
+				// Un monstre de défi disparaît quand on meurt : il ne doit pas emporter l'inventaire du joueur.
+				|| ChallengeEvent.isChallengeMob(killer)
 				|| !killer.isAlive() || !EliteManager.canBecomeElite(killer)
 				|| !(killer.level() instanceof ServerLevel level)) {
 			return;

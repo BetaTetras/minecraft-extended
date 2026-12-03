@@ -1,6 +1,7 @@
 package com.mcextended.challenge;
 
 import com.mcextended.MinecraftExtended;
+import com.mcextended.event.ChallengeEvent;
 import com.mcextended.event.ChallengeKind;
 import java.util.EnumMap;
 import java.util.Map;
@@ -10,12 +11,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -27,7 +24,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 /**
  * Les 3 cloches de défi (Overworld, Nether, End) : clic droit dans leur monde pour lancer le défi des 5 vagues
- * (voir {@link com.mcextended.event.ChallengeEvent}). Chacune sert 2 fois, puis se casse.
+ * (voir {@link com.mcextended.event.ChallengeEvent}). Usage unique : elle éclate à la fin du défi.
  *
  * <ul>
  *   <li>Overworld : donjons, puits de mine abandonnés, avant-postes de pillards.</li>
@@ -36,8 +33,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
  * </ul>
  */
 public final class ChallengeBell {
-	/** Nombre de défis avant que la cloche se casse. */
-	public static final int USES = 2;
 	/** Chance d'en trouver une dans un coffre. */
 	public static final float CHEST_CHANCE = 0.10F;
 
@@ -63,7 +58,7 @@ public final class ChallengeBell {
 
 	private static Item register(ChallengeKind kind, Rarity rarity) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, MinecraftExtended.id("challenge_bell_" + kind.suffix()));
-		Item.Properties properties = new Item.Properties().durability(USES).rarity(rarity).setId(key);
+		Item.Properties properties = new Item.Properties().stacksTo(1).rarity(rarity).setId(key);
 		if (kind != ChallengeKind.OVERWORLD) {
 			properties.fireResistant();
 		}
@@ -77,6 +72,7 @@ public final class ChallengeBell {
 	}
 
 	public static void register() {
+		ChallengeEvent.register();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.addAfter(Items.GOAT_HORN, OVERWORLD, NETHER, END));
 		LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
 			ChallengeKind kind = CHESTS.get(key);
@@ -86,31 +82,5 @@ public final class ChallengeBell {
 						.add(LootItem.lootTableItem(item(kind))));
 			}
 		});
-	}
-
-	/**
-	 * À la fin d'un défi : la cloche du joueur perd une utilisation (et se casse à la deuxième).
-	 * Si le joueur est mort, elle est peut-être déjà tombée au sol avec le reste : on la cherche autour.
-	 */
-	public static void wearOut(ServerPlayer player, ChallengeKind kind) {
-		Item bell = item(kind);
-		Inventory inventory = player.getInventory();
-		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			ItemStack stack = inventory.getItem(i);
-			if (stack.is(bell)) {
-				stack.hurtAndBreak(1, player.level(), player, item -> { });
-				return;
-			}
-		}
-		for (ItemEntity dropped : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8), e -> e.getItem().is(bell))) {
-			ItemStack stack = dropped.getItem().copy();
-			stack.setDamageValue(stack.getDamageValue() + 1);
-			if (stack.getDamageValue() >= stack.getMaxDamage()) {
-				dropped.discard();
-			} else {
-				dropped.setItem(stack);
-			}
-			return;
-		}
 	}
 }

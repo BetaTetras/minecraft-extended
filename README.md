@@ -433,7 +433,7 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 Il y a **3 cloches de défi**, une par monde. Chacune ne sonne **que dans son monde** : clic droit, et le défi
 commence à l'endroit où elle a sonné. Ce ne sont pas des boss : ce sont des événements à difficulté **fixe**
 (elle ne dépend pas de la menace), de plus en plus durs d'un monde à l'autre (**Overworld < Nether < End**), qui
-rapportent de l'**équipement**. Chaque cloche sert **2 fois**, puis se casse (une mort compte comme une utilisation).
+rapportent de l'**équipement**. Chaque cloche est à **usage unique** : à la fin du défi, elle éclate.
 
 | Cloche | Texture | Où la trouver (10 % par coffre) |
 |---|---|---|
@@ -474,10 +474,20 @@ rapportent de l'**équipement**. Chaque cloche sert **2 fois**, puis se casse (u
 Règles communes :
 
 - Les monstres arrivent **de tous les côtés**, entre 14 et 22 blocs de la cloche.
-- **20 s de pause** entre deux vagues. Pendant la pause, **clic droit avec la cloche** : on s'arrête et on part
-  avec le butin gagné. Pendant une vague, impossible de s'arrêter.
-- Le butin n'est donné qu'à l'arrêt ou après la 5e vague. **Mort** ou **fuite** (plus de **32 blocs** de la
-  cloche, avec un avertissement à 24) : tout le butin est perdu.
+- **La cloche quitte ta main** et flotte au centre de la zone, en tournant sur elle-même. À la
+  fin du défi (victoire, départ avec le butin, fuite, mort ou partie quittée), elle **éclate comme un œil de
+  l'Ender** et ne revient jamais. Si le défi ne peut pas démarrer (Paisible, mauvais monde, autre événement en
+  cours), elle reste dans ta main.
+- **La zone** est un cercle de particules de **32 blocs** de rayon (flammes cyan pour l'Overworld, rouges pour le
+  Nether, violettes pour l'End). Dehors : **Assombrissement** et **compte à rebours de 10 s** ; revenir l'annule.
+  À 0, le défi est perdu.
+- **20 s de pause** entre deux vagues. Pendant la pause, **clic droit sur la cloche posée au centre** : on s'arrête
+  et on part avec le butin gagné. Pendant une vague, impossible de s'arrêter.
+- **Le butin** = l'équipement des vagues **et tout ce que lâchent les monstres** (rien ne tombe au sol ; l'XP reste
+  normale). Il est donné à l'arrêt ou après la 5e vague (aux pieds du joueur si l'inventaire est plein).
+- **Défi perdu** (mort, compte à rebours écoulé, changement de monde ou partie quittée) : les monstres disparaissent
+  et tout le butin est perdu. Un monstre de défi ne devient jamais un ennemi juré : l'inventaire du joueur mort
+  tombe au sol normalement.
 - Un monstre **bloqué** 3 s casse le bloc qui le gêne (blocs tendres seulement : terre, bois, pierre, pierre
   des abîmes, pierre de l'End ; jamais l'obsidienne ni un coffre) ou, si tu es au-dessus de lui, **monte sur un
   pilier** de pierre (les piliers disparaissent à la fin).
