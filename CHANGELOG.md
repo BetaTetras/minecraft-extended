@@ -2,11 +2,21 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
-## 0.23.0 — Plus de messages dans le chat
+## 0.25.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.
 - **Plus de petits textes au-dessus de la barre d'objets** pour les enchantements (Envol, Méga saut, Second souffle, Nyctalope) ni pour les élites (évolution, élite proche). Envol prêt : un petit son à la place.
 - **Un son adapté à la place des messages** : les élites qui croquent le filon (Festin), un carillon pour la pluie d'étoiles filantes, un nid d'infestation qui meurt, le bouclier du porte-étendard qui se brise, une balise qui s'éteint quand un événement est raté, la longue-vue quand on allume ou éteint Nyctalope, une note quand Envol est prêt. Les autres événements avaient déjà le leur (cor de raid, rugissement, portail…).
 - Restent : les messages de la marmite et de l'orbe d'âme (informations utiles) et les retours des commandes.
+
+## 0.24.0 — Cloches de défi
+- **3 cloches de défi**, une par monde : Overworld (donjons, puits de mine, avant-postes), Nether (forteresses, bastions), End (cités de l'End). 10 % par coffre, 2 utilisations chacune, et elles ne sonnent que dans leur monde.
+- Clic droit : **5 vagues** de plus en plus dures autour de soi, avec des élites et un chef à la fin. Monstres propres à chaque monde, de plus en plus durs : Overworld < Nether < End.
+- Chaque vague tenue ajoute de l'**équipement enchanté** au butin ; la dernière donne une pièce en rubis (Overworld), en netherite (Nether) ou en astérite (End). On peut partir avec entre deux vagues ; mourir ou s'éloigner à plus de 32 blocs fait tout perdre.
+- Les monstres du défi cassent les blocs tendres qui les bloquent et montent sur des piliers pour t'atteindre.
+
+## 0.22.1 — Soupe plus appétissante et chaudron qui bout
+- **Nouvelle texture de la soupe dans la marmite** (4 niveaux) : liquide lisse et plus opaque, reflet, gouttes de gras et morceaux reconnaissables (carotte, pomme de terre, viande, herbes).
+- **Le chaudron bout** quand il est prêt à recevoir des ingrédients (chaudron d'eau plein avec une source de chaleur dessous) : bulles, vapeur et bruit de bulles. La marmite qui cuit bout de la même façon, un peu plus fort qu'avant.
 
 ## 0.22.0 — Marmite et soupes
 - **Marmite** : un chaudron d'eau plein qui reçoit un aliment devient une marmite ; avec une source de chaleur dessous (feu de camp allumé, feu, bloc de magma, lave), la soupe cuit **30 s** après le dernier ingrédient, puis se sert au bol (3 bols).

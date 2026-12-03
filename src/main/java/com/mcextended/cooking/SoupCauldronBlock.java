@@ -154,20 +154,47 @@ public class SoupCauldronBlock extends LayeredCauldronBlock implements EntityBlo
 			return;
 		}
 		double surface = pos.getY() + getContentHeight(state);
-		double x = pos.getX() + 0.25 + random.nextDouble() * 0.5;
-		double z = pos.getZ() + 0.25 + random.nextDouble() * 0.5;
 		if (state.getValue(COOKED)) {
 			if (random.nextInt(3) == 0) {
+				double x = pos.getX() + 0.25 + random.nextDouble() * 0.5;
+				double z = pos.getZ() + 0.25 + random.nextDouble() * 0.5;
 				level.addParticle(ParticleTypes.WHITE_SMOKE, x, surface + 0.05, z, 0.0, 0.03, 0.0);
 			}
 		} else {
-			level.addParticle(ParticleTypes.BUBBLE_POP, x, surface + 0.02, z, 0.0, 0.02, 0.0);
-			if (random.nextInt(4) == 0) {
-				level.addParticle(ParticleTypes.WHITE_SMOKE, x, surface + 0.05, z, 0.0, 0.03, 0.0);
-			}
-			if (random.nextInt(8) == 0) {
-				level.playLocalSound(pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.4F, 0.9F + random.nextFloat() * 0.2F, false);
-			}
+			boil(level, pos, surface, random);
+		}
+	}
+
+	/**
+	 * Un chaudron d'eau plein et chauffé, prêt à recevoir des ingrédients : l'eau bout.
+	 * Appelé pour le chaudron d'eau vanilla (voir {@code BlockMixin}).
+	 */
+	public static void animateWaterCauldron(BlockState state, Level level, BlockPos pos, RandomSource random) {
+		if (isReadyToBoil(state, level, pos)) {
+			boil(level, pos, pos.getY() + 15.0 / 16.0, random);
+		}
+	}
+
+	/** Chaudron d'eau plein avec une source de chaleur dessous : prêt à recevoir des ingrédients. */
+	public static boolean isReadyToBoil(BlockState state, Level level, BlockPos pos) {
+		return state.is(Blocks.WATER_CAULDRON) && state.getValue(LEVEL) == MAX_FILL_LEVEL && isHeated(level, pos);
+	}
+
+	/** Bulles qui éclatent à la surface, un peu de vapeur et le bruit des bulles. */
+	private static void boil(Level level, BlockPos pos, double surface, RandomSource random) {
+		int bubbles = 2 + random.nextInt(3);
+		for (int i = 0; i < bubbles; i++) {
+			double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
+			double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
+			level.addParticle(ParticleTypes.BUBBLE_POP, x, surface + 0.02, z, 0.0, 0.04, 0.0);
+		}
+		if (random.nextInt(2) == 0) {
+			double x = pos.getX() + 0.3 + random.nextDouble() * 0.4;
+			double z = pos.getZ() + 0.3 + random.nextDouble() * 0.4;
+			level.addParticle(ParticleTypes.WHITE_SMOKE, x, surface + 0.05, z, 0.0, 0.04, 0.0);
+		}
+		if (random.nextInt(4) == 0) {
+			level.playLocalSound(pos, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.5F, 0.9F + random.nextFloat() * 0.2F, false);
 		}
 	}
 
