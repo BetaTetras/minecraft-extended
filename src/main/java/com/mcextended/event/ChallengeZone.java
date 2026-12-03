@@ -11,11 +11,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -25,7 +28,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -42,8 +44,6 @@ import net.minecraft.world.phys.Vec3;
  */
 final class ChallengeZone {
 	private static final String TAG_PREFIX = "mcextended.challenge.";
-	/** La cloche posée vient d'un joueur (et pas d'une commande) : elle doit lui revenir. */
-	private static final String TAG_OWNED = "mcextended.challenge_bell_owned";
 	/** Distance entre deux points du cercle, en blocs. */
 	private static final double POINT_SPACING = 1.5;
 	/** Jusqu'où chercher le sol, au-dessus et en dessous de la hauteur du centre. */
@@ -112,13 +112,6 @@ final class ChallengeZone {
 		if (entity.isRemoved()) {
 			return;
 		}
-		if (entity instanceof Display.ItemDisplay bell && entity.getTags().contains(TAG_OWNED)) {
-			// Le jeu a planté en plein défi : la cloche n'est pas perdue, elle tombe au sol.
-			ItemStack stack = ChallengeBell.wear(bell.getItemStack());
-			if (!stack.isEmpty()) {
-				dropBell(level, entity.position(), stack);
-			}
-		}
 		vanish(entity);
 	}
 
@@ -184,28 +177,23 @@ final class ChallengeZone {
 	// Cloche et cercle
 	// ------------------------------------------------------------------
 
-	/** Pose la cloche au centre. {@code owned} : elle vient d'un joueur. */
-	void showBell(ItemStack stack, boolean owned) {
-		if (display == null) {
-			display = EntityType.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
-			button = EntityType.INTERACTION.create(level, EntitySpawnReason.TRIGGERED);
-			display.setPos(bellPos.x, bellPos.y, bellPos.z);
-			display.setItemTransform(ItemDisplayContext.FIXED);
-			display.setBrightnessOverride(Brightness.FULL_BRIGHT);
-			display.setPosRotInterpolationDuration(10);
-			display.addTag(tag);
-			button.setPos(bellPos.x, bellPos.y - 0.6, bellPos.z);
-			button.setWidth(1.1F);
-			button.setHeight(1.2F);
-			button.setResponse(true);
-			button.addTag(tag);
-			level.addFreshEntity(display);
-			level.addFreshEntity(button);
-		}
-		display.setItemStack(stack.copy());
-		if (owned) {
-			display.addTag(TAG_OWNED);
-		}
+	/** Fait apparaître la cloche au centre. */
+	void showBell() {
+		display = EntityType.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+		button = EntityType.INTERACTION.create(level, EntitySpawnReason.TRIGGERED);
+		display.setPos(bellPos.x, bellPos.y, bellPos.z);
+		display.setItemStack(new ItemStack(ChallengeBell.item(kind)));
+		display.setItemTransform(ItemDisplayContext.FIXED);
+		display.setBrightnessOverride(Brightness.FULL_BRIGHT);
+		display.setPosRotInterpolationDuration(10);
+		display.addTag(tag);
+		button.setPos(bellPos.x, bellPos.y - 0.6, bellPos.z);
+		button.setWidth(1.1F);
+		button.setHeight(1.2F);
+		button.setResponse(true);
+		button.addTag(tag);
+		level.addFreshEntity(display);
+		level.addFreshEntity(button);
 	}
 
 	/** Appelé toutes les demi-secondes. */
@@ -297,8 +285,11 @@ final class ChallengeZone {
 	// Fin
 	// ------------------------------------------------------------------
 
-	/** Retire la cloche. {@code removeMobs} : les monstres du défi disparaissent aussi, sans butin. */
+	/** La cloche éclate. {@code removeMobs} : les monstres du défi disparaissent aussi, sans butin. */
 	void close(boolean removeMobs) {
+		if (display != null) {
+			shatterBell();
+		}
 		for (Entity entity : members()) {
 			if (removeMobs && entity instanceof Mob mob && !mob.isDeadOrDying()) {
 				level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY(0.5), mob.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
@@ -312,18 +303,12 @@ final class ChallengeZone {
 		LIVE.remove(tag);
 	}
 
-	void dropBell(ItemStack stack) {
-		dropBell(level, bellPos, stack);
-	}
-
-	private static void dropBell(ServerLevel level, Vec3 pos, ItemStack stack) {
-		ItemEntity item = new ItemEntity(level, pos.x, pos.y - 1.0, pos.z, stack, 0.0, 0.1, 0.0);
-		// Elle attend son joueur, même s'il met du temps à revenir.
-		item.setUnlimitedLifetime();
-		level.addFreshEntity(item);
-	}
-
-	Vec3 bellPos() {
-		return bellPos;
+	/** Comme un œil de l'Ender qui se brise : son, éclats de la cloche et particules de sa couleur. */
+	private void shatterBell() {
+		// Assez fort, et visible d'assez loin, pour un joueur qui a fui la zone.
+		level.playSound(null, bellPos.x, bellPos.y, bellPos.z, SoundEvents.ENDER_EYE_DEATH, SoundSource.PLAYERS, 3.0F, 1.0F);
+		ParticleOptions shards = new ItemParticleOption(ParticleTypes.ITEM, display.getItemStack());
+		level.sendParticles(shards, true, false, bellPos.x, bellPos.y, bellPos.z, 24, 0.15, 0.15, 0.15, 0.15);
+		level.sendParticles(particle(), true, false, bellPos.x, bellPos.y, bellPos.z, 30, 0.2, 0.2, 0.2, 0.1);
 	}
 }

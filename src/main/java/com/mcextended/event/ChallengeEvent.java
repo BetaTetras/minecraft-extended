@@ -1,6 +1,5 @@
 package com.mcextended.event;
 
-import com.mcextended.challenge.ChallengeBell;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.meteor.MeteorContent;
@@ -52,6 +51,7 @@ import net.minecraft.world.phys.Vec3;
  *       (clic droit sur la cloche posée au centre) ou après la 5e vague.</li>
  *   <li>La zone est un cercle de particules de 32 blocs de rayon. Dehors : Assombrissement et compte à rebours de
  *       10 secondes. Compte à rebours écoulé ou mort = monstres et butin disparaissent.</li>
+ *   <li>La cloche est à usage unique : quelle que soit la fin du défi, elle éclate comme un œil de l'Ender.</li>
  *   <li>Tout ce que lâchent les monstres va dans le butin du défi, pas au sol.</li>
  *   <li>20 secondes de pause entre les vagues. Les monstres arrivent de tous les côtés ; bloqués, ils cassent les
  *       blocs tendres qui les gênent ou montent sur des piliers de pierre pour t'atteindre.</li>
@@ -82,8 +82,6 @@ public class ChallengeEvent extends WorldEvent {
 	/** Tick où le joueur est sorti de la zone, ou -1 s'il est dedans. */
 	private long outsideSince = -1;
 	private ChallengeZone zone;
-	/** La cloche du joueur, posée au centre pendant le défi (vide si le défi est lancé par commande). */
-	private ItemStack bell = ItemStack.EMPTY;
 	/** L'équipement gagné en tenant les vagues. */
 	private final List<ItemStack> prizes = new ArrayList<>();
 	/** Tout ce que les monstres du défi ont lâché. */
@@ -128,14 +126,8 @@ public class ChallengeEvent extends WorldEvent {
 		if (!startWave(player, 1)) {
 			return false;
 		}
-		zone.showBell(new ItemStack(ChallengeBell.item(kind)), false);
+		zone.showBell();
 		return true;
-	}
-
-	/** La cloche quitte la main du joueur : c'est elle qui flotte au centre, et elle lui revient à la fin. */
-	public void placeBell(ItemStack inHand) {
-		bell = inHand.split(1);
-		zone.showBell(bell, true);
 	}
 
 	// ------------------------------------------------------------------
@@ -686,26 +678,5 @@ public class ChallengeEvent extends WorldEvent {
 			}
 		}
 		pillars.clear();
-		returnBell(player);
-	}
-
-	/**
-	 * La cloche s'use à chaque défi, gagné ou perdu, et se casse au bout de 2. Elle revient dans l'inventaire
-	 * si on gagne ou si on part avec le butin ; sinon elle tombe au centre de la zone.
-	 */
-	private void returnBell(ServerPlayer player) {
-		if (bell.isEmpty()) {
-			return;
-		}
-		ItemStack worn = player != null && player.hasInfiniteMaterials() ? bell : ChallengeBell.wear(bell);
-		bell = ItemStack.EMPTY;
-		if (worn.isEmpty()) {
-			Vec3 pos = zone.bellPos();
-			level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
-		} else if (won() && player != null && player.isAlive()) {
-			player.getInventory().placeItemBackInInventory(worn);
-		} else {
-			zone.dropBell(worn);
-		}
 	}
 }

@@ -13,7 +13,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -25,7 +24,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 /**
  * Les 3 cloches de défi (Overworld, Nether, End) : clic droit dans leur monde pour lancer le défi des 5 vagues
- * (voir {@link com.mcextended.event.ChallengeEvent}). Chacune sert 2 fois, puis se casse.
+ * (voir {@link com.mcextended.event.ChallengeEvent}). Usage unique : elle éclate à la fin du défi.
  *
  * <ul>
  *   <li>Overworld : donjons, puits de mine abandonnés, avant-postes de pillards.</li>
@@ -34,8 +33,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
  * </ul>
  */
 public final class ChallengeBell {
-	/** Nombre de défis avant que la cloche se casse. */
-	public static final int USES = 2;
 	/** Chance d'en trouver une dans un coffre. */
 	public static final float CHEST_CHANCE = 0.10F;
 
@@ -61,7 +58,7 @@ public final class ChallengeBell {
 
 	private static Item register(ChallengeKind kind, Rarity rarity) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, MinecraftExtended.id("challenge_bell_" + kind.suffix()));
-		Item.Properties properties = new Item.Properties().durability(USES).rarity(rarity).setId(key);
+		Item.Properties properties = new Item.Properties().stacksTo(1).rarity(rarity).setId(key);
 		if (kind != ChallengeKind.OVERWORLD) {
 			properties.fireResistant();
 		}
@@ -85,12 +82,5 @@ public final class ChallengeBell {
 						.add(LootItem.lootTableItem(item(kind))));
 			}
 		});
-	}
-
-	/** La cloche après un défi de plus : vide si elle se casse. */
-	public static ItemStack wear(ItemStack bell) {
-		ItemStack worn = bell.copy();
-		worn.setDamageValue(worn.getDamageValue() + 1);
-		return worn.getDamageValue() >= worn.getMaxDamage() ? ItemStack.EMPTY : worn;
 	}
 }

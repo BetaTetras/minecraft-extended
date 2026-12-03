@@ -1,9 +1,7 @@
 package com.mcextended.challenge;
 
-import com.mcextended.event.ChallengeEvent;
 import com.mcextended.event.ChallengeKind;
 import com.mcextended.event.EventManager;
-import com.mcextended.event.WorldEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -39,12 +37,12 @@ public class ChallengeBellItem extends Item {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.event.defi.busy"), true);
 			return InteractionResult.FAIL;
 		}
-		WorldEvent event = EventManager.start(kind.eventId(), serverPlayer, false);
-		if (event == null) {
+		if (EventManager.start(kind.eventId(), serverPlayer, false) == null) {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.command.event.cannot_start.defi"), true);
 			return InteractionResult.FAIL;
 		}
-		((ChallengeEvent) event).placeBell(player.getItemInHand(hand));
+		// Usage unique : la cloche quitte la main, flotte au centre de la zone et éclate à la fin du défi.
+		player.getItemInHand(hand).shrink(1);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 }

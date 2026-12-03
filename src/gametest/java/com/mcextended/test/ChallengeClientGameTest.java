@@ -1,6 +1,7 @@
 package com.mcextended.test;
 
 import com.mcextended.challenge.ChallengeBell;
+import com.mcextended.challenge.ChallengeBellItem;
 import com.mcextended.elite.EliteManager;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.event.ChallengeEvent;
@@ -44,7 +45,7 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode creative @a");
 			server.runCommand("time set noon");
 			context.waitTicks(10);
-			// En créatif, les objets ne s'usent pas : on garde l'invulnérabilité mais on réactive l'usure de la cloche.
+			// Comme en survie (objets consommés), mais on garde l'invulnérabilité.
 			server.runOnServer(mc -> player(mc).getAbilities().instabuild = false);
 
 			testPeaceful(context, server);
@@ -61,7 +62,7 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 		LOGGER.info("[mcextended-test] CLOCHE DE DÉFI : TOUT EST PASSÉ");
 	}
 
-	/** En Paisible, le défi ne démarre pas et la cloche ne perd pas d'utilisation. */
+	/** En Paisible, le défi ne démarre pas et la cloche reste dans la main. */
 	private void testPeaceful(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("difficulty peaceful");
 		server.runOnServer(mc -> {
@@ -69,8 +70,7 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ChallengeBell.OVERWORLD));
 			player(mc).getMainHandItem().use(level(mc), player(mc), InteractionHand.MAIN_HAND);
 			check(challenge(mc) == null, "le défi ne doit pas démarrer en Paisible");
-			ItemStack bell = player(mc).getMainHandItem();
-			check(bell.is(ChallengeBell.OVERWORLD) && bell.getDamageValue() == 0, "un défi qui ne démarre pas ne doit pas user la cloche");
+			check(player(mc).getMainHandItem().is(ChallengeBell.OVERWORLD), "un défi qui ne démarre pas ne doit pas consommer la cloche");
 		});
 		server.runCommand("difficulty normal");
 		context.waitTicks(5);
@@ -133,8 +133,8 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			for (ItemStack stack : expected) {
 				check(player(mc).getInventory().countItem(stack.getItem()) >= stack.getCount(), "butin manquant dans l'inventaire : " + stack);
 			}
-			check(bellDamage(mc) == 1, "la cloche aurait dû revenir avec une utilisation en moins");
 			checkNothingLeft(mc, "départ");
+			checkBellGone(mc, "départ");
 		});
 		reset(context, server);
 	}
@@ -154,19 +154,16 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Les 5 vagues d'une cloche, à sa dernière utilisation : bons monstres et élites, chef du bon rang,
-	 * 5 objets de butin dont la pièce finale du bon matériau, cloche cassée à la fin.
+	 * Les 5 vagues d'une cloche : bons monstres et élites, chef du bon rang,
+	 * 5 objets de butin dont la pièce finale du bon matériau, cloche éclatée à la fin.
 	 */
 	private void testAllWaves(ClientGameTestContext context, TestServerContext server, ChallengeKind kind, int[] expected, int[] expectedElites, EliteRank chief) {
 		String name = kind.suffix();
 		ChallengeEvent[] running = new ChallengeEvent[1];
 		server.runOnServer(mc -> {
 			player(mc).getInventory().clearContent();
-			ItemStack bell = new ItemStack(ChallengeBell.item(kind));
-			bell.setDamageValue(1);
 			// Lancé par commande : on peut tester les cloches du Nether et de l'End sans changer de monde.
 			check(EventManager.start(kind.eventId(), player(mc), true) != null, name + " : le défi n'a pas démarré");
-			challenge(mc).placeBell(bell);
 			running[0] = challenge(mc);
 		});
 		for (int wave = 1; wave <= 5; wave++) {
@@ -198,24 +195,25 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			Item last = prizes.getLast().getItem();
 			check(List.of(ChallengeEvent.finalPrizes(kind)).contains(last), name + " : la vague 5 doit donner la pièce finale de cette cloche");
 			check(player(mc).getInventory().contains(s -> s.is(last)), name + " : la pièce finale aurait dû arriver dans l'inventaire");
-			check(!player(mc).getInventory().contains(s -> s.is(ChallengeBell.item(kind))), name + " : la cloche aurait dû se casser après sa 2e utilisation");
+			checkNothingLeft(mc, name + " : victoire");
+			checkBellGone(mc, name + " : victoire");
 		});
 		reset(context, server);
 	}
 
-	/** Une cloche ne sonne que dans son monde : celle du Nether ne fait rien dans l'Overworld, et ne s'use pas. */
+	/** Une cloche ne sonne que dans son monde : celle du Nether ne fait rien dans l'Overworld, et reste dans la main. */
 	private void testWrongWorld(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(mc -> {
 			player(mc).getInventory().clearContent();
 			player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ChallengeBell.NETHER));
 			player(mc).getMainHandItem().use(level(mc), player(mc), InteractionHand.MAIN_HAND);
 			check(challenge(mc) == null, "la cloche du Nether ne doit pas sonner dans l'Overworld");
-			check(player(mc).getMainHandItem().getDamageValue() == 0, "une cloche qui ne sonne pas ne doit pas s'user");
+			check(player(mc).getMainHandItem().is(ChallengeBell.NETHER), "une cloche qui ne sonne pas doit rester dans la main");
 		});
 		context.waitTicks(5);
 	}
 
-	/** Tué par un monstre du défi : monstres disparus, inventaire au sol (pas volé), cloche usée au centre. */
+	/** Tué par un monstre du défi : monstres disparus, inventaire au sol (pas volé), cloche éclatée. */
 	private void testDeath(ClientGameTestContext context, TestServerContext server) {
 		startWithBell(server);
 		server.runOnServer(mc -> {
@@ -227,7 +225,7 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			checkNothingLeft(mc, "mort");
 			List<ItemEntity> diamonds = level(mc).getEntitiesOfClass(ItemEntity.class, player(mc).getBoundingBox().inflate(16), e -> e.getItem().is(Items.DIAMOND));
 			check(!diamonds.isEmpty(), "mort : l'inventaire du joueur aurait dû tomber au sol");
-			check(groundBellDamage(mc) == 1, "mort : la cloche usée aurait dû tomber au centre");
+			checkBellGone(mc, "mort");
 		});
 	}
 
@@ -263,25 +261,25 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			check(challenge(mc) == null, "après 10 s hors zone, le défi aurait dû être perdu");
 			checkNothingLeft(mc, "fuite");
 			check(player(mc).getInventory().isEmpty(), "après une fuite, aucun butin ne doit être donné");
-			check(groundBellDamage(mc) == 1, "fuite : la cloche usée aurait dû tomber au centre");
+			checkBellGone(mc, "fuite");
 			player(mc).teleportTo(center[0].getX() + 0.5, center[0].getY(), center[0].getZ() + 0.5);
 		});
 		reset(context, server);
 	}
 
-	/** Une cloche laissée par un plantage : retirée, et rendue au sol. */
+	/** Une cloche laissée par un plantage : retirée, sans rien laisser au sol. */
 	private void testStray(ClientGameTestContext context, TestServerContext server) {
-		server.runCommand("execute at @p run summon item_display ~ ~2 ~ {Tags:[\"mcextended.challenge.vieux\",\"mcextended.challenge_bell_owned\"],item:{id:\"mcextended:challenge_bell_overworld\",count:1}}");
+		server.runCommand("execute at @p run summon item_display ~ ~2 ~ {Tags:[\"mcextended.challenge.vieux\"],item:{id:\"mcextended:challenge_bell_overworld\",count:1}}");
 		server.runCommand("execute at @p run summon zombie ~5 ~ ~ {Tags:[\"mcextended.challenge.vieux\"]}");
 		context.waitTicks(5);
 		server.runOnServer(mc -> {
 			checkNothingLeft(mc, "plantage");
-			check(groundBellDamage(mc) == 1 || bellDamage(mc) == 1, "plantage : la cloche aurait dû être rendue");
+			checkBellGone(mc, "plantage");
 		});
 		reset(context, server);
 	}
 
-	/** Quitter le monde en plein défi : au retour, ni cloche flottante ni monstre, et la cloche est au sol. */
+	/** Quitter le monde en plein défi : au retour, ni cloche (flottante, au sol ou dans l'inventaire) ni monstre. */
 	private void testServerStop(ClientGameTestContext context) {
 		TestWorldSave save;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -299,7 +297,7 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			world.getServer().runOnServer(mc -> {
 				checkNothingLeft(mc, "retour dans le monde");
-				check(groundBellDamage(mc) == 1 || bellDamage(mc) == 1, "retour dans le monde : la cloche a été perdue");
+				checkBellGone(mc, "retour dans le monde");
 			});
 		}
 	}
@@ -331,28 +329,16 @@ public class ChallengeClientGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static boolean hasBell(MinecraftServer mc) {
-		return bellDamage(mc) >= 0;
-	}
-
-	/** Usure de la cloche dans l'inventaire, ou -1. */
-	private static int bellDamage(MinecraftServer mc) {
-		for (ItemStack stack : player(mc).getInventory()) {
-			if (stack.is(ChallengeBell.OVERWORLD)) {
-				return stack.getDamageValue();
-			}
-		}
-		return -1;
-	}
-
-	/** Usure de la cloche au sol, ou -1. */
-	private static int groundBellDamage(MinecraftServer mc) {
+	/** La cloche a éclaté : ni dans l'inventaire, ni au sol. */
+	private static void checkBellGone(MinecraftServer mc, String when) {
+		check(!hasBell(mc), when + " : la cloche ne doit pas revenir dans l'inventaire");
 		for (Entity entity : level(mc).getAllEntities()) {
-			if (entity instanceof ItemEntity item && item.getItem().is(ChallengeBell.OVERWORLD)) {
-				return item.getItem().getDamageValue();
-			}
+			check(!(entity instanceof ItemEntity item && item.getItem().getItem() instanceof ChallengeBellItem), when + " : la cloche ne doit pas tomber au sol");
 		}
-		return -1;
+	}
+
+	private static boolean hasBell(MinecraftServer mc) {
+		return player(mc).getInventory().contains(s -> s.getItem() instanceof ChallengeBellItem);
 	}
 
 	private void reset(ClientGameTestContext context, TestServerContext server) {

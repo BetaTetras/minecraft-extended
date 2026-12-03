@@ -433,7 +433,7 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 Il y a **3 cloches de défi**, une par monde. Chacune ne sonne **que dans son monde** : clic droit, et le défi
 commence à l'endroit où elle a sonné. Ce ne sont pas des boss : ce sont des événements à difficulté **fixe**
 (elle ne dépend pas de la menace), de plus en plus durs d'un monde à l'autre (**Overworld < Nether < End**), qui
-rapportent de l'**équipement**. Chaque cloche sert **2 fois**, puis se casse (une mort compte comme une utilisation).
+rapportent de l'**équipement**. Chaque cloche est à **usage unique** : à la fin du défi, elle éclate.
 
 | Cloche | Texture | Où la trouver (10 % par coffre) |
 |---|---|---|
@@ -474,9 +474,10 @@ rapportent de l'**équipement**. Chaque cloche sert **2 fois**, puis se casse (u
 Règles communes :
 
 - Les monstres arrivent **de tous les côtés**, entre 14 et 22 blocs de la cloche.
-- **La cloche quitte ta main** et flotte au centre de la zone, en tournant sur elle-même. Elle revient dans
-  l'inventaire si tu gagnes ou si tu pars avec le butin ; si tu perds, elle tombe au sol au centre. Dans tous les
-  cas elle perd une utilisation.
+- **La cloche quitte ta main** et flotte au centre de la zone, en tournant sur elle-même. À la
+  fin du défi (victoire, départ avec le butin, fuite, mort ou partie quittée), elle **éclate comme un œil de
+  l'Ender** et ne revient jamais. Si le défi ne peut pas démarrer (Paisible, mauvais monde, autre événement en
+  cours), elle reste dans ta main.
 - **La zone** est un cercle de particules de **32 blocs** de rayon (flammes cyan pour l'Overworld, rouges pour le
   Nether, violettes pour l'End). Dehors : **Assombrissement** et **compte à rebours de 10 s** ; revenir l'annule.
   À 0, le défi est perdu.
