@@ -38,7 +38,7 @@ public final class EventManager {
 	private static final long GRACE_DAYS = 2;
 
 	/** Quand un événement peut se déclencher tout seul. */
-	public enum When { NIGHT, NOON, OWN_ROLL }
+	public enum When { NIGHT, NOON, OWN_ROLL, /** Jamais tout seul : lancé par un objet (cloche de défi). */ MANUAL }
 
 	public record Definition(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {
 	}
@@ -62,6 +62,10 @@ public final class EventManager {
 		define("eclipse", EventTier.TRES_RARE, 50, When.NOON, EclipseEvent::new);
 		// Pas un combat : son propre tirage (10 % par nuit claire), voir rollMeteorShower.
 		define("meteorites", EventTier.RARE, 0, When.OWN_ROLL, MeteorShowerEvent::new);
+		// Lancé par le joueur avec la cloche de défi, jamais au hasard.
+		define(ChallengeKind.OVERWORLD.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.OVERWORLD));
+		define(ChallengeKind.NETHER.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.NETHER));
+		define(ChallengeKind.END.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.END));
 	}
 
 	private static void define(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {

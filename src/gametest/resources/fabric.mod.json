@@ -15,7 +15,8 @@
 			"com.mcextended.test.ArsenalClientGameTest",
 			"com.mcextended.test.CaptureClientGameTest",
 			"com.mcextended.test.CookingClientGameTest",
-			"com.mcextended.test.CauldronBoilClientGameTest"
+			"com.mcextended.test.CauldronBoilClientGameTest",
+			"com.mcextended.test.ChallengeClientGameTest"
 		]
 	},
 	"depends": {

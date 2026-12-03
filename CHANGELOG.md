@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.24.0 — Cloches de défi
+- **3 cloches de défi**, une par monde : Overworld (donjons, puits de mine, avant-postes), Nether (forteresses, bastions), End (cités de l'End). 10 % par coffre, 2 utilisations chacune, et elles ne sonnent que dans leur monde.
+- Clic droit : **5 vagues** de plus en plus dures autour de soi, avec des élites et un chef à la fin. Monstres propres à chaque monde, de plus en plus durs : Overworld < Nether < End.
+- Chaque vague tenue ajoute de l'**équipement enchanté** au butin ; la dernière donne une pièce en rubis (Overworld), en netherite (Nether) ou en astérite (End). On peut partir avec entre deux vagues ; mourir ou s'éloigner à plus de 32 blocs fait tout perdre.
+- Les monstres du défi cassent les blocs tendres qui les bloquent et montent sur des piliers pour t'atteindre.
+
 ## 0.22.1 — Soupe plus appétissante et chaudron qui bout
 - **Nouvelle texture de la soupe dans la marmite** (4 niveaux) : liquide lisse et plus opaque, reflet, gouttes de gras et morceaux reconnaissables (carotte, pomme de terre, viande, herbes).
 - **Le chaudron bout** quand il est prêt à recevoir des ingrédients (chaudron d'eau plein avec une source de chaleur dessous) : bulles, vapeur et bruit de bulles. La marmite qui cuit bout de la même façon, un peu plus fort qu'avant.

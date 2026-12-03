@@ -428,6 +428,61 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 | **Revanche** | Un ennemi juré qui t'a tué vient te chercher, avec une escorte de son espèce |
 | **Éclipse** | En plein jour, la nuit tombe d'un coup pendant 5 minutes : **chaque monstre qui apparaît est un élite** |
 
+### Les cloches de défi (lancées par le joueur)
+
+Il y a **3 cloches de défi**, une par monde. Chacune ne sonne **que dans son monde** : clic droit, et le défi
+commence à l'endroit où elle a sonné. Ce ne sont pas des boss : ce sont des événements à difficulté **fixe**
+(elle ne dépend pas de la menace), de plus en plus durs d'un monde à l'autre (**Overworld < Nether < End**), qui
+rapportent de l'**équipement**. Chaque cloche sert **2 fois**, puis se casse (une mort compte comme une utilisation).
+
+| Cloche | Texture | Où la trouver (10 % par coffre) |
+|---|---|---|
+| **Overworld** | vieux bronze vert-de-gris, runes cyan | donjons, puits de mine abandonnés, avant-postes de pillards |
+| **Nether** | fer noirci et rouillé, runes rubis | forteresses, bastions |
+| **End** | pierre sombre taillée, runes violettes | cités de l'End |
+
+**Overworld** (milieu de partie)
+
+| Vague | Monstres | Butin si on la tient |
+|---|---|---|
+| 1 | 4 zombies, 4 squelettes | pièce en fer enchantée (niveau 8 à 12) |
+| 2 | 5 zombies, 4 squelettes, 3 araignées ; 1 élite Fer | pièce en fer bien enchantée (20 à 30), ou arc (30 %) |
+| 3 | 5 zombies, 4 squelettes, 6 poissons d'argent ; élites Or et Fer | pièce en diamant enchantée (10 à 15) |
+| 4 | 5 zombies, 4 squelettes, 4 zombies du désert, 5 araignées sauteuses ; élites Or, Fer, Fer | pièce en diamant bien enchantée (25 à 30), ou livre de la table en rubis (30 %) |
+| 5 | 6 zombies, 5 squelettes, 4 vagabonds, 5 araignées ; **chef élite Diamant** et 2 élites Or | pièce **en rubis** enchantée (30) |
+
+**Nether**
+
+| Vague | Monstres | Butin si on la tient |
+|---|---|---|
+| 1 | 4 squelettes wither, 3 cubes de magma, 3 blazes ; 1 élite Fer | pièce en diamant enchantée (10 à 15) |
+| 2 | 4 squelettes wither, 3 brutes piglins, 3 blazes, 2 cubes de magma ; élites Or et Fer | pièce en diamant bien enchantée (25 à 30), ou arc (30 %) |
+| 3 | 4 squelettes wither, 3 brutes, 3 hoglins, 3 blazes, 2 cubes de magma ; 2 élites Or | pièce en rubis enchantée (20 à 25) |
+| 4 | 5 squelettes wither, 4 brutes, 3 hoglins, 4 blazes, 2 cubes de magma ; élites Diamant, Or, Or | pièce en rubis bien enchantée (30), ou livre de la table en rubis (30 %) |
+| 5 | 6 squelettes wither, 5 brutes, 3 hoglins, 4 blazes, 2 cubes de magma ; **chef élite Netherite** et 2 élites Diamant | pièce **en netherite** enchantée (30) |
+
+**End** (fin de partie)
+
+| Vague | Monstres | Butin si on la tient |
+|---|---|---|
+| 1 | 5 endermen, 5 endermites ; 1 élite Or | pièce en rubis enchantée (20 à 25) |
+| 2 | 6 endermen, 2 shulkers, 4 endermites ; 2 élites Or | pièce en rubis bien enchantée (30), ou livre de la table en rubis (30 %) |
+| 3 | 7 endermen, 4 shulkers, 4 endermites ; élites Diamant et Or | pièce en netherite enchantée (20 à 25) |
+| 4 | 8 endermen, 5 shulkers, 5 endermites ; élites Diamant, Diamant, Or | pièce en netherite bien enchantée (30), ou livre de la table en rubis (30 %) |
+| 5 | 10 endermen, 5 shulkers, 5 endermites ; **chef élite Netherite avec Résistance** et 2 élites Diamant | pièce **en astérite** enchantée (30) |
+
+Règles communes :
+
+- Les monstres arrivent **de tous les côtés**, entre 14 et 22 blocs de la cloche.
+- **20 s de pause** entre deux vagues. Pendant la pause, **clic droit avec la cloche** : on s'arrête et on part
+  avec le butin gagné. Pendant une vague, impossible de s'arrêter.
+- Le butin n'est donné qu'à l'arrêt ou après la 5e vague. **Mort** ou **fuite** (plus de **32 blocs** de la
+  cloche, avec un avertissement à 24) : tout le butin est perdu.
+- Un monstre **bloqué** 3 s casse le bloc qui le gêne (blocs tendres seulement : terre, bois, pierre, pierre
+  des abîmes, pierre de l'End ; jamais l'obsidienne ni un coffre) ou, si tu es au-dessus de lui, **monte sur un
+  pilier** de pierre (les piliers disparaissent à la fin).
+- Commandes : `/elite evenement defi`, `defi_nether`, `defi_end` (sans cloche, et dans n'importe quel monde).
+
 ## Boss : le Dévoreur des Profondeurs
 
 Quelque part, très loin sous la couche 0, quelque chose dort enroulé au milieu d'une caverne tapissée de
@@ -502,7 +557,7 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
 - `/elite evoluer` : fait évoluer l'élite le plus proche (16 blocs).
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
-- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
+- `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`, `defi`, `defi_nether`, `defi_end`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
