@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.21.0 — Orbe d'âme
+- **Orbe d'âme** : clic droit sur un mob paisible pour le garder dedans, clic droit sur un bloc pour le relâcher. Il garde toutes ses données (vie, nom, échanges des villageois…).
+- Un seul mob à la fois ; ni monstres, ni mobs en colère, ni boss. L'orbe se brise après 8 mobs relâchés.
+- Recette : 4 éclats d'améthyste, 3 verres, 1 perle de l'Ender, 1 sable des âmes.
+
 ## 0.20.0 — Lances, flèches en matériaux et lanterne d'étoile
 - **Lanterne d'étoile** : éclaire au maximum et empêche les monstres d'apparaître tout seuls à 64 blocs autour (toute la hauteur). Recette : 4 lingots d'astérite, 4 verres, 1 étoile du Nether. Les cages et les événements du mod marchent toujours.
 - **Lances en rubis et en astérite** : comme les lances de la 1.21.11. Rubis : fabriquée avec 1 rubis, la plus rapide. Astérite : améliorée depuis la lance en diamant.

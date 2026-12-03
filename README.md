@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.20.0 : lances, flèches en matériaux et lanterne d'étoile** (en plus des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.21.0 : orbe d'âme** (en plus des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -308,6 +308,22 @@ Verre             | Étoile du Nether  | Verre
 Lingot d'astérite | Verre             | Lingot d'astérite
 ```
 
+## Orbe d'âme
+
+Un objet pour **transporter un mob** : clic droit sur lui pour le garder dans l'orbe, clic droit sur un bloc pour le
+relâcher. Il garde toutes ses données : vie, nom, métier et échanges des villageois, propriétaire, inventaire…
+
+- **Un seul mob à la fois**, et seulement un mob paisible, ou neutre s'il n'est pas en colère (loup, abeille, golem…).
+  Impossible avec les monstres (Enderman et araignées compris), les boss, les élites et l'animal apprivoisé d'un autre joueur.
+- **Fragile** : elle se brise après 8 mobs relâchés (jamais avec un mob dedans). Vide, deux orbes abîmées se réparent ensemble.
+- Un villageois capturé quitte son lit et son poste de travail, mais **son métier et ses échanges sont fixés**.
+
+```
+Éclat d'améthyste | Verre             | Éclat d'améthyste
+Verre             | Perle de l'Ender  | Verre
+Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
+```
+
 ## Lances, pépites et flèches
 
 ### Lances en rubis et en astérite
@@ -465,6 +481,7 @@ Tous les chiffres sont regroupés dans :
 - `src/main/java/com/mcextended/ruby/RubyContent.java` : stats des outils et de l'armure en rubis ;
 - `src/main/java/com/mcextended/meteor/MeteorContent.java` : stats de l'astérite et chance du modèle dans l'End ; `MeteorFall.java` : explosion, taille de la boule, minerais, chance d'être vide, distance de chute ; `event/MeteorShowerEvent.java` : chance de pluie et de météorite ;
 - `src/main/java/com/mcextended/arrow/ArrowMaterial.java` : dégâts de base des flèches ; `MaterialArrow.java` : chance de foudre, durée de l'étourdissement, part d'armure ignorée, durée du feu ; `meteor/StarLantern.java` : rayon de la lanterne d'étoile ;
+- `src/main/java/com/mcextended/capture/SoulOrb.java` : nombre d'utilisations de l'orbe d'âme ;
 - `src/main/resources/data/mcextended/worldgen/placed_feature/ruby_ore.json` : fréquence du rubis (`"chance": 2` = un essai un chunk sur deux ; mets `1` pour en avoir deux fois plus) ;
 - `src/main/java/com/mcextended/boss/DevourerEntity.java` : combat du Dévoreur (portées, dégâts, durées) ; `DevourerNestPiece.java` : forme et minerais du nid ; `DevourerNestStructure.java` : profondeur du nid (centre entre les couches -48 et -14) ; `DevourerRewards.java` : ses récompenses ;
 - `src/main/resources/data/mcextended/worldgen/structure_set/nid_devoreur.json` : rareté des nids (`"spacing": 64` = un nid par case de 64 × 64 tronçons ; `"separation": 24` = écart minimum entre deux nids, en tronçons).

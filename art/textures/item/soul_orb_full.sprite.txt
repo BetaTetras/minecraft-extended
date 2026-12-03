@@ -1,0 +1,35 @@
+# Orbe d'âme pleine
+palette
+.  transparent
+a  #3B2360
+d  #6B43A6
+b  #9A6BD6
+l  #E3B8F7
+p  #8FB9C4
+o  #4E7480
+w  #F2FBFF
+s  #7A6050
+t  #5E4A3C
+u  #453529
+v  #2A1F18
+q  #12434F
+c  #2FC9C4
+e  #A5F7F0
+k  #0B2E36
+grid
+......pppo......
+....ppqqqqoo....
+...pqwqqqqqqo...
+...pwwqqcqqqo...
+..pqwqqccqqqqo..
+..pqqqceecqqqo..
+..pqqceeeecqqo..
+..pqqckeekcqqo..
+..apqceeeecqoa..
+.alapqqqqqqoaba.
+.albasstsssabda.
+..abtstlasttda..
+..vtstlbdatstv..
+...vuttbdutuv...
+....vvuuuuvv....
+................
