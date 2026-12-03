@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.22.0 : marmite et soupes** (en plus de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.22.1 : marmite et soupes** (en plus de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -329,6 +329,7 @@ Verre             | Perle de l'Ender  | Verre
 Un **chaudron d'eau plein** devient une **marmite** dès qu'on y met un ingrédient (clic droit, 1 à 5 au choix). Avec une
 source de chaleur juste en dessous (feu de camp allumé, feu, bloc de magma ou lave), la soupe cuit **30 s après le dernier
 ingrédient**, puis se sert avec un bol (**3 bols** par marmite). Sans chaleur, rien ne cuit.
+Un chaudron d'eau plein et chauffé **bout** (bulles, vapeur, bruit) : c'est le signe qu'il est prêt à recevoir les ingrédients.
 
 - **Ingrédients** : tout ce qui se consomme (nourriture, potions, lait, miel…) plus le sucre, les œufs, le cacao, le blé,
   la citrouille, les champignons, la verrue du Nether, le varech et le rayon de miel. Une fiole ou un bol est rendu.
