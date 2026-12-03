@@ -437,9 +437,9 @@ rapportent de l'**équipement**. Chaque cloche est à **usage unique** : à la f
 
 | Cloche | Texture | Où la trouver (10 % par coffre) |
 |---|---|---|
-| **Overworld** | vieux bronze vert-de-gris, runes cyan | donjons, puits de mine abandonnés, avant-postes de pillards |
-| **Nether** | fer noirci et rouillé, runes rubis | forteresses, bastions |
-| **End** | pierre sombre taillée, runes violettes | cités de l'End |
+| **Overworld** | cuivre à cerclage oxydé, runes cyan | donjons, puits de mine abandonnés, avant-postes de pillards |
+| **Nether** | pierre noire cerclée d'or, runes de lave | forteresses, bastions |
+| **End** | obsidienne violette cerclée de pourpre, runes violettes | cités de l'End |
 
 **Overworld** (milieu de partie)
 

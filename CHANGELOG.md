@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.26.1 — Nouvelles textures des cloches
+- Nouvelles textures des cloches de défi : cuivre oxydé (Overworld), pierre noire et or (Nether), obsidienne violette et pourpre (End).
+
 ## 0.26.0 — Zone de défi visible
 - **Cercle de particules** autour de la zone du défi (32 blocs), de la couleur de la cloche. En sortir donne l'Assombrissement et un **compte à rebours de 10 s** ; à 0, les monstres et le butin disparaissent.
 - **La cloche flotte au centre** et tourne sur elle-même pendant le défi. Clic droit dessus entre deux vagues pour partir avec le butin.
