@@ -4,9 +4,7 @@ import com.mcextended.event.EventManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -52,7 +50,7 @@ public final class EliteEvolution {
 		}
 	}
 
-	/** Fait monter l'élite d'un rang avec effets visuels et sonores, et prévient les joueurs proches. */
+	/** Fait monter l'élite d'un rang avec effets visuels et sonores, pour que les joueurs proches le remarquent. */
 	public static boolean evolve(ServerLevel level, Mob mob) {
 		if (!EliteManager.promote(mob)) {
 			return false;
@@ -60,12 +58,6 @@ public final class EliteEvolution {
 		double y = mob.getY() + mob.getBbHeight() * 0.5;
 		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, mob.getX(), y, mob.getZ(), 40, mob.getBbWidth(), mob.getBbHeight() * 0.5, mob.getBbWidth(), 0.3);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.HOSTILE, 1.5F, 0.5F);
-		Component message = Component.translatable("mcextended.evolution.ranked_up", mob.getDisplayName());
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(mob) < 32 * 32) {
-				player.displayClientMessage(message, true);
-			}
-		}
 		return true;
 	}
 

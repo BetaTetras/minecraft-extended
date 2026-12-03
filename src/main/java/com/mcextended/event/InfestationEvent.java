@@ -15,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.InfestedBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -60,7 +59,6 @@ public class InfestationEvent extends WorldEvent {
 		}
 		nextWave = level.getGameTime() + 120;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SILVERFISH_AMBIENT, SoundSource.HOSTILE, 2.0F, 0.5F);
-		broadcast(Component.translatable("mcextended.event.infestation.start", nests.size()));
 		return true;
 	}
 
@@ -87,11 +85,11 @@ public class InfestationEvent extends WorldEvent {
 				destroyed.add(nest);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()),
 						nest.getX() + 0.5, nest.getY() + 0.5, nest.getZ() + 0.5, 30, 0.6, 0.6, 0.6, 0.1);
-				broadcast(Component.translatable("mcextended.event.infestation.nest_destroyed", nests.size() - destroyed.size()));
+				level.playSound(null, nest, SoundEvents.SILVERFISH_DEATH, SoundSource.HOSTILE, 1.5F, 0.6F);
 			}
 		}
 		if (destroyed.size() == nests.size()) {
-			finish(true, Component.translatable("mcextended.event.infestation.win"));
+			finish(true);
 			return;
 		}
 		if (time % 20 == 0) {
@@ -157,7 +155,7 @@ public class InfestationEvent extends WorldEvent {
 				}
 			}
 		}
-		finish(false, Component.translatable("mcextended.event.infestation.timeout"));
+		finish(false);
 	}
 
 	public List<BlockPos> nests() {

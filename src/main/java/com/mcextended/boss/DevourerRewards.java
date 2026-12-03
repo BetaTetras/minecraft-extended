@@ -72,10 +72,6 @@ public final class DevourerRewards {
 		for (Loot loot : ORES) {
 			receiver.spawnAtLocation(level, new ItemStack(loot.item(), loot.min() + random.nextInt(loot.max() - loot.min() + 1)));
 		}
-		Component name = killer != null ? killer.getDisplayName() : Component.literal("?");
-		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-			player.sendSystemMessage(Component.translatable("mcextended.boss.devoreur.win", name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		}
 		if (killer != null) {
 			level.playSound(null, killer.getX(), killer.getY(), killer.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
@@ -149,7 +145,6 @@ public final class DevourerRewards {
 				ServerLevel level = (ServerLevel) serverPlayer.level();
 				level.playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 0.8F);
 				level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, serverPlayer.getX(), serverPlayer.getY() + 1.0, serverPlayer.getZ(), 60, 0.5, 1.0, 0.5, 0.4);
-				serverPlayer.sendSystemMessage(Component.translatable("mcextended.item.devourer_heart.used", (int) (bonus / 2)).withStyle(ChatFormatting.DARK_RED));
 			}
 			return InteractionResult.SUCCESS;
 		});

@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 /** Envol : accroupi au sol une seconde, puis saut ; les élytres s'ouvrent tout en haut. */
@@ -46,7 +46,8 @@ final class LiftoffClient {
 			crouched = 0;
 			ClientPlayNetworking.send(new Liftoff.Request());
 		} else if (++crouched == Liftoff.CROUCH_TICKS) {
-			player.displayClientMessage(Component.translatable("message.mcextended.liftoff_ready"), true);
+			// Prêt à décoller : un petit son, sans texte à l'écran.
+			player.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 0.6F, 1.2F);
 		}
 	}
 

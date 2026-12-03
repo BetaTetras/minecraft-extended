@@ -3,7 +3,6 @@ package com.mcextended.event;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -56,7 +55,6 @@ public class EclipseEvent extends WorldEvent {
 		for (ServerPlayer other : level.players()) {
 			level.playSound(null, other.getX(), other.getY(), other.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.AMBIENT, 0.5F, 0.4F);
 		}
-		broadcast(Component.translatable("mcextended.event.eclipse.start"));
 		return true;
 	}
 
@@ -71,7 +69,7 @@ public class EclipseEvent extends WorldEvent {
 
 	@Override
 	protected void onTimeout(ServerPlayer player) {
-		finish(true, Component.translatable("mcextended.event.eclipse.win"));
+		finish(true);
 	}
 
 	@Override

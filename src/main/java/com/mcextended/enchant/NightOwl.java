@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,7 +49,6 @@ public final class NightOwl {
 		}
 		boolean off = !player.getAttachedOrElse(OFF, false);
 		player.setAttached(OFF, off);
-		player.displayClientMessage(Component.translatable("message.mcextended.night_vision." + (off ? "off" : "on")), true);
 		update(player);
 	}
 

@@ -6,7 +6,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -72,8 +71,6 @@ public class BreachEvent extends WorldEvent {
 		Vec3 center = Vec3.atCenterOf(base.above(2));
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, 3.0F, 0.6F);
 		level.sendParticles(ParticleTypes.REVERSE_PORTAL, center.x, center.y, center.z, 200, 1.5, 2.0, 1.5, 0.3);
-		int distance = (int) Math.round(Math.sqrt(player.distanceToSqr(center)));
-		broadcast(Component.translatable("mcextended.event.breche.start", distance, EventSpawns.direction(player.position(), center)));
 		return true;
 	}
 
@@ -129,7 +126,7 @@ public class BreachEvent extends WorldEvent {
 	@Override
 	protected void tick(ServerPlayer player, long time) {
 		if (!portalOpen()) {
-			finish(true, Component.translatable("mcextended.event.breche.win"));
+			finish(true);
 			return;
 		}
 		if (time % 20 == 0) {
@@ -195,7 +192,7 @@ public class BreachEvent extends WorldEvent {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
-		finish(false, Component.translatable("mcextended.event.breche.timeout"));
+		finish(false);
 	}
 
 	/** En plus du butin : de quoi exploiter le Nether. */

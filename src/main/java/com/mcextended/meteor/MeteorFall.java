@@ -7,11 +7,9 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -169,8 +167,6 @@ public final class MeteorFall {
 		FALLING.add(new Falling(level, from, target, empty, found));
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(Vec3.atCenterOf(target)) < 256 * 256) {
-				player.sendSystemMessage(Component.translatable("mcextended.meteor.falling",
-						EventSpawns.direction(player.position(), Vec3.atCenterOf(target))).withStyle(ChatFormatting.GOLD));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.AMBIENT, 1.0F, 0.5F);
 			}
 		}
@@ -236,11 +232,8 @@ public final class MeteorFall {
 		SMOKES.add(new Smoke(level, top, level.getGameTime() + Math.max(20 * 120, untilDawn)));
 		IMPACTS.add(new Impact(center, ores));
 		for (ServerPlayer player : level.players()) {
-			double distance = Math.sqrt(player.distanceToSqr(Vec3.atCenterOf(center)));
-			if (distance < 256) {
+			if (player.distanceToSqr(Vec3.atCenterOf(center)) < 256 * 256) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.AMBIENT, 1.0F, 0.6F);
-				player.sendSystemMessage(Component.translatable("mcextended.meteor.landed", (int) distance,
-						EventSpawns.direction(player.position(), Vec3.atCenterOf(center))).withStyle(ChatFormatting.GOLD));
 			}
 		}
 		MinecraftExtended.LOGGER.info("Météorite tombée en {} ({} minerai(s) d'astérite)", center.toShortString(), ores);

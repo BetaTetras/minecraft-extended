@@ -90,8 +90,6 @@ public class RegimentEvent extends WorldEvent {
 		total = mobs.size();
 
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.HOSTILE, 1.5F, 1.2F);
-		broadcast(Component.translatable("mcextended.event.regiment.start", total,
-				EventSpawns.direction(player.position(), Vec3.atCenterOf(center))));
 		return true;
 	}
 
@@ -121,7 +119,7 @@ public class RegimentEvent extends WorldEvent {
 			}
 		}
 		if (aliveCount() == 0) {
-			finish(true, Component.translatable("mcextended.event.regiment.win"));
+			finish(true);
 		}
 	}
 
@@ -138,7 +136,7 @@ public class RegimentEvent extends WorldEvent {
 	@Override
 	protected void onMobDeath(Mob mob, DamageSource source) {
 		if (mob == bearer) {
-			broadcast(Component.translatable("mcextended.event.regiment.bearer_slain"));
+			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BREAK, SoundSource.HOSTILE, 1.5F, 0.6F);
 		}
 	}
 

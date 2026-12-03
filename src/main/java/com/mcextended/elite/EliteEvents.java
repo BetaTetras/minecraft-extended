@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -252,7 +251,6 @@ public final class EliteEvents {
 		bar.setName(mob.getDisplayName());
 		bar.setColor(rank == EliteRank.NETHERITE ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
 		bar.setProgress(Math.max(0.0F, Math.min(1.0F, mob.getHealth() / mob.getMaxHealth())));
-		Component warning = Component.translatable(nemesis ? "mcextended.message.nemesis_nearby" : "mcextended.message.netherite_nearby");
 
 		for (ServerPlayer player : new ArrayList<>(bar.getPlayers())) {
 			if (player.isRemoved() || player.level() != level) {
@@ -264,7 +262,6 @@ public final class EliteEvents {
 			boolean shown = bar.getPlayers().contains(player);
 			if (near && !shown) {
 				bar.addPlayer(player);
-				player.displayClientMessage(warning, true);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.35F, 0.6F);
 			} else if (!near && shown) {
 				bar.removePlayer(player);
@@ -363,12 +360,8 @@ public final class EliteEvents {
 		}
 
 		// Récompenses seulement si c'est un joueur qui l'a tué (pas de ferme automatique).
-		if (source.getEntity() instanceof Player player) {
+		if (source.getEntity() instanceof Player) {
 			EliteRewards.drop(level, mob, rank);
-			if (rank == EliteRank.NETHERITE && !NemesisManager.isNemesis(mob)) {
-				level.getServer().getPlayerList().broadcastSystemMessage(
-						Component.translatable("mcextended.message.netherite_slain", player.getDisplayName(), mob.getDisplayName()), false);
-			}
 		}
 	}
 }

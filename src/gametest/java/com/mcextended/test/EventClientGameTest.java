@@ -12,12 +12,18 @@ import com.mcextended.event.RegimentEvent;
 import com.mcextended.event.RevengeEvent;
 import com.mcextended.event.SiegeEvent;
 import com.mcextended.event.WorldEvent;
+import java.lang.reflect.Field;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.GuiMessage;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +43,8 @@ import org.slf4j.LoggerFactory;
 /** Test automatique de chaque événement : il démarre, fait ce qu'il doit, et se gagne. */
 public class EventClientGameTest implements FabricClientGameTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger("mcextended-test");
+	/** {@code -PonlyNew} : seulement les nouveautés (voir build.gradle). */
+	private static final boolean ONLY_NEW = Boolean.getBoolean("mcextended.test.onlyNew");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -49,6 +57,10 @@ public class EventClientGameTest implements FabricClientGameTest {
 			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
 			context.waitTicks(10);
 
+			testSilentChat(context, server);
+			if (ONLY_NEW) {
+				return;
+			}
 			testHorde(context, server);
 			testRegiment(context, server);
 			testInfestation(context, server);
@@ -63,6 +75,57 @@ public class EventClientGameTest implements FabricClientGameTest {
 	}
 
 	// ------------------------------------------------------------------
+
+	/** 0.23.0 : un événement gagné, puis un événement arrêté, ne doivent rien écrire dans le chat. */
+	private void testSilentChat(ClientGameTestContext context, TestServerContext server) {
+		// Témoin : un vrai message doit être vu, sinon le test ne prouverait rien.
+		clearChat(context);
+		server.runOnServer(mc -> player(mc).sendSystemMessage(Component.literal("témoin")));
+		context.waitTicks(10);
+		check(unexpectedChat(context).equals(List.of("témoin")), "chat : le message témoin doit être vu, trouvé " + unexpectedChat(context));
+
+		clearChat(context);
+		HordeEvent horde = (HordeEvent) start(server, "horde");
+		context.waitTicks(20);
+		server.runOnServer(mc -> kill(mc, horde.leader()));
+		context.waitTicks(20);
+		check(horde.isFinished() && horde.won(), "chat : la horde doit être gagnée");
+		check(unexpectedChat(context).isEmpty(), "chat : la horde gagnée a écrit " + unexpectedChat(context));
+		reset(context, server);
+
+		clearChat(context);
+		WorldEvent breach = start(server, "breche");
+		context.waitTicks(20);
+		server.runOnServer(mc -> EventManager.stop(player(mc)));
+		context.waitTicks(20);
+		check(breach.isFinished() && !breach.won(), "chat : la brèche doit être arrêtée sans victoire");
+		check(unexpectedChat(context).isEmpty(), "chat : la brèche arrêtée a écrit " + unexpectedChat(context));
+		LOGGER.info("[mcextended-test] Chat silencieux OK (horde gagnée, brèche arrêtée)");
+		reset(context, server);
+	}
+
+	private static void clearChat(ClientGameTestContext context) {
+		context.waitTicks(10);
+		context.runOnClient(client -> client.gui.getChat().clearMessages(false));
+	}
+
+	/** Les messages du chat, sans ceux du jeu de base (progrès obtenus, retours de commandes). */
+	private static List<String> unexpectedChat(ClientGameTestContext context) {
+		return context.computeOnClient(client -> {
+			try {
+				Field field = ChatComponent.class.getDeclaredField("allMessages");
+				field.setAccessible(true);
+				return ((List<?>) field.get(client.gui.getChat())).stream()
+						.map(message -> ((GuiMessage) message).content())
+						.filter(content -> !(content.getContents() instanceof TranslatableContents text
+								&& (text.getKey().startsWith("chat.type.advancement.") || text.getKey().equals("chat.type.admin"))))
+						.map(Component::getString)
+						.toList();
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError("[mcextended-test] ÉCHEC : chat illisible", e);
+			}
+		});
+	}
 
 	private void testHorde(ClientGameTestContext context, TestServerContext server) {
 		HordeEvent horde = (HordeEvent) start(server, "horde");

@@ -4,7 +4,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -53,7 +52,6 @@ public class BloodMoonEvent extends WorldEvent {
 		for (ServerPlayer other : level.players()) {
 			level.playSound(null, other.getX(), other.getY(), other.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.6F, 0.5F);
 		}
-		broadcast(Component.translatable("mcextended.event.lune_de_sang.start"));
 		return true;
 	}
 
@@ -61,7 +59,7 @@ public class BloodMoonEvent extends WorldEvent {
 	protected void tick(ServerPlayer player, long time) {
 		long timeOfDay = timeOfDay();
 		if (timeOfDay >= 23000 || timeOfDay < 12000) {
-			finish(true, Component.translatable("mcextended.event.lune_de_sang.win"));
+			finish(true);
 			return;
 		}
 		if (time % 20 == 0) {

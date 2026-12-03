@@ -117,7 +117,7 @@ public final class EventManager {
 		int stopped = 0;
 		for (WorldEvent event : List.copyOf(ACTIVE)) {
 			if (event.playerId().equals(player.getUUID())) {
-				event.finish(false, null);
+				event.finish(false);
 				stopped++;
 			}
 		}
@@ -127,7 +127,7 @@ public final class EventManager {
 
 	private static void stopAll() {
 		for (WorldEvent event : List.copyOf(ACTIVE)) {
-			event.finish(false, null);
+			event.finish(false);
 		}
 		ACTIVE.clear();
 		LAST_TIME_OF_DAY.clear();

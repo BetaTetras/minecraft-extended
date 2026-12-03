@@ -6,7 +6,6 @@ import com.mcextended.elite.EliteThreat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -87,7 +86,7 @@ public abstract class WorldEvent {
 
 	/** Par défaut, si le joueur visé meurt, l'événement est perdu. */
 	protected void onPlayerDeath(ServerPlayer player) {
-		finish(false, Component.translatable("mcextended.event.player_died"));
+		finish(false);
 	}
 
 	/** Récompense par défaut : le butin d'élite d'un rang au-dessus de la menace, plusieurs fois. */
@@ -129,7 +128,7 @@ public abstract class WorldEvent {
 	final void update(long time) {
 		ServerPlayer player = player();
 		if (player == null || player.level() != level) {
-			finish(false, null);
+			finish(false);
 			return;
 		}
 		mobs.removeIf(mob -> mob.isRemoved() && !mob.isDeadOrDying());
@@ -147,7 +146,7 @@ public abstract class WorldEvent {
 
 	/** Par défaut, à la fin du temps imparti, l'événement s'arrête sans victoire. */
 	protected void onTimeout(ServerPlayer player) {
-		finish(false, Component.translatable("mcextended.event." + id() + ".timeout"));
+		finish(false);
 	}
 
 	private void updateBar(ServerPlayer target, long time) {
@@ -167,8 +166,8 @@ public abstract class WorldEvent {
 		}
 	}
 
-	/** Termine l'événement : récompense si gagné, message aux joueurs concernés, nettoyage. */
-	protected final void finish(boolean won, Component message) {
+	/** Termine l'événement : récompense et son de victoire si gagné, son d'échec sinon, nettoyage. */
+	protected final void finish(boolean won) {
 		if (finished) {
 			return;
 		}
@@ -178,9 +177,8 @@ public abstract class WorldEvent {
 		if (won && player != null && player.isAlive()) {
 			reward(player);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
-		}
-		if (message != null) {
-			broadcast(message.copy().withStyle(won ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+		} else if (!won && player != null && player.isAlive() && player.level() == level) {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 0.7F);
 		}
 		if (bar != null) {
 			bar.removeAllPlayers();
@@ -218,15 +216,6 @@ public abstract class WorldEvent {
 		return level.getServer().getPlayerList().getPlayer(playerId);
 	}
 
-	/** Message aux joueurs concernés (toute la dimension, ou ceux proches du joueur visé). */
-	protected final void broadcast(Component message) {
-		ServerPlayer target = player();
-		for (ServerPlayer player : level.players()) {
-			if (levelWide() || player == target || (target != null && player.distanceToSqr(target) < 96 * 96)) {
-				player.sendSystemMessage(message);
-			}
-		}
-	}
 
 	protected final int aliveCount() {
 		int alive = 0;

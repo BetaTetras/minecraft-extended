@@ -44,7 +44,7 @@ import net.minecraft.world.item.Items;
  * <ul>
  *   <li>il ramasse tout l'équipement du joueur (et porte son armure et son arme s'il le peut) ;</li>
  *   <li>il monte d'un rang, a une boss bar violette et ne disparaît plus ;</li>
- *   <li>quand il revoit sa victime, il la nargue ;</li>
+ *   <li>quand il revoit sa victime, il rugit pour la narguer ;</li>
  *   <li>le tuer rend tout le butin, plus un trophée.</li>
  * </ul>
  */
@@ -53,7 +53,6 @@ public final class NemesisManager {
 	private static final String TAG_VICTIM = "mcextended.nemesis.victim:";
 	private static final String TAG_ARMED = "mcextended.nemesis.armed";
 	private static final int TAUNT_COOLDOWN = 20 * 60;
-	private static final int TAUNT_LINES = 4;
 
 	/** Le butin volé, sauvegardé avec le mob. */
 	public static final AttachmentType<List<ItemStack>> HOARD =
@@ -133,9 +132,6 @@ public final class NemesisManager {
 
 		level.playSound(null, killer.getX(), killer.getY(), killer.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.5F, 0.7F);
 		level.sendParticles(ParticleTypes.SOUL, killer.getX(), killer.getY() + 1.0, killer.getZ(), 30, 0.5, 0.8, 0.5, 0.05);
-		String key = loot.isEmpty() ? "mcextended.nemesis.born" : "mcextended.nemesis.born_with_loot";
-		level.getServer().getPlayerList().broadcastSystemMessage(
-				Component.translatable(key, player.getDisplayName(), killer.getDisplayName()).withStyle(ChatFormatting.RED), false);
 	}
 
 	/** Porte l'armure et l'arme volées quand c'est possible, le reste va dans son butin. */
@@ -207,9 +203,6 @@ public final class NemesisManager {
 			trophy.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			mob.spawnAtLocation(level, trophy);
 
-			String key = hasKilled(mob, killer) ? "mcextended.nemesis.revenge" : "mcextended.nemesis.slain";
-			level.getServer().getPlayerList().broadcastSystemMessage(
-					Component.translatable(key, killer.getDisplayName(), mob.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
 			level.playSound(null, killer.getX(), killer.getY(), killer.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
 		NEXT_TAUNT.remove(mob.getUUID());
@@ -238,7 +231,7 @@ public final class NemesisManager {
 	// Il te reconnaît
 	// ------------------------------------------------------------------
 
-	/** Appelé régulièrement pour chaque ennemi juré : s'il revoit une de ses victimes, il la nargue. */
+	/** Appelé régulièrement pour chaque ennemi juré : s'il revoit une de ses victimes, il rugit. */
 	public static void tickTaunt(ServerLevel level, Mob mob, long time) {
 		if (!(mob.getTarget() instanceof ServerPlayer target) || !hasKilled(mob, target)) {
 			return;
@@ -247,14 +240,6 @@ public final class NemesisManager {
 			return;
 		}
 		NEXT_TAUNT.put(mob.getUUID(), time + TAUNT_COOLDOWN);
-		Component line = Component.literal("<").append(mob.getDisplayName()).append("> ")
-				.append(Component.translatable("mcextended.nemesis.taunt." + mob.getRandom().nextInt(TAUNT_LINES), target.getDisplayName())
-						.withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(mob) < 48 * 48) {
-				player.sendSystemMessage(line);
-			}
-		}
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 0.8F, 1.1F);
 	}
 }

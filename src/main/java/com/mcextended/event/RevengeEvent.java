@@ -69,8 +69,6 @@ public class RevengeEvent extends WorldEvent {
 		}
 
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 0.6F);
-		broadcast(Component.translatable("mcextended.event.revanche.start", nemesis.getDisplayName(),
-				EventSpawns.direction(player.position(), nemesis.position())));
 		return true;
 	}
 
@@ -87,7 +85,7 @@ public class RevengeEvent extends WorldEvent {
 	@Override
 	protected void tick(ServerPlayer player, long time) {
 		if (nemesis == null || !nemesis.isAlive()) {
-			finish(true, Component.translatable("mcextended.event.revanche.win"));
+			finish(true);
 			return;
 		}
 		if (time % 20 == 0) {

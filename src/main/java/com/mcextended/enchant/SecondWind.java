@@ -1,7 +1,6 @@
 package com.mcextended.enchant;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -54,7 +53,6 @@ public final class SecondWind {
 		player.setHealth(2.0F * level);
 		Cooldowns.SECOND_WIND.start(player);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.4F);
-		player.displayClientMessage(Component.translatable("message.mcextended.second_wind"), true);
 		return true;
 	}
 }

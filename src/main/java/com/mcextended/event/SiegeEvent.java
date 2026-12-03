@@ -49,7 +49,6 @@ public class SiegeEvent extends WorldEvent {
 		} else {
 			return false;
 		}
-		broadcast(Component.translatable("mcextended.event.siege.start"));
 		nextWave(player);
 		return wave > 0 && !mobs.isEmpty();
 	}
@@ -91,7 +90,6 @@ public class SiegeEvent extends WorldEvent {
 			EventSpawns.makeElite(mobs.get(before), leaderRank);
 		}
 		level.playSound(null, base.getX(), base.getY(), base.getZ(), SoundEvents.RAID_HORN, SoundSource.HOSTILE, 2.0F, 0.8F + wave * 0.1F);
-		broadcast(Component.translatable("mcextended.event.siege.wave", wave, WAVES));
 	}
 
 	private int waveAlive() {
@@ -113,7 +111,7 @@ public class SiegeEvent extends WorldEvent {
 		if (wave < WAVES && (alive <= 2 || time - waveStart > 20 * 120)) {
 			nextWave(player);
 		} else if (wave == WAVES && aliveCount() == 0) {
-			finish(true, Component.translatable("mcextended.event.siege.win"));
+			finish(true);
 		}
 	}
 

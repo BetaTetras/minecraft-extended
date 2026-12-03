@@ -73,8 +73,6 @@ public class HordeEvent extends WorldEvent {
 		}
 
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.HOSTILE, 1.5F, 0.6F);
-		broadcast(Component.translatable("mcextended.event.horde.start", total,
-				EventSpawns.direction(player.position(), Vec3.atCenterOf(center)), leader.getDisplayName()));
 		return true;
 	}
 
@@ -96,7 +94,7 @@ public class HordeEvent extends WorldEvent {
 			retarget(player, 96);
 		}
 		if (aliveCount() == 0) {
-			finish(true, Component.translatable("mcextended.event.horde.win"));
+			finish(true);
 		}
 	}
 
@@ -120,7 +118,7 @@ public class HordeEvent extends WorldEvent {
 					EventSpawns.flee(other, from);
 				}
 			}
-			finish(true, Component.translatable("mcextended.event.horde.leader_slain", mob.getDisplayName()));
+			finish(true);
 		}
 	}
 

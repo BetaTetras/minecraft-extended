@@ -3,7 +3,6 @@ package com.mcextended.event;
 import com.mcextended.meteor.MeteorFall;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.Level;
@@ -73,7 +72,6 @@ public class MeteorShowerEvent extends WorldEvent {
 		} else if (random.nextDouble() < METEOR_CHANCE) {
 			meteorAt = (long) (length * (0.1 + random.nextDouble() * 0.6));
 		}
-		broadcast(Component.translatable("mcextended.event.meteorites.start"));
 		return true;
 	}
 
@@ -115,7 +113,7 @@ public class MeteorShowerEvent extends WorldEvent {
 
 	@Override
 	protected void onTimeout(ServerPlayer player) {
-		finish(false, Component.translatable("mcextended.event.meteorites.timeout"));
+		finish(false);
 	}
 
 	/** Mourir ne fait rien : ce n'est pas un combat. */

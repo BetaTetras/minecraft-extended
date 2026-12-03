@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,7 +55,6 @@ final class MegaJumpClient {
 			}
 		} else if (crouched == MegaJump.CROUCH_TICKS) {
 			player.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 0.6F, 1.6F);
-			player.displayClientMessage(Component.translatable("message.mcextended.mega_jump_ready"), true);
 		}
 	}
 }

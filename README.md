@@ -85,7 +85,7 @@ de la table en rubis.
 | Discrétion | Jambières | I à III | Les monstres te repèrent de 20, 35 ou 50 % moins loin. Frapper annule l'effet 5 s. Sans effet sur le Warden et sur les ennemis jurés |
 | Lien d'âme | Tout objet avec une durabilité | I | L'objet reste avec toi à la mort, l'ennemi juré ne peut pas le voler. Chaque mort retire 25 % de la durabilité maximale ; s'il en reste moins, l'objet tombe à 1 sans casser. Sans coût si `keep_inventory` est activé |
 | Long bras | Pioche, pelle, hache | I à III | +1, +2 ou +3 blocs de portée **pour miner seulement** : au-delà de la portée normale, on ne pose rien et on n’ouvre rien |
-| Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son et « saute ! »), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
+| Méga saut | Bottes | I à II | Accroupi au sol 3 s (petites particules, puis un son), puis saut : environ 2 ou 3 blocs plus haut qu’un saut normal (3,25 ou 4,25 blocs). Pas de dégâts de chute tant qu’on ne retombe pas plus bas que le point de départ. Recharge de 10 s. Si les élytres ont Envol prêt, c’est Envol qui part |
 | Légèreté | Épée, hache | I à III | Vitesse d’attaque +10, +20 ou +30 % |
 | Air chaud | Élytres | I à III | En vol plané, s’accroupir donne une poussée comme une fusée de durée 1, 2 ou 3 (sans fusée ni explosion), avec le bruit d’une boule de feu de blaze et une traînée de flammes. Recharge de 5 minutes |
 | Lancée | Épée, hache, lance | I à III | **Accroupi, maintiens le clic droit puis relâche**, comme un arc : l’arme se lève en arrière comme un trident et tu es ralenti. La puissance (vitesse et portée) monte jusqu’à environ 1 s de charge ; sous 0,25 s, rien ne part. Se relever annule. Une lance vole bien droite, pointe en avant ; une épée ou une hache tournoie, puis se plante pointe en avant. L’arme est dessinée une seule fois, tournée vers toi autour de son axe de vol. L’arme lancée fait les dégâts d’un coup normal et coûte 3 de durabilité. I : elle se plante là où elle tombe, seul le lanceur peut la ramasser (comme un trident). II : en plus, les enchantements de l’arme touchent la cible (Tranchant, Aura de feu, Aura de glace, Venin, Exécution, Vampirisme…). III : comme II, et l’arme revient seule comme un trident avec Loyauté. Jamais perdue : dans le vide ou la lave, elle revient dans l’inventaire, et elle ne disparaît pas avec le temps |
@@ -216,7 +216,7 @@ Uniquement si un joueur porte le coup fatal : XP bonus + butin du matériau du r
 ## Évolution : les élites montent en rang
 
 Les élites gagnent des **points d'évolution (PE)**. Quand ils en ont assez, ils passent au rang suivant
-(effet de totem, son, message aux joueurs proches) : nouvelles stats, nouveau casque, traits en plus, soin complet.
+(effet de totem, son) : nouvelles stats, nouveau casque, traits en plus, soin complet.
 
 | Source                         | PE   |
 |--------------------------------|------|
@@ -241,7 +241,7 @@ Quand un monstre te tue, il devient ton **ennemi juré** :
 - il **ramasse tout ton équipement**. Les zombies, squelettes et piglins enfilent ton armure ; les zombies prennent ton épée ou ta hache, les squelettes ton arc ;
 - il **monte d'un rang** et a une **boss bar violette** ;
 - il **ne disparaît plus** et ne brûle plus au soleil ;
-- quand il te revoit, **il te nargue** dans le chat ;
+- quand il te revoit, **il rugit** pour te narguer ;
 - le tuer **rend tout ton butin**, plus un **trophée** (sa tête) ;
 - s'il te tue encore, il monte encore de rang… et garde aussi ce nouveau butin.
 
@@ -257,7 +257,7 @@ et il touche toute la dimension. Toute la nuit, des étoiles filantes traversent
 jusqu'à l'aube).
 
 **Une pluie sur 4**, une **vraie météorite** tombe (environ une fois tous les 40 jours de jeu) :
-- une boule de feu descend du ciel pendant 5 secondes (annoncée dans le chat, avec sa direction) ;
+- une boule de feu descend du ciel pendant 5 secondes (annoncée par un son, à toi de la repérer) ;
 - elle s'écrase **entre 40 et 80 blocs du joueur**, jamais dans l'eau, jamais à moins de 48 blocs de son lit,
   jamais dans un village ;
 - l'impact est une **explosion** (puissance 5, un peu moins qu'un creeper chargé) ;
@@ -400,7 +400,8 @@ de gemme). Le cuivre, le fer et l'or ont déjà les leurs.
 
 À chaque **tombée de la nuit** (à partir du 3e jour), chaque joueur a une chance de subir un événement :
 **25 %** commun, **8 %** rare (menace 20+), **3 %** très rare (menace 50+). L'éclipse se tire à **midi**.
-Chaque événement a sa boss bar (progression), annonce d'où vient la menace, et donne une **récompense**
+Chaque événement a sa boss bar (progression) et un son au début ; rien n'est écrit dans le chat, c'est à toi
+de repérer d'où vient la menace. Il donne une **récompense**
 (butin d'élite d'un rang au-dessus de la menace, plus ou moins généreux selon la rareté).
 
 ### Communs
@@ -416,7 +417,7 @@ Chaque événement a sa boss bar (progression), annonce d'où vient la menace, e
 | Événement | Ce qui se passe | Comment gagner |
 |---|---|---|
 | **Siège** | Seulement si tu es près de ton lit. 3 vagues encerclent ta base : zombies casseurs de portes → squelettes et creepers → mélange + vindicateurs + chef élite | Tenir les 3 vagues |
-| **Festin** | Des élites ont trouvé un filon près de toi et le dévorent (direction et distance annoncées). S'ils le finissent, ils évoluent | Les tuer avant : le reste du filon est à toi |
+| **Festin** | Des élites ont trouvé un filon près de toi et le dévorent. S'ils le finissent, ils évoluent | Les tuer avant : le reste du filon est à toi |
 | **Brèche du Nether** | Seulement si tu es déjà allé dans le Nether. Un portail s'ouvre et crache des mobs du Nether (blazes, wither squelettes, brutes selon la menace) | Casser son cadre d'obsidienne. Bonus : bâtons de blaze + or |
 
 ### Très rares

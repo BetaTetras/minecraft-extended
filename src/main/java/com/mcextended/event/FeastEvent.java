@@ -12,10 +12,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -71,12 +72,7 @@ public class FeastEvent extends WorldEvent {
 		}
 		initialOres = vein.size();
 		nextBite = level.getGameTime() + BITE_INTERVAL;
-		BlockState ore = level.getBlockState(vein.getFirst());
-		int distance = (int) Math.round(Math.sqrt(player.distanceToSqr(veinCenter)));
-		Component where = veinCenter.y < player.getY() - 3 ? Component.translatable("mcextended.event.below")
-				: veinCenter.y > player.getY() + 3 ? Component.translatable("mcextended.event.above") : Component.empty();
-		broadcast(Component.translatable("mcextended.event.festin.start", ore.getBlock().getName(), distance,
-				EventSpawns.direction(player.position(), veinCenter), where));
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.HOSTILE, 1.5F, 1.6F);
 		return true;
 	}
 
@@ -147,11 +143,11 @@ public class FeastEvent extends WorldEvent {
 	@Override
 	protected void tick(ServerPlayer player, long time) {
 		if (aliveCount() == 0) {
-			finish(true, Component.translatable("mcextended.event.festin.win", remainingOres()));
+			finish(true);
 			return;
 		}
 		if (remainingOres() == 0) {
-			finish(false, Component.translatable("mcextended.event.festin.fail"));
+			finish(false);
 			return;
 		}
 		boolean bite = time >= nextBite;

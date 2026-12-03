@@ -245,7 +245,6 @@ public class DevourerEntity extends Monster {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), getX(), getY() + 1.0, getZ(), 150, 2.0, 1.0, 2.0, 0.3);
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 4.0F, 0.5F);
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 3.0F, 0.4F);
-		tell(level, Component.translatable("mcextended.boss.devoreur.wake").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), false);
 	}
 
 	// ------------------------------------------------------------------
@@ -722,7 +721,6 @@ public class DevourerEntity extends Monster {
 		level.destroyBlock(ore, false);
 		heal(getMaxHealth() * (isEnraged() ? 0.08F : 0.05F));
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 3.0F, 0.3F);
-		tell(level, Component.translatable("mcextended.boss.devoreur.devours").withStyle(ChatFormatting.DARK_RED), true);
 		meal = null;
 		regenCooldown = REGEN_COOLDOWN;
 		endAttack();
@@ -775,7 +773,6 @@ public class DevourerEntity extends Monster {
 			getAttribute(Attributes.MOVEMENT_SPEED).addOrReplacePermanentModifier(
 					new AttributeModifier(RAGE_MODIFIER, 0.30, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 3.0F, 0.8F);
-			tell(level, Component.translatable("mcextended.boss.devoreur.rage").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), false);
 			cooldown = Math.min(cooldown, 20);
 		}
 	}
@@ -842,13 +839,6 @@ public class DevourerEntity extends Monster {
 		cooldown = ticks;
 	}
 
-	private void tell(ServerLevel level, Component message, boolean actionBar) {
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(this) < BAR_RANGE * BAR_RANGE) {
-				player.displayClientMessage(message, actionBar);
-			}
-		}
-	}
 
 	// ------------------------------------------------------------------
 	// Dégâts, mort, sauvegarde
