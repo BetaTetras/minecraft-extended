@@ -250,5 +250,16 @@
 	"item.mcextended.asterite_helmet": "Casque en astérite",
 	"item.mcextended.asterite_chestplate": "Plastron en astérite",
 	"item.mcextended.asterite_leggings": "Jambières en astérite",
-	"item.mcextended.asterite_boots": "Bottes en astérite"
+	"item.mcextended.asterite_boots": "Bottes en astérite",
+	"block.mcextended.soup_cauldron": "Marmite",
+	"item.mcextended.clear_broth": "Bouillon clair",
+	"item.mcextended.soup": "Soupe",
+	"item.mcextended.thick_soup": "Soupe épaisse",
+	"item.mcextended.hearty_stew": "Potée copieuse",
+	"mcextended.soup.food": "Nourriture : %s ▪ Saturation : %s",
+	"mcextended.soup.spoiled": "Contient de mauvais ingrédients",
+	"mcextended.soup_cauldron.not_full": "Remplis le chaudron d'eau pour faire une soupe",
+	"mcextended.soup_cauldron.full": "La marmite est pleine (5 ingrédients)",
+	"mcextended.soup_cauldron.already_cooked": "La soupe est déjà cuite : sers-la avec un bol",
+	"mcextended.soup_cauldron.not_cooked": "La soupe n'est pas encore cuite (il faut du feu dessous)"
 }

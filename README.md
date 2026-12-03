@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.21.0 : orbe d'âme** (en plus des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.22.0 : marmite et soupes** (en plus de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses 39 enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -323,6 +323,24 @@ relâcher. Il garde toutes ses données : vie, nom, métier et échanges des vil
 Verre             | Perle de l'Ender  | Verre
 Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
 ```
+
+## Marmite et soupes
+
+Un **chaudron d'eau plein** posé sur une source de chaleur (feu de camp allumé, feu, bloc de magma ou lave) sert de
+**marmite** : clic droit avec 1 à 5 aliments, au choix. La soupe cuit **10 s après le dernier ingrédient**, puis se sert
+avec un bol (**3 bols** par marmite).
+
+- **Soupe libre** : la nourriture et la saturation des ingrédients s'additionnent (une viande crue compte comme cuite),
+  avec **+10 % par ingrédient différent**, puis sont partagées en 3 bols.
+- **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : −1 de nourriture
+  et de saturation par bol chacun. 1 donne la nausée, 2 ajoutent le poison, 3 ou plus ajoutent la faim.
+
+| Soupe | Nourriture par bol |
+|---|---|
+| Bouillon clair | 1 à 4 |
+| Soupe | 5 à 8 |
+| Soupe épaisse | 9 à 12 |
+| Potée copieuse | 13 et plus |
 
 ## Lances, pépites et flèches
 

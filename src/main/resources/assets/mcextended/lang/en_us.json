@@ -250,5 +250,16 @@
 	"item.mcextended.asterite_helmet": "Asterite Helmet",
 	"item.mcextended.asterite_chestplate": "Asterite Chestplate",
 	"item.mcextended.asterite_leggings": "Asterite Leggings",
-	"item.mcextended.asterite_boots": "Asterite Boots"
+	"item.mcextended.asterite_boots": "Asterite Boots",
+	"block.mcextended.soup_cauldron": "Cooking Pot",
+	"item.mcextended.clear_broth": "Clear Broth",
+	"item.mcextended.soup": "Soup",
+	"item.mcextended.thick_soup": "Thick Soup",
+	"item.mcextended.hearty_stew": "Hearty Stew",
+	"mcextended.soup.food": "Food: %s ▪ Saturation: %s",
+	"mcextended.soup.spoiled": "Contains bad ingredients",
+	"mcextended.soup_cauldron.not_full": "Fill the cauldron with water to make soup",
+	"mcextended.soup_cauldron.full": "The pot is full (5 ingredients)",
+	"mcextended.soup_cauldron.already_cooked": "The soup is ready: serve it with a bowl",
+	"mcextended.soup_cauldron.not_cooked": "The soup isn't cooked yet (it needs heat below)"
 }

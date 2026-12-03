@@ -14,6 +14,10 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.api.ClientModInitializer;
+import com.mcextended.cooking.CookingContent;
+import com.mcextended.cooking.SoupCauldronBlock;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 
@@ -23,6 +27,9 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
 		BlockRenderLayerMap.putBlock(StarLantern.BLOCK, ChunkSectionLayer.CUTOUT);
+		// Marmite : l'eau garde la couleur du biome tant que la soupe n'est pas cuite, puis prend sa propre texture.
+		ColorProviderRegistry.BLOCK.register((state, getter, pos, tint) -> !state.getValue(SoupCauldronBlock.COOKED) && getter != null && pos != null
+				? BiomeColors.getAverageWaterColor(getter, pos) : -1, CookingContent.SOUP_CAULDRON);
 		DoubleJumpClient.register();
 		NightOwlClient.register();
 		LiftoffClient.register();

@@ -1,0 +1,32 @@
+# thick_soup (bol de soupe de la marmite)
+palette
+.  transparent
+o  #3A2412
+h  #B4874E
+L  #A57A43
+w  #8A6232
+d  #6C4A26
+D  #533719
+1  #C8693C
+2  #A84A24
+3  #8A3618
+c  #F08A2A
+p  #EADBA6
+m  #6A2E1E
+grid
+................
+................
+................
+................
+....oooooooo....
+..oohhhhhhwwoo..
+.ohh12m22c33wdo.
+.oh2c22p333p3do.
+.ohh2233c3m3wdo.
+.oLhhhwwwwwwdDo.
+..oLLwwwwwddDo..
+..oLwwwwwdddDo..
+...oLwwwdddDo...
+....owwddDDo....
+.....oooooo.....
+................

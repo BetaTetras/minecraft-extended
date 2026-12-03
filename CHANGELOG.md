@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.22.0 — Marmite et soupes
+- **Marmite** : un chaudron d'eau plein posé sur une source de chaleur (feu de camp allumé, feu, bloc de magma, lave) devient une marmite. On y met 1 à 5 aliments au clic droit ; la soupe cuit 10 s après le dernier ingrédient, puis se sert au bol (3 bols).
+- **Soupe libre** : nourriture et saturation additionnées (viande crue comptée cuite), +10 % par ingrédient différent, partagées en 3 bols.
+- **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : −1 par bol chacun et nausée / poison / faim.
+- 4 niveaux avec leur texture : Bouillon clair (1-4), Soupe (5-8), Soupe épaisse (9-12), Potée copieuse (13+). Textures en attente de validation.
+
 ## 0.21.0 — Orbe d'âme
 - **Orbe d'âme** : clic droit sur un mob paisible pour le garder dedans, clic droit sur un bloc pour le relâcher. Il garde toutes ses données (vie, nom, échanges des villageois…).
 - Un seul mob à la fois ; ni monstres, ni mobs en colère, ni boss. L'orbe se brise après 8 mobs relâchés.
