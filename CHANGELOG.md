@@ -2,6 +2,10 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.22.1 — Soupe plus appétissante et chaudron qui bout
+- **Nouvelle texture de la soupe dans la marmite** (4 niveaux) : liquide lisse et plus opaque, reflet, gouttes de gras et morceaux reconnaissables (carotte, pomme de terre, viande, herbes).
+- **Le chaudron bout** quand il est prêt à recevoir des ingrédients (chaudron d'eau plein avec une source de chaleur dessous) : bulles, vapeur et bruit de bulles. La marmite qui cuit bout de la même façon, un peu plus fort qu'avant.
+
 ## 0.22.0 — Marmite et soupes
 - **Marmite** : un chaudron d'eau plein qui reçoit un aliment devient une marmite ; avec une source de chaleur dessous (feu de camp allumé, feu, bloc de magma, lave), la soupe cuit **30 s** après le dernier ingrédient, puis se sert au bol (3 bols).
 - **Soupe libre** : 1 à 5 ingrédients consommables (plus sucre, œufs, champignons…), nourriture et saturation additionnées (viande crue comptée cuite), +10 % par ingrédient différent, partagées en 3 bols. 4 niveaux avec leur texture : Bouillon clair, Soupe, Soupe épaisse, Potée copieuse.
