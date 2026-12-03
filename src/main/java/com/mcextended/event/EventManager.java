@@ -63,7 +63,9 @@ public final class EventManager {
 		// Pas un combat : son propre tirage (10 % par nuit claire), voir rollMeteorShower.
 		define("meteorites", EventTier.RARE, 0, When.OWN_ROLL, MeteorShowerEvent::new);
 		// Lancé par le joueur avec la cloche de défi, jamais au hasard.
-		define("defi", EventTier.RARE, 0, When.MANUAL, ChallengeEvent::new);
+		define(ChallengeKind.OVERWORLD.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.OVERWORLD));
+		define(ChallengeKind.NETHER.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.NETHER));
+		define(ChallengeKind.END.eventId(), EventTier.RARE, 0, When.MANUAL, () -> new ChallengeEvent(ChallengeKind.END));
 	}
 
 	private static void define(String id, EventTier tier, int minThreat, When when, Supplier<WorldEvent> factory) {

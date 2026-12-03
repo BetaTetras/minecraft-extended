@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mcextended:item/challenge_bell"
+    "model": "mcextended:item/challenge_bell_end"
   }
 }

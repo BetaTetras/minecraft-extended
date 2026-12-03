@@ -1,6 +1,7 @@
 package com.mcextended.challenge;
 
 import com.mcextended.event.ChallengeEvent;
+import com.mcextended.event.ChallengeKind;
 import com.mcextended.event.EventManager;
 import com.mcextended.event.WorldEvent;
 import net.minecraft.network.chat.Component;
@@ -11,10 +12,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** Clic droit : lance le défi ; pendant une pause entre deux vagues, l'arrête en gardant le butin. */
+/** Clic droit dans son monde : lance le défi ; pendant une pause entre deux vagues, l'arrête en gardant le butin. */
 public class ChallengeBellItem extends Item {
-	public ChallengeBellItem(Properties properties) {
+	private final ChallengeKind kind;
+
+	public ChallengeBellItem(ChallengeKind kind, Properties properties) {
 		super(properties);
+		this.kind = kind;
+	}
+
+	public ChallengeKind kind() {
+		return kind;
 	}
 
 	@Override
@@ -28,11 +36,15 @@ public class ChallengeBellItem extends Item {
 				return challenge.tryCashOut(serverPlayer) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
 			}
 		}
+		if (level.dimension() != kind.dimension()) {
+			serverPlayer.displayClientMessage(Component.translatable("mcextended.event.defi.wrong_world." + kind.suffix()), true);
+			return InteractionResult.FAIL;
+		}
 		if (EventManager.hasEvent(serverPlayer)) {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.event.defi.busy"), true);
 			return InteractionResult.FAIL;
 		}
-		if (EventManager.start("defi", serverPlayer, false) == null) {
+		if (EventManager.start(kind.eventId(), serverPlayer, false) == null) {
 			serverPlayer.displayClientMessage(Component.translatable("mcextended.command.event.cannot_start.defi"), true);
 			return InteractionResult.FAIL;
 		}

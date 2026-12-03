@@ -3,6 +3,7 @@ package com.mcextended.event;
 import com.mcextended.challenge.ChallengeBell;
 import com.mcextended.elite.EliteRank;
 import com.mcextended.enchant.ModEnchantments;
+import com.mcextended.meteor.MeteorContent;
 import com.mcextended.ruby.RubyContent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,10 +37,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Le défi de la cloche : 5 vagues de plus en plus dures, déclenchées par le joueur avec la cloche de défi.
+ * Le défi de la cloche : 5 vagues de plus en plus dures, déclenchées par le joueur avec une cloche de défi.
+ * Il y a une cloche par monde (Overworld, Nether, End), chacune avec ses monstres et son butin ({@link ChallengeKind}).
  *
  * <ul>
- *   <li>Difficulté fixe, réglée pour le milieu de partie : elle ne dépend pas de la menace.</li>
+ *   <li>Difficulté fixe pour chaque cloche (Overworld &lt; Nether &lt; End) : elle ne dépend pas de la menace.</li>
  *   <li>Chaque vague tenue ajoute de l'équipement au butin. On ne le touche qu'en s'arrêtant entre deux vagues
  *       (clic droit avec la cloche) ou après la 5e vague. Mort, fuite (plus de 32 blocs de la cloche) = tout est perdu.</li>
  *   <li>20 secondes de pause entre les vagues. Les monstres arrivent de tous les côtés ; bloqués, ils cassent les
@@ -60,6 +62,7 @@ public class ChallengeEvent extends WorldEvent {
 	/** Les blocs plus durs que ça résistent aux monstres (pierre 1,5, planches 2, pierre des abîmes 3, obsidienne 50). */
 	private static final float MAX_BREAKABLE_HARDNESS = 3.0F;
 
+	private final ChallengeKind kind;
 	private BlockPos center;
 	/** Vague en cours (1 à 5), 0 avant la première. */
 	private int wave;
@@ -71,9 +74,17 @@ public class ChallengeEvent extends WorldEvent {
 	private final Map<Mob, Integer> stuck = new HashMap<>();
 	private final List<BlockPos> pillars = new ArrayList<>();
 
+	public ChallengeEvent(ChallengeKind kind) {
+		this.kind = kind;
+	}
+
+	public ChallengeKind kind() {
+		return kind;
+	}
+
 	@Override
 	public String id() {
-		return "defi";
+		return kind.eventId();
 	}
 
 	@Override
@@ -88,7 +99,7 @@ public class ChallengeEvent extends WorldEvent {
 
 	@Override
 	protected boolean start(ServerPlayer player) {
-		if (level.getDifficulty() == Difficulty.PEACEFUL) {
+		if (level.getDifficulty() == Difficulty.PEACEFUL || (!forced && level.dimension() != kind.dimension())) {
 			return false;
 		}
 		center = player.blockPosition();
@@ -108,6 +119,22 @@ public class ChallengeEvent extends WorldEvent {
 		lastDistance.clear();
 		stuck.clear();
 		List<Mob> spawned = new ArrayList<>();
+		switch (kind) {
+			case OVERWORLD -> overworldWave(player, number, spawned);
+			case NETHER -> netherWave(player, number, spawned);
+			case END -> endWave(player, number, spawned);
+		}
+		if (spawned.isEmpty()) {
+			return false;
+		}
+		waveTotal = spawned.size();
+		level.playSound(null, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.5F + 0.1F * number);
+		broadcast(Component.translatable(number == WAVES ? "mcextended.event.defi.last_wave" : "mcextended.event.defi.wave", number, WAVES, waveTotal));
+		return true;
+	}
+
+	/** Overworld : zombies, squelettes, araignées, poissons d'argent ; chef élite Diamant. */
+	private void overworldWave(ServerPlayer player, int number, List<Mob> spawned) {
 		switch (number) {
 			case 1 -> {
 				spawnMany(player, EntityType.ZOMBIE, 4, spawned);
@@ -146,13 +173,87 @@ public class ChallengeEvent extends WorldEvent {
 				eliteAmong(spawned, EliteRank.DIAMANT, EliteRank.OR, EliteRank.OR);
 			}
 		}
-		if (spawned.isEmpty()) {
-			return false;
+	}
+
+	/** Nether : squelettes wither, brutes piglins, blazes, cubes de magma, hoglins ; chef élite Netherite. */
+	private void netherWave(ServerPlayer player, int number, List<Mob> spawned) {
+		switch (number) {
+			case 1 -> {
+				spawnMany(player, EntityType.WITHER_SKELETON, 4, spawned);
+				spawnMany(player, EntityType.MAGMA_CUBE, 3, spawned);
+				spawnMany(player, EntityType.BLAZE, 3, spawned);
+				eliteAmong(spawned, EliteRank.FER);
+			}
+			case 2 -> {
+				spawnMany(player, EntityType.WITHER_SKELETON, 4, spawned);
+				spawnMany(player, EntityType.PIGLIN_BRUTE, 3, spawned);
+				spawnMany(player, EntityType.BLAZE, 3, spawned);
+				spawnMany(player, EntityType.MAGMA_CUBE, 2, spawned);
+				eliteAmong(spawned, EliteRank.OR, EliteRank.FER);
+			}
+			case 3 -> {
+				spawnMany(player, EntityType.WITHER_SKELETON, 4, spawned);
+				spawnMany(player, EntityType.PIGLIN_BRUTE, 3, spawned);
+				spawnMany(player, EntityType.HOGLIN, 3, spawned);
+				spawnMany(player, EntityType.BLAZE, 3, spawned);
+				spawnMany(player, EntityType.MAGMA_CUBE, 2, spawned);
+				eliteAmong(spawned, EliteRank.OR, EliteRank.OR);
+			}
+			case 4 -> {
+				spawnMany(player, EntityType.WITHER_SKELETON, 5, spawned);
+				spawnMany(player, EntityType.PIGLIN_BRUTE, 4, spawned);
+				spawnMany(player, EntityType.HOGLIN, 3, spawned);
+				spawnMany(player, EntityType.BLAZE, 4, spawned);
+				spawnMany(player, EntityType.MAGMA_CUBE, 2, spawned);
+				eliteAmong(spawned, EliteRank.DIAMANT, EliteRank.OR, EliteRank.OR);
+			}
+			default -> {
+				spawnMany(player, EntityType.WITHER_SKELETON, 6, spawned);
+				spawnMany(player, EntityType.PIGLIN_BRUTE, 5, spawned);
+				spawnMany(player, EntityType.HOGLIN, 3, spawned);
+				spawnMany(player, EntityType.BLAZE, 4, spawned);
+				spawnMany(player, EntityType.MAGMA_CUBE, 2, spawned);
+				// Le chef : un squelette wither élite Netherite, avec deux élites Diamant.
+				eliteAmong(spawned, EliteRank.NETHERITE, EliteRank.DIAMANT, EliteRank.DIAMANT);
+			}
 		}
-		waveTotal = spawned.size();
-		level.playSound(null, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.5F + 0.1F * number);
-		broadcast(Component.translatable(number == WAVES ? "mcextended.event.defi.last_wave" : "mcextended.event.defi.wave", number, WAVES, waveTotal));
-		return true;
+	}
+
+	/** End : endermen, shulkers, endermites ; les élites les plus forts, chef élite Netherite plus coriace. */
+	private void endWave(ServerPlayer player, int number, List<Mob> spawned) {
+		switch (number) {
+			case 1 -> {
+				spawnMany(player, EntityType.ENDERMAN, 5, spawned);
+				spawnMany(player, EntityType.ENDERMITE, 5, spawned);
+				eliteAmong(spawned, EliteRank.OR);
+			}
+			case 2 -> {
+				spawnMany(player, EntityType.ENDERMAN, 6, spawned);
+				spawnMany(player, EntityType.SHULKER, 2, spawned);
+				spawnMany(player, EntityType.ENDERMITE, 4, spawned);
+				eliteAmong(spawned, EliteRank.OR, EliteRank.OR);
+			}
+			case 3 -> {
+				spawnMany(player, EntityType.ENDERMAN, 7, spawned);
+				spawnMany(player, EntityType.SHULKER, 4, spawned);
+				spawnMany(player, EntityType.ENDERMITE, 4, spawned);
+				eliteAmong(spawned, EliteRank.DIAMANT, EliteRank.OR);
+			}
+			case 4 -> {
+				spawnMany(player, EntityType.ENDERMAN, 8, spawned);
+				spawnMany(player, EntityType.SHULKER, 5, spawned);
+				spawnMany(player, EntityType.ENDERMITE, 5, spawned);
+				eliteAmong(spawned, EliteRank.DIAMANT, EliteRank.DIAMANT, EliteRank.OR);
+			}
+			default -> {
+				spawnMany(player, EntityType.ENDERMAN, 10, spawned);
+				spawnMany(player, EntityType.SHULKER, 5, spawned);
+				spawnMany(player, EntityType.ENDERMITE, 5, spawned);
+				eliteAmong(spawned, EliteRank.NETHERITE, EliteRank.DIAMANT, EliteRank.DIAMANT);
+				// Plus coriace que le chef du Nether : il encaisse moins de dégâts.
+				spawned.getFirst().addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+			}
+		}
 	}
 
 	private void spawnMany(ServerPlayer player, EntityType<? extends Mob> type, int count, List<Mob> out) {
@@ -345,18 +446,42 @@ public class ChallengeEvent extends WorldEvent {
 	private static final Item[] IRON = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_SWORD, Items.IRON_AXE};
 	private static final Item[] DIAMOND = {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD, Items.DIAMOND_AXE};
 	private static final Item[] RUBY = {RubyContent.RUBY_HELMET, RubyContent.RUBY_CHESTPLATE, RubyContent.RUBY_LEGGINGS, RubyContent.RUBY_BOOTS, RubyContent.RUBY_SWORD, RubyContent.RUBY_AXE};
+	private static final Item[] NETHERITE = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS, Items.NETHERITE_SWORD, Items.NETHERITE_AXE};
+	private static final Item[] ASTERITE = {MeteorContent.ASTERITE_HELMET, MeteorContent.ASTERITE_CHESTPLATE, MeteorContent.ASTERITE_LEGGINGS, MeteorContent.ASTERITE_BOOTS, MeteorContent.ASTERITE_SWORD, MeteorContent.ASTERITE_AXE};
 
-	/**
-	 * Ce que rapporte chaque vague : fer enchanté, fer bien enchanté (ou arc), diamant enchanté,
-	 * diamant bien enchanté (ou livre de la table en rubis), pièce en rubis bien enchantée.
-	 */
+	/** La pièce de la dernière vague : rubis (Overworld), netherite (Nether), astérite (End). */
+	public static Item[] finalPrizes(ChallengeKind kind) {
+		return switch (kind) {
+			case OVERWORLD -> RUBY;
+			case NETHER -> NETHERITE;
+			case END -> ASTERITE;
+		};
+	}
+
+	/** Ce que rapporte chaque vague, selon la cloche : le butin monte d'un matériau à chaque monde. */
 	ItemStack prizeFor(int number) {
-		return switch (number) {
-			case 1 -> enchanted(pick(IRON), 8 + random.nextInt(5));
-			case 2 -> random.nextFloat() < 0.3F ? enchanted(Items.BOW, 20 + random.nextInt(11)) : enchanted(pick(IRON), 20 + random.nextInt(11));
-			case 3 -> enchanted(pick(DIAMOND), 10 + random.nextInt(6));
-			case 4 -> random.nextFloat() < 0.3F ? rubyTableBook() : enchanted(pick(DIAMOND), 25 + random.nextInt(6));
-			default -> enchanted(pick(RUBY), 30);
+		return switch (kind) {
+			case OVERWORLD -> switch (number) {
+				case 1 -> enchanted(pick(IRON), 8 + random.nextInt(5));
+				case 2 -> random.nextFloat() < 0.3F ? enchanted(Items.BOW, 20 + random.nextInt(11)) : enchanted(pick(IRON), 20 + random.nextInt(11));
+				case 3 -> enchanted(pick(DIAMOND), 10 + random.nextInt(6));
+				case 4 -> random.nextFloat() < 0.3F ? rubyTableBook() : enchanted(pick(DIAMOND), 25 + random.nextInt(6));
+				default -> enchanted(pick(RUBY), 30);
+			};
+			case NETHER -> switch (number) {
+				case 1 -> enchanted(pick(DIAMOND), 10 + random.nextInt(6));
+				case 2 -> random.nextFloat() < 0.3F ? enchanted(Items.BOW, 30) : enchanted(pick(DIAMOND), 25 + random.nextInt(6));
+				case 3 -> enchanted(pick(RUBY), 20 + random.nextInt(6));
+				case 4 -> random.nextFloat() < 0.3F ? rubyTableBook() : enchanted(pick(RUBY), 30);
+				default -> enchanted(pick(NETHERITE), 30);
+			};
+			case END -> switch (number) {
+				case 1 -> enchanted(pick(RUBY), 20 + random.nextInt(6));
+				case 2 -> random.nextFloat() < 0.3F ? rubyTableBook() : enchanted(pick(RUBY), 30);
+				case 3 -> enchanted(pick(NETHERITE), 20 + random.nextInt(6));
+				case 4 -> random.nextFloat() < 0.3F ? rubyTableBook() : enchanted(pick(NETHERITE), 30);
+				default -> enchanted(pick(ASTERITE), 30);
+			};
 		};
 	}
 
@@ -426,9 +551,10 @@ public class ChallengeEvent extends WorldEvent {
 		pillars.clear();
 		// La cloche s'use à la fin de chaque défi : elle se casse au bout de 2.
 		// (Pas terminé = le défi n'a pas pu démarrer : la cloche ne s'use pas.)
+		// (Aussi quand on meurt : sinon on pourrait retenter sans rien perdre.)
 		ServerPlayer player = player();
 		if (isFinished() && player != null) {
-			ChallengeBell.wearOut(player);
+			ChallengeBell.wearOut(player, kind);
 		}
 	}
 }
