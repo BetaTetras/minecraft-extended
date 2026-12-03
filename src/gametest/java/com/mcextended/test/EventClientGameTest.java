@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.InfestedBlock;
 import org.slf4j.Logger;
@@ -76,7 +77,7 @@ public class EventClientGameTest implements FabricClientGameTest {
 
 	// ------------------------------------------------------------------
 
-	/** 0.23.0 : un événement gagné, puis un événement arrêté, ne doivent rien écrire dans le chat. */
+	/** 0.23.0 : rien dans le chat, pour un événement gagné, un événement arrêté, la pluie d'étoiles filantes et le festin. */
 	private void testSilentChat(ClientGameTestContext context, TestServerContext server) {
 		// Témoin : un vrai message doit être vu, sinon le test ne prouverait rien.
 		clearChat(context);
@@ -100,8 +101,32 @@ public class EventClientGameTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		check(breach.isFinished() && !breach.won(), "chat : la brèche doit être arrêtée sans victoire");
 		check(unexpectedChat(context).isEmpty(), "chat : la brèche arrêtée a écrit " + unexpectedChat(context));
-		LOGGER.info("[mcextended-test] Chat silencieux OK (horde gagnée, brèche arrêtée)");
 		reset(context, server);
+
+		clearChat(context);
+		start(server, "meteorites");
+		context.waitTicks(20);
+		check(unexpectedChat(context).isEmpty(), "chat : la pluie d'étoiles filantes a écrit " + unexpectedChat(context));
+		reset(context, server);
+
+		clearChat(context);
+		fillVein(server, Blocks.DIAMOND_ORE);
+		start(server, "festin");
+		context.waitTicks(20);
+		check(unexpectedChat(context).isEmpty(), "chat : le festin a écrit " + unexpectedChat(context));
+		reset(context, server);
+		fillVein(server, Blocks.DIRT);
+		LOGGER.info("[mcextended-test] Chat silencieux OK (horde gagnée, brèche arrêtée, étoiles filantes, festin)");
+	}
+
+	/** Remplit l'emplacement du filon (18 blocs) à côté du joueur. */
+	private void fillVein(TestServerContext server, Block block) {
+		server.runOnServer(mc -> {
+			BlockPos base = player(mc).blockPosition().offset(8, -1, 0);
+			for (BlockPos pos : BlockPos.betweenClosed(base.offset(0, -1, 0), base.offset(2, 0, 2))) {
+				level(mc).setBlockAndUpdate(pos, block.defaultBlockState());
+			}
+		});
 	}
 
 	private static void clearChat(ClientGameTestContext context) {
@@ -219,13 +244,7 @@ public class EventClientGameTest implements FabricClientGameTest {
 	}
 
 	private void testFeast(ClientGameTestContext context, TestServerContext server) {
-		server.runOnServer(mc -> {
-			ServerPlayer player = player(mc);
-			BlockPos base = player.blockPosition().offset(8, -1, 0);
-			for (BlockPos pos : BlockPos.betweenClosed(base.offset(0, -1, 0), base.offset(2, 0, 2))) {
-				level(mc).setBlockAndUpdate(pos, Blocks.DIAMOND_ORE.defaultBlockState());
-			}
-		});
+		fillVein(server, Blocks.DIAMOND_ORE);
 		FeastEvent feast = (FeastEvent) start(server, "festin");
 		server.runOnServer(mc -> {
 			check(feast.eventMobs().size() >= 3, "festin : au moins 3 mangeurs attendus");

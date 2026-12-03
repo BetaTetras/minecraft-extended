@@ -72,7 +72,7 @@ public class FeastEvent extends WorldEvent {
 		}
 		initialOres = vein.size();
 		nextBite = level.getGameTime() + BITE_INTERVAL;
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.HOSTILE, 1.5F, 1.6F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 2.0F, 0.5F);
 		return true;
 	}
 

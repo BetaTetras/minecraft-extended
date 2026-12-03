@@ -4,6 +4,8 @@ import com.mcextended.meteor.MeteorFall;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -71,6 +73,10 @@ public class MeteorShowerEvent extends WorldEvent {
 			meteorAt = 20 * 10;
 		} else if (random.nextDouble() < METEOR_CHANCE) {
 			meteorAt = (long) (length * (0.1 + random.nextDouble() * 0.6));
+		}
+		// Un carillon cristallin annonce les étoiles filantes.
+		for (ServerPlayer other : level.players()) {
+			level.playSound(null, other.getX(), other.getY(), other.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 1.5F, 1.4F);
 		}
 		return true;
 	}

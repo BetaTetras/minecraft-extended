@@ -5,7 +5,7 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 ## 0.23.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.
 - **Plus de petits textes au-dessus de la barre d'objets** pour les enchantements (Envol, Méga saut, Second souffle, Nyctalope) ni pour les élites (évolution, élite proche). Envol prêt : un petit son à la place.
-- Nouveaux sons : début du Festin, nid d'infestation détruit, porte-étendard tué, événement raté.
+- **Un son adapté à la place des messages** : les élites qui croquent le filon (Festin), un carillon pour la pluie d'étoiles filantes, un nid d'infestation qui meurt, le bouclier du porte-étendard qui se brise, une balise qui s'éteint quand un événement est raté, la longue-vue quand on allume ou éteint Nyctalope, une note quand Envol est prêt. Les autres événements avaient déjà le leur (cor de raid, rugissement, portail…).
 - Restent : les messages de la marmite et de l'orbe d'âme (informations utiles) et les retours des commandes.
 
 ## 0.22.0 — Marmite et soupes
