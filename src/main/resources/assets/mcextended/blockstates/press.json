@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mcextended:block/press"
+    },
+    "facing=east": {
+      "model": "mcextended:block/press",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mcextended:block/press",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mcextended:block/press",
+      "y": 270
+    }
+  }
+}

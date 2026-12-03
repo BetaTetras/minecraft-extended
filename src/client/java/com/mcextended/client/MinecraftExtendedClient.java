@@ -39,6 +39,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		ChargedStrikeClient.register();
 		CooldownDisplay.register();
 		PremonitionClient.register();
+		DrinkClient.register();
 		EntityRenderers.register(ThrownWeapon.TYPE, ThrownWeaponRenderer::new);
 		for (ArrowMaterial material : ArrowMaterial.values()) {
 			EntityRenderers.register(ArrowContent.entityType(material), context -> new MaterialArrowRenderer(context, material));

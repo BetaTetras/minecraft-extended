@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "PIP",
+    "P P",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mcextended:press"
+  }
+}

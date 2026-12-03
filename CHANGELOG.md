@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.28.0 — Boissons et tonneau de fermentation
+- **Tonneau de fermentation** : 11 alcools (dont 4 secrets), meilleurs avec le temps : jeune (1 jour), bonne (3 jours), vieillie (7 jours).
+- **Ivresse** : l'écran tangue et la visée se dégrade, puis Nausée et Lenteur. L'eau, le café et le lait au chocolat la font redescendre.
+- **Pressoir** : jus, limonade, eau gazeuse de l'End et smoothies au mélange libre, sans attente.
+- **Marmite** : avec une bouteille vide au lieu d'un bol, elle sert 6 boissons chaudes.
+
 ## 0.27.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.
 - **Plus de petits textes au-dessus de la barre d'objets** pour les enchantements (Envol, Méga saut, Second souffle, Nyctalope) ni pour les élites (évolution, élite proche). Envol prêt : un petit son à la place.

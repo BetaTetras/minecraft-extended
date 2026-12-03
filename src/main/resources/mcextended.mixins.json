@@ -5,6 +5,8 @@
 	"mixins": [
 		"AbstractArrowMixin",
 		"BlockMixin",
+		"DrinkLivingEntityMixin",
+		"DrinkPlayerMixin",
 		"EnchantmentMenuMixin",
 		"EntityFireMixin",
 		"EntityMixin",
@@ -16,6 +18,7 @@
 		"MobAccessor",
 		"MobMixin",
 		"NaturalSpawnerMixin",
+		"PotionContentsMixin",
 		"ProjectileMixin",
 		"ServerPlayerGameModeMixin",
 		"ThrownTridentMixin"
