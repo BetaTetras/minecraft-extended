@@ -12,21 +12,25 @@ s  #7A6050
 t  #5E4A3C
 u  #453529
 v  #2A1F18
-q  #12434F
+1  #2A1F5C   fond : dégradé, haut
+2  #25336E
+3  #1F4A7A
+4  #1B6080
+5  #1A7685   fond : dégradé, bas
 c  #2FC9C4
 e  #A5F7F0
 k  #0B2E36
 grid
 ......pppo......
-....ppqqqqoo....
-...pqwqqqqqqo...
-...pwwqqcqqqo...
-..pqwqqccqqqqo..
-..pqqqceecqqqo..
-..pqqceeeecqqo..
-..pqqckeekcqqo..
-..apqceeeecqoa..
-.alapqqqqqqoaba.
+....pp1111oo....
+...p1w111111o...
+...pww22c222o...
+..p2w22cc2222o..
+..p333ceec333o..
+..p33ceeeec33o..
+..p44ckeekc44o..
+..ap4ceeeec4oa..
+.alap555555oaba.
 .albasstsssabda.
 ..abtstlasttda..
 ..vtstlbdatstv..
