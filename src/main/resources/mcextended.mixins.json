@@ -17,6 +17,9 @@
 		"MobMixin",
 		"NaturalSpawnerMixin",
 		"ProjectileMixin",
+		"ReinforceItemStackMixin",
+		"ReinforceKnockbackMixin",
+		"ReinforcePlayerMixin",
 		"ServerPlayerGameModeMixin",
 		"ThrownTridentMixin"
 	],

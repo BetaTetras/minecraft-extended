@@ -324,6 +324,49 @@ Verre             | Perle de l'Ender  | Verre
 Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
 ```
 
+## Le renforcement
+
+Une **enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite)
+permet de **renforcer** un objet : clic droit dessus, puis l'objet à gauche et **1 unité de son matériau** au milieu.
+**Pur hasard** : rien ne permet d'améliorer ses chances, et le résultat affiché ne montre rien. Le tirage se fait au
+moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque essai remplace tout** l'ancien renforcement.
+
+- **Tous les objets qui ont de la durabilité.** Matériau : celui qui répare l'objet à l'enclume ; sinon celui de sa recette
+  (ficelle pour l'arc, l'arbalète et les cannes ; membrane de phantom pour les élytres ; éclat de prismarine pour le trident ;
+  lingot de fer pour les cisailles et le briquet ; lingot de cuivre pour le pinceau ; éclat d'améthyste pour l'orbe d'âme).
+- **Coût en XP** : fer, chaîne, or et cuivre 3 niveaux ; diamant 5 ; rubis et astérite 8 ; netherite 10 ; le reste
+  (bois, pierre, cuir, ficelle…) 2. Gratuit en créatif.
+- Un objet renforcé puis amélioré à la table de forge **garde son renforcement** (appliqué sur ses nouvelles valeurs).
+
+### Grades
+
+| Grade | Chance | Icône | Bonus commun / rare / épique / légendaire |
+|---|---|---|---|
+| Raté | 30 % | — (texte gris foncé) | seulement des malus |
+| Commun | 40 % | 1 morceau gris du ❖ | 70 / 25 / 4 / 1 % |
+| Rare | 18 % | 2 morceaux bleus | 35 / 50 / 12 / 3 % |
+| Épique | 8 % | 3 morceaux violets | 15 / 35 / 40 / 10 % |
+| Légendaire | 3,5 % | ❖ complet doré | 5 / 20 / 40 / 35 % |
+| Originelle | 0,4 % | ❖ vide rouge | comme Légendaire (+ un effet originel : à venir) |
+| Unique | 0,1 % | losange arc-en-ciel qui change de couleur | comme Légendaire (+ un effet unique : à venir) |
+
+- **Nombre d'effets** : 1 → 30 %, 2 → 30 %, 3 → 20 %, 4 → 13 %, 5 → 7 %. Jamais deux fois le même.
+- Chaque effet a **1 chance sur 4 d'être un malus** (Raté : que des malus). Malus léger 60 %, moyen 30 %, grave 10 %.
+- Seulement des effets qui vont avec l'objet (tous les objets, armes, outils, armure).
+- Les attributs **s'ajoutent** à ceux de l'objet. La durabilité ne descend jamais sous **un quart** de celle de l'objet.
+
+### Effets déjà actifs
+
+| Pour | Bonus | Malus |
+|---|---|---|
+| Tous | Durable +100 durabilité (commun), Robuste +250 (rare), Increvable +500 (épique), Inusable +1 000 (légendaire) | Fragile −100 (léger), Friable −250 (moyen), Maudit −500 (grave) |
+| Armes | Aiguisé +1 dégât, Vif +5 % vitesse d'attaque, Lourd plus de recul (communs) ; Tranchant +2, Véloce +10 % (rares) ; Brutal +3 (épique) ; Massacreur +5 (légendaire) | Émoussé −1, Lent −5 %, Mou aucun recul (légers) ; Ébréché −2 (moyen) ; Brisé −3 (grave) |
+| Outils | Rapide +10 % minage, Pratique +0,5 bloc de portée (communs) ; Très rapide +20 % (rare) ; Fulgurant +35 % (épique) ; Instantané +60 % (légendaire) | Poussif −15 %, Court −0,5 bloc (légers) ; Pesant −30 % (moyen) |
+| Armure | Renforcé +1 armure, Ancré +5 % résistance au recul (communs) ; Blindé +2, Solide +1 robustesse (rares) ; Bastion +3, Agile +5 % vitesse (épiques) ; Vitalité +1 cœur, Forteresse +2 armure +2 robustesse (légendaires) | Fissuré −1 armure (léger) ; Lourd −5 % vitesse (moyen) ; Encombrant −10 %, Faible −1 cœur (graves) |
+
+Les autres effets de la conception (B1 à B70, M1 à M34), les originels, les uniques et les secrets viendront dans les
+prochaines étapes. L'arc, l'arbalète, le bouclier, les élytres et la canne n'ont pour l'instant que les effets de durabilité.
+
 ## Marmite et soupes
 
 Un **chaudron d'eau plein** devient une **marmite** dès qu'on y met un ingrédient (clic droit, 1 à 5 au choix). Avec une

@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.28.0 — Le renforcement (étape 1)
+- **Enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite). Clic droit : fenêtre de **renforcement**.
+- Objet avec durabilité + **1 unité** de son matériau + un peu d'XP (2 à 10 niveaux) → un **grade** au hasard (de Raté à Unique) et **1 à 5 effets**, bonus ou malus. Tirage fait seulement quand on prend l'objet ; chaque essai **remplace** tout.
+- Infobulle sous le nom : icône du grade (morceaux du ❖), nom en couleur, bonus en vert, malus en rouge.
+- Déjà actifs : les effets de durabilité, de dégâts, de vitesse d'attaque et de minage, de portée, d'armure, de robustesse, de recul, de vitesse et de vie (39 effets). Les autres effets, les originels, les uniques et les secrets viendront ensuite.
+
 ## 0.27.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.
 - **Plus de petits textes au-dessus de la barre d'objets** pour les enchantements (Envol, Méga saut, Second souffle, Nyctalope) ni pour les élites (évolution, élite proche). Envol prêt : un petit son à la place.

@@ -11,6 +11,7 @@ import com.mcextended.elite.NemesisManager;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.event.EventManager;
 import com.mcextended.meteor.MeteorContent;
+import com.mcextended.reinforce.ReinforceContent;
 import com.mcextended.ruby.RubyContent;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -30,6 +31,7 @@ public class MinecraftExtended implements ModInitializer {
 		SoulOrb.register();
 		ChallengeBell.register();
 		CookingContent.register();
+		ReinforceContent.register();
 		EliteEvents.register();
 		NemesisManager.register();
 		DevourerContent.register();

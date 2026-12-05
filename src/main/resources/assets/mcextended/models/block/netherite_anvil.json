@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_anvil",
+  "textures": {
+    "particle": "mcextended:block/netherite_anvil",
+    "body": "mcextended:block/netherite_anvil",
+    "top": "mcextended:block/netherite_anvil_top"
+  }
+}
