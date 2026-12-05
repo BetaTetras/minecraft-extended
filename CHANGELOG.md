@@ -8,6 +8,7 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 - **Séquence spéciale** à l'enclume quand un secret est forgé (silence, grondement, cloche grave, spirale noire et violette qui éclate) et message « Un secret a été forgé… » pour tout le monde.
 - **Commandes de test** `/renforcement secret <nom>` et `/renforcement reveler`.
 - **Symbole du grade retiré** des icônes d'objets (inventaire, barre, coffres) : le grade ne se voit plus que dans l'infobulle.
+- **Retouches après essai** : infobulle étroite (seulement le nom corrompu tant que le secret est caché, description en lignes courtes une fois révélé) ; Immortel = un coup mortel coûte 1 niveau au lieu de tuer ; Aile d'ange freine avec « reculer » ; Propulseur affiche son temps de vol en barre rouge à la place de la barre d'XP ; Collecteur d'âmes tire une âme par clic droit (5 dégâts) ; Élan plus puissant (+75 %, marches d'un bloc, sauts plus longs, sprint sans faim, un coup ne retire que la moitié).
 
 ## 0.28.0 — Le renforcement (étape 1)
 - **Enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite). Clic droit : fenêtre de **renforcement**.

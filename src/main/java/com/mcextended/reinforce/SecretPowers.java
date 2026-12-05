@@ -59,11 +59,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SecretPowers {
 	// --- Élan ---
-	/** +8 % de vitesse par seconde de sprint… */
-	public static final double ELAN_PER_SECOND = 0.08;
-	/** … jusqu'à +40 % (au bout de 5 s). */
-	public static final double ELAN_MAX = 0.40;
+	/** +15 % de vitesse par seconde de sprint… */
+	public static final double ELAN_PER_SECOND = 0.15;
+	/** … jusqu'à +75 % (au bout de 5 s = {@link #ELAN_FULL_TICKS}). */
+	public static final double ELAN_MAX = 0.75;
+	public static final int ELAN_FULL_TICKS = 100;
+	/** À plein élan : hauteur de marche en plus (0,6 → 1,1 bloc) et distance horizontale des sauts ×1,5. */
+	public static final double ELAN_STEP = 0.5;
+	public static final double ELAN_JUMP = 1.5;
 	public static final Identifier ELAN_MODIFIER = MinecraftExtended.id("secret/elan");
+	public static final Identifier ELAN_STEP_MODIFIER = MinecraftExtended.id("secret/elan_step");
 
 	// --- Propulseur ---
 	/** Temps de vol total, rechargé en touchant le sol (3 s). */
@@ -74,8 +79,16 @@ public final class SecretPowers {
 
 	// --- Collecteur d'âmes ---
 	public static final int MAX_SOULS = 10;
-	public static final float DAMAGE_PER_SOUL = 2.0F;
+	/** Dégâts d'un tir (une âme). */
+	public static final float SHOT_DAMAGE = 5.0F;
+	/** Délai entre deux tirs : 0,25 s. */
+	public static final int SHOT_COOLDOWN = 5;
 	public static final double LASER_RANGE = 24.0;
+
+	// --- Aile d'ange ---
+	/** Freinage (touche reculer) : vitesse gardée par tick, jusqu'à une vitesse de plané lente (blocs par tick). */
+	public static final double BRAKE_FACTOR = 0.93;
+	public static final double BRAKE_MIN_SPEED = 0.45;
 
 	/** Les joueurs qui ont frappé ce monstre en portant la Couronne : il les attaque de nouveau. */
 	public static final AttachmentType<List<UUID>> PROVOKED = AttachmentRegistry.createPersistent(
@@ -127,9 +140,9 @@ public final class SecretPowers {
 			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			// Élan retombe à zéro quand on prend un coup.
+			// Un coup reçu retire la moitié de l'élan.
 			if (entity instanceof ServerPlayer player && taken > 0) {
-				SPRINT.remove(player.getUUID());
+				SPRINT.computeIfPresent(player.getUUID(), (id, ticks) -> ticks / 2);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(SecretPowers::onDeath);
@@ -139,8 +152,12 @@ public final class SecretPowers {
 			if (reinforcement == null || !reinforcement.has(ReinforceSecret.COLLECTEUR) || reinforcement.souls() <= 0) {
 				return InteractionResult.PASS;
 			}
+			if (player.getCooldowns().isOnCooldown(stack)) {
+				return InteractionResult.FAIL;
+			}
 			if (player instanceof ServerPlayer serverPlayer) {
-				fireSouls(serverPlayer, stack);
+				fireSoul(serverPlayer, stack);
+				player.getCooldowns().addCooldown(stack, SHOT_COOLDOWN);
 			}
 			return InteractionResult.SUCCESS;
 		});
@@ -151,32 +168,25 @@ public final class SecretPowers {
 	// ==================================================================
 
 	/**
-	 * Appelé par {@code ReinforceSecretPlayerMixin} avec les dégâts après l'armure : ils sont pris sur l'XP
-	 * (1 niveau = 1 cœur = 2 PV), et ce qui reste quand il n'y a plus assez de niveaux passe sur la vie.
+	 * Appelé par {@code ReinforceSecretPlayerMixin} avec les dégâts après l'armure. Les dégâts normaux touchent la vie
+	 * comme d'habitude ; seul un coup qui devrait tuer est annulé, et coûte 1 niveau d'XP à la place (la vie reste où
+	 * elle était). Sans niveau, le joueur meurt normalement. Pas contre le vide ni {@code /kill}.
 	 */
 	public static float absorbWithXp(Player player, DamageSource source, float amount) {
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
 		if (amount <= 0 || !Reinforcement.has(chest, ReinforceSecret.IMMORTEL) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-				|| !(player instanceof ServerPlayer serverPlayer)) {
+				|| !(player instanceof ServerPlayer serverPlayer) || player.experienceLevel <= 0
+				|| amount - player.getAbsorptionAmount() < player.getHealth()) {
 			return amount;
 		}
-		ReinforceSecrets.addProgress(player, chest, Math.round(amount * 10));
-		double available = player.experienceLevel + player.experienceProgress;
-		if (available <= 0) {
-			return amount;
-		}
-		double needed = amount / 2.0;
-		double taken = Math.min(available, needed);
-		double left = available - taken;
-		int level = (int) Math.floor(left);
-		serverPlayer.experienceProgress = (float) (left - level);
-		// Deux appels pour forcer l'envoi au joueur, même si le niveau ne change pas.
-		serverPlayer.setExperienceLevels(level + 1);
-		serverPlayer.setExperienceLevels(level);
+		serverPlayer.setExperienceLevels(player.experienceLevel - 1);
+		ReinforceSecrets.addProgress(player, chest, 1);
 		ServerLevel world = serverPlayer.level();
-		world.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.25F, 0.5F);
-		world.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.3, 0.5, 0.3, 0.3);
-		return (float) ((needed - taken) * 2.0);
+		world.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4F, 0.5F);
+		world.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 0.7F);
+		world.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0, player.getZ(), 15, 0.3, 0.5, 0.3, 0.5);
+		world.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.3, 0.5, 0.3, 0.0);
+		return 0.0F;
 	}
 
 	// ==================================================================
@@ -205,6 +215,15 @@ public final class SecretPowers {
 		Vec3 motion = player.getDeltaMovement();
 		player.setDeltaMovement(motion.add(look.x * 0.1 + (look.x * 1.5 - motion.x) * 0.5,
 				look.y * 0.1 + (look.y * 1.5 - motion.y) * 0.5, look.z * 0.1 + (look.z * 1.5 - motion.z) * 0.5));
+	}
+
+	/** Le freinage (touche reculer en planant) : ralentit doucement, jamais sous une vitesse de plané lente. */
+	public static void angelBrake(Player player) {
+		Vec3 motion = player.getDeltaMovement();
+		double speed = motion.length();
+		if (speed > BRAKE_MIN_SPEED) {
+			player.setDeltaMovement(motion.scale(Math.max(BRAKE_FACTOR, BRAKE_MIN_SPEED / speed)));
+		}
 	}
 
 	private static void onBoost(ServerPlayer player) {
@@ -266,20 +285,58 @@ public final class SecretPowers {
 	// S5 Élan
 	// ==================================================================
 
-	/** Le bonus de vitesse d'Élan pour ce nombre de ticks de sprint (par paliers de 2 %). */
+	/** Le bonus de vitesse d'Élan pour ce nombre de ticks de sprint (par paliers de 3 %, un tous les 4 ticks). */
 	public static double elanBonus(int sprintTicks) {
 		double bonus = Math.min(ELAN_MAX, ELAN_PER_SECOND * sprintTicks / 20.0);
-		return Math.floor(bonus * 50 + 1e-6) / 50.0;
+		return Math.floor(bonus * 100 / 3 + 1e-6) * 3 / 100.0;
+	}
+
+	/** L'élan en cours (bonus de vitesse d'Élan), lu sur l'attribut : marche aussi chez le joueur. */
+	public static double elanAmount(Player player) {
+		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		AttributeModifier modifier = speed == null ? null : speed.getModifier(ELAN_MODIFIER);
+		return modifier == null ? 0 : modifier.amount();
+	}
+
+	/** Plein élan (+75 %) : marches d'un bloc, sauts plus longs, traînée de vent. */
+	public static boolean elanFull(Player player) {
+		return elanAmount(player) >= ELAN_MAX - 1e-6;
+	}
+
+	/** Appelé après un saut ({@code ReinforceJumpMixin}) : à plein élan, le saut porte 50 % plus loin. */
+	public static void elanJump(Player player) {
+		if (elanFull(player)) {
+			Vec3 motion = player.getDeltaMovement();
+			player.setDeltaMovement(motion.x * ELAN_JUMP, motion.y, motion.z * ELAN_JUMP);
+		}
+	}
+
+	/** Le sprint ne coûte pas de faim tant que l'élan est actif ({@code ReinforceHungerMixin}). */
+	public static boolean sprintCostsFood(Player player) {
+		return !(player.isSprinting() && elanAmount(player) > 0);
 	}
 
 	private static void elan(ServerPlayer player, double moved) {
 		boolean active = Reinforcement.has(player.getItemBySlot(EquipmentSlot.LEGS), ReinforceSecret.ELAN) && player.isSprinting();
 		int ticks = 0;
 		if (active) {
-			ticks = SPRINT.merge(player.getUUID(), 1, Integer::sum);
+			ticks = SPRINT.merge(player.getUUID(), 1, (a, b) -> Math.min(ELAN_FULL_TICKS, a + b));
 			addPending(player, ReinforceSecret.ELAN, moved);
 		} else {
 			SPRINT.remove(player.getUUID());
+		}
+		boolean full = ticks >= ELAN_FULL_TICKS;
+		AttributeInstance step = player.getAttribute(Attributes.STEP_HEIGHT);
+		if (full != step.hasModifier(ELAN_STEP_MODIFIER)) {
+			if (full) {
+				step.addOrUpdateTransientModifier(new AttributeModifier(ELAN_STEP_MODIFIER, ELAN_STEP, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				step.removeModifier(ELAN_STEP_MODIFIER);
+			}
+		}
+		if (full && player.tickCount % 2 == 0) {
+			Vec3 back = player.position().subtract(player.getLookAngle().multiply(1, 0, 1).normalize().scale(0.5));
+			player.level().sendParticles(ParticleTypes.SMALL_GUST, back.x, back.y + 0.3, back.z, 1, 0.15, 0.1, 0.15, 0.0);
 		}
 		double bonus = elanBonus(ticks);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -351,10 +408,11 @@ public final class SecretPowers {
 	}
 
 	/**
-	 * Clic droit : toutes les âmes partent en un rayon droit (24 blocs, arrêté par les blocs) qui traverse les
-	 * créatures et fait 2 dégâts par âme à chacune. Renvoie le nombre de créatures touchées.
+	 * Clic droit : une âme part en un rayon droit (24 blocs, arrêté par les blocs) qui traverse les créatures et
+	 * fait 5 dégâts à chacune (sans attendre la fin de leur temps d'invulnérabilité, pour enchaîner les tirs).
+	 * Renvoie le nombre de créatures touchées.
 	 */
-	public static int fireSouls(ServerPlayer player, ItemStack sword) {
+	public static int fireSoul(ServerPlayer player, ItemStack sword) {
 		Reinforcement reinforcement = sword.get(ReinforceContent.REINFORCEMENT);
 		if (reinforcement == null || reinforcement.souls() <= 0) {
 			return 0;
@@ -366,13 +424,14 @@ public final class SecretPowers {
 		if (wall.getType() != HitResult.Type.MISS) {
 			end = wall.getLocation();
 		}
-		float damage = DAMAGE_PER_SOUL * reinforcement.souls();
-		sword.set(ReinforceContent.REINFORCEMENT, reinforcement.withSouls(0));
+		float damage = SHOT_DAMAGE;
+		sword.set(ReinforceContent.REINFORCEMENT, reinforcement.withSouls(reinforcement.souls() - 1));
 		Vec3 from = start;
 		Vec3 to = end;
 		List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0),
 				e -> e != player && e.isAlive() && e.getBoundingBox().inflate(0.3).clip(from, to).isPresent());
 		for (LivingEntity target : hit) {
+			target.invulnerableTime = 0;
 			target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
 		}
 		// Le rayon : des âmes tout le long, et un éclat au bout.

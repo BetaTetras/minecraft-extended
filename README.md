@@ -388,18 +388,19 @@ Forger un secret : après les deux coups d'enclume, une demi-seconde de silence,
 l'End, rugissement lointain, cloche grave) pendant qu'une spirale noire et violette monte autour de l'enclume, puis
 elle éclate. Tout le monde voit « *Un secret a été forgé…* » dans le chat (sans dire lequel).
 
-Dans l'infobulle, la ligne du secret est écrite en **texte corrompu** ; les lettres du nom se dévoilent **une par une**
-avec l'usage, puis le nom et la description apparaissent **en vert** (avec un petit message au joueur).
+Dans l'infobulle, seul le **nom** du secret est écrit, en **texte corrompu** (la ligne n'est pas plus large que le nom) ;
+ses lettres se dévoilent **une par une** avec l'usage, puis le nom et la description apparaissent **en vert**, la
+description coupée en lignes d'environ 30 caractères (avec un petit message au joueur).
 
 | Secret | Objet | Pouvoir | Nom complet au bout de |
 |---|---|---|---|
-| Immortel | plastron | les dégâts (après l'armure) sont pris sur l'**expérience** : 1 niveau = 1 cœur (2 PV) ; quand il n'y a plus assez de niveaux, le reste passe sur la vie. Petit son et particules quand l'XP absorbe. Pas contre le vide ni `/kill` | 1 000 dégâts encaissés |
+| Immortel | plastron | les dégâts normaux touchent la vie comme d'habitude ; un coup qui devrait **tuer** est annulé et coûte **1 niveau d'XP** à la place (ex. niveau 103 → 102), la vie reste où elle était. Sans niveau, on meurt normalement. Petit son et particules à chaque sauvetage. Pas contre le vide ni `/kill` | 100 morts évitées |
 | Désintégrateur | pioche | casse **instantanément** tout bloc cassable (pas la bedrock ni les blocs incassables), drops normaux | 5 000 blocs cassés |
-| Aile d'ange | élytres | en vol plané, **maintenir « avancer »** (Z/W) pousse comme une fusée, sans fin et sans en consommer ; traînée d'étincelles | 20 km planés |
+| Aile d'ange | élytres | en vol plané, **maintenir « avancer »** (Z/W) pousse comme une fusée, sans fin et sans en consommer (traînée d'étincelles) ; **maintenir « reculer »** (S) freine doucement jusqu'à une vitesse de plané lente, sans arrêt brutal | 20 km planés |
 | Couronne des ténèbres | casque | les monstres hostiles **ne ciblent plus** le joueur tant qu'il ne les a pas frappés (un monstre frappé redevient hostile envers lui). Les boss attaquent quand même : Ender Dragon, Wither, Warden, gardien ancien, Dévoreur. Les élites comptent comme des monstres normaux | 10 nuits dehors (1 nuit = 10 000 ticks dehors la nuit) |
-| Élan | jambières | en sprint, **+8 % de vitesse par seconde** jusqu'à +40 % au bout de 5 s ; retombe à zéro si on arrête de sprinter ou qu'on prend un coup | 20 km sprintés |
-| Propulseur | bottes | en l'air, **maintenir « sauter »** fait monter comme un jetpack (petites flammes sous les pieds) : 3 s de vol, rechargé en touchant le sol. Démarre après un court instant en l'air, pour que le saut normal, Bourrasque et Méga saut marchent comme avant ; pas de dégâts de chute pendant la poussée | 20 km parcourus en les portant |
-| Collecteur d'âmes | épée | chaque monstre tué avec l'épée charge **une âme** (max 10, affichées dans l'infobulle) ; **clic droit** tire toutes les âmes en un **rayon droit** (24 blocs, arrêté par les blocs) qui traverse les créatures et fait **2 dégâts par âme** à chacune | 500 monstres tués |
+| Élan | jambières | en sprint, **+15 % de vitesse par seconde** jusqu'à **+75 %** au bout de 5 s. À plein élan : on monte les **marches d'un bloc** sans sauter, les **sauts portent 50 % plus loin**, petite traînée de vent. Le sprint ne coûte **pas de faim** tant que l'élan est actif. Un coup reçu retire la **moitié** de l'élan ; arrêter de sprinter le remet à zéro | 20 km sprintés |
+| Propulseur | bottes | en l'air, **maintenir « sauter »** fait monter comme un jetpack (petites flammes sous les pieds) : 3 s de vol, rechargé en touchant le sol. Le temps restant s'affiche en **barre rouge** à la place de la barre d'XP pendant le vol (tant que la réserve n'est pas pleine). Démarre après un court instant en l'air, pour que le saut normal, Bourrasque et Méga saut marchent comme avant ; pas de dégâts de chute pendant la poussée | 20 km parcourus en les portant |
+| Collecteur d'âmes | épée | chaque monstre tué avec l'épée stocke **une âme** (max 10, affichées dans l'infobulle) ; chaque **clic droit** tire **une âme** en un **rayon droit** (24 blocs, arrêté par les blocs) qui traverse les créatures et fait **5 dégâts** à chacune. Tirs enchaînables (0,25 s entre deux) : 3 monstres tués = 3 tirs | 500 monstres tués |
 
 ## Marmite et soupes
 

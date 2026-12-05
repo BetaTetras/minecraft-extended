@@ -14,8 +14,8 @@ import net.minecraft.world.item.Items;
  * avec l'usage, jusqu'à {@link #goal} (dans l'unité de {@link #unit}).
  */
 public enum ReinforceSecret implements StringRepresentable {
-	/** S1 plastron : les dégâts sont pris sur l'XP. Progression : dixièmes de PV encaissés (1 000 dégâts). */
-	IMMORTEL("immortel", 10_000, stack -> stack.is(ItemTags.CHEST_ARMOR)),
+	/** S1 plastron : un coup mortel coûte 1 niveau au lieu de tuer. Progression : morts évitées (100). */
+	IMMORTEL("immortel", 100, stack -> stack.is(ItemTags.CHEST_ARMOR)),
 	/** S2 pioche : casse tout instantanément, sauf la bedrock. Progression : blocs cassés. */
 	DESINTEGRATEUR("desintegrateur", 5_000, stack -> stack.is(ItemTags.PICKAXES)),
 	/** S3 élytres : propulsion continue sans fusée. Progression : mètres planés (20 km). */
@@ -26,7 +26,7 @@ public enum ReinforceSecret implements StringRepresentable {
 	ELAN("elan", 20_000, stack -> stack.is(ItemTags.LEG_ARMOR)),
 	/** S6 bottes : jetpack. Progression : mètres parcourus en les portant (20 km). */
 	PROPULSEUR("propulseur", 20_000, stack -> stack.is(ItemTags.FOOT_ARMOR)),
-	/** S7 épée : les kills chargent des âmes, clic droit les tire en laser. Progression : monstres tués (500). */
+	/** S7 épée : les kills chargent des âmes, chaque clic droit en tire une en laser. Progression : monstres tués (500). */
 	COLLECTEUR("collecteur", 500, stack -> stack.is(ItemTags.SWORDS));
 
 	public static final Codec<ReinforceSecret> CODEC = StringRepresentable.fromEnum(ReinforceSecret::values);

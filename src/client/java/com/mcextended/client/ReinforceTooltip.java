@@ -33,6 +33,8 @@ public final class ReinforceTooltip {
 	private static final long FRAME_MILLIS = 150;
 	/** Durée d'un tour complet de l'arc-en-ciel du mot « Unique ». */
 	private static final float RAINBOW_MILLIS = 2400.0F;
+	/** Largeur maximale d'une ligne de description d'un secret révélé, en caractères. */
+	private static final int DESCRIPTION_WIDTH = 30;
 
 	private ReinforceTooltip() {
 	}
@@ -51,7 +53,7 @@ public final class ReinforceTooltip {
 		List<Component> lines = new ArrayList<>();
 		lines.add(gradeLine(reinforcement.grade(), now));
 		reinforcement.secret().ifPresent(secret -> {
-			lines.add(secretLine(reinforcement, secret));
+			lines.addAll(secretLines(reinforcement, secret));
 			if (secret == ReinforceSecret.COLLECTEUR) {
 				lines.add(Component.translatable("mcextended.reinforce.souls", reinforcement.souls(), SecretPowers.MAX_SOULS)
 						.withStyle(ChatFormatting.DARK_AQUA));
@@ -70,14 +72,19 @@ public final class ReinforceTooltip {
 	}
 
 	/**
-	 * La ligne du secret : en texte corrompu (obfusqué) tant qu'il n'est pas révélé, les lettres du nom se
+	 * La ligne du secret : le nom en texte corrompu (obfusqué) tant qu'il n'est pas révélé, ses lettres se
 	 * dévoilant une par une avec la progression ; une fois révélé, le nom et la description en vert.
 	 */
-	public static Component secretLine(Reinforcement reinforcement, ReinforceSecret secret) {
+	public static List<Component> secretLines(Reinforcement reinforcement, ReinforceSecret secret) {
 		Component name = Component.translatable(secret.translationKey());
-		Component description = Component.translatable(secret.translationKey() + ".desc");
 		if (reinforcement.secretRevealed()) {
-			return Component.translatable("mcextended.reinforce.secret_line", name, description).withStyle(ChatFormatting.GREEN);
+			// Nom, puis la description coupée en lignes d'environ 30 caractères (infobulle étroite).
+			List<Component> lines = new ArrayList<>();
+			lines.add(Component.literal("✦ ").append(name).withStyle(ChatFormatting.GREEN));
+			for (String part : wrap(Component.translatable(secret.translationKey() + ".desc").getString(), DESCRIPTION_WIDTH)) {
+				lines.add(Component.literal("   " + part).withStyle(ChatFormatting.GREEN));
+			}
+			return lines;
 		}
 		String text = name.getString();
 		int letters = (int) text.chars().filter(c -> c != ' ').count();
@@ -94,11 +101,30 @@ public final class ReinforceTooltip {
 					: Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withObfuscated(true)));
 			index++;
 		}
-		return Component.empty().withStyle(ChatFormatting.DARK_PURPLE)
+		// Seulement le nom tant qu'il est caché : la description corrompue rendait l'infobulle trop large.
+		return List.of(Component.empty().withStyle(ChatFormatting.DARK_PURPLE)
 				.append("✦ ")
-				.append(hidden)
-				.append(" : ")
-				.append(description.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withObfuscated(true)));
+				.append(hidden));
+	}
+
+	/** Coupe le texte aux espaces, en lignes d'au plus {@code width} caractères (un mot plus long reste entier). */
+	static List<String> wrap(String text, int width) {
+		List<String> lines = new ArrayList<>();
+		StringBuilder line = new StringBuilder();
+		for (String word : text.split(" ")) {
+			if (line.length() > 0 && line.length() + 1 + word.length() > width) {
+				lines.add(line.toString());
+				line.setLength(0);
+			}
+			if (line.length() > 0) {
+				line.append(' ');
+			}
+			line.append(word);
+		}
+		if (line.length() > 0) {
+			lines.add(line.toString());
+		}
+		return lines;
 	}
 
 	private static Component gradeLine(ReinforceGrade grade, long now) {

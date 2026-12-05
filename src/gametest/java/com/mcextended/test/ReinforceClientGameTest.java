@@ -2,6 +2,7 @@ package com.mcextended.test;
 
 import com.mcextended.MinecraftExtended;
 import com.mcextended.client.ReinforceScreen;
+import com.mcextended.client.SecretPowersClient;
 import com.mcextended.reinforce.EffectCategory;
 import com.mcextended.reinforce.EffectRarity;
 import com.mcextended.reinforce.ReinforceContent;
@@ -474,7 +475,8 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 
 	private void testSecrets(ClientGameTestContext context, TestServerContext server) {
 		testSecretLimit(context, server);
-		testImmortal(server);
+		testImmortal(context, server);
+		testAngelBrake(context);
 		testDisintegrator(server);
 		testCrown(context, server);
 		testSoulCollector(context, server);
@@ -530,30 +532,39 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 		LOGGER.info("[mcextended-test] Secrets : une fois par monde, commande et séquence OK");
 	}
 
-	/** Immortel : l'XP prend les dégâts (1 niveau = 2 PV), puis la vie quand il n'y en a plus assez. */
-	private void testImmortal(TestServerContext server) {
+	/** Immortel : coup normal = vie ; coup mortel = −1 niveau et survie ; sans niveau = mort. */
+	private void testImmortal(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			ServerLevel level = (ServerLevel) player.level();
 			player.setItemSlot(EquipmentSlot.CHEST, secretItem(Items.DIAMOND_CHESTPLATE, ReinforceSecret.IMMORTEL));
 			player.setHealth(player.getMaxHealth());
-			player.setExperienceLevels(10);
-			player.experienceProgress = 0;
+			player.setExperienceLevels(5);
 			player.invulnerableTime = 0;
 			player.hurtServer(level, level.damageSources().magic(), 4.0F);
-			check(player.experienceLevel == 8 && player.getHealth() == player.getMaxHealth(),
-					"4 dégâts = 2 niveaux, vie intacte ; trouvé niveau " + player.experienceLevel + ", vie " + player.getHealth());
-			check(player.getItemBySlot(EquipmentSlot.CHEST).get(ReinforceContent.REINFORCEMENT).secretProgress() == 40,
-					"la progression compte les dégâts encaissés (en dixièmes)");
-			player.setExperienceLevels(1);
+			check(player.experienceLevel == 5 && Math.abs(player.getHealth() - (player.getMaxHealth() - 4)) < 1e-3,
+					"un coup normal touche la vie : niveau " + player.experienceLevel + ", vie " + player.getHealth());
 			player.invulnerableTime = 0;
-			player.hurtServer(level, level.damageSources().magic(), 6.0F);
-			check(player.experienceLevel == 0 && player.experienceProgress < 1e-4 && Math.abs(player.getHealth() - (player.getMaxHealth() - 4)) < 1e-3,
-					"6 dégâts avec 1 niveau : 2 sur l'XP, 4 sur la vie ; trouvé niveau " + player.experienceLevel + ", vie " + player.getHealth());
-			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-			player.setHealth(player.getMaxHealth());
+			player.hurtServer(level, level.damageSources().magic(), 30.0F);
+			check(player.isAlive() && player.experienceLevel == 4 && Math.abs(player.getHealth() - (player.getMaxHealth() - 4)) < 1e-3,
+					"coup mortel : −1 niveau, vie inchangée ; trouvé niveau " + player.experienceLevel + ", vie " + player.getHealth());
+			check(player.getItemBySlot(EquipmentSlot.CHEST).get(ReinforceContent.REINFORCEMENT).secretProgress() == 1,
+					"la progression compte les morts évitées");
+			player.setExperienceLevels(0);
 			player.invulnerableTime = 0;
+			player.hurtServer(level, level.damageSources().magic(), 30.0F);
+			check(player.isDeadOrDying(), "sans niveau, le coup mortel doit tuer");
+			player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
+					net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 		});
+		context.waitTicks(30);
+		server.runCommand("kill @e[type=item]");
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(player.isAlive(), "le joueur doit être réapparu");
+			player.getInventory().clearContent();
+		});
+		context.waitTicks(10);
 		LOGGER.info("[mcextended-test] Immortel OK");
 	}
 
@@ -602,36 +613,52 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 		LOGGER.info("[mcextended-test] Couronne des ténèbres OK");
 	}
 
-	/** Collecteur d'âmes : un kill charge une âme, le clic droit tire et blesse (2 dégâts par âme). */
+	/** Collecteur d'âmes : 3 kills = 3 tirs de 5 dégâts, un petit délai entre deux tirs. */
 	private void testSoulCollector(ClientGameTestContext context, TestServerContext server) {
-		Zombie[] zombies = new Zombie[2];
+		Zombie[] zombies = new Zombie[4];
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			player.setItemInHand(InteractionHand.MAIN_HAND, secretItem(Items.DIAMOND_SWORD, ReinforceSecret.COLLECTEUR));
-			zombies[0] = spawnZombie(player, Direction.WEST, 2, true);
-			zombies[1] = spawnZombie(player, Direction.EAST, 5, true);
+			for (int i = 0; i < 3; i++) {
+				zombies[i] = spawnZombie(player, Direction.WEST, 2 + i, true);
+			}
+			zombies[3] = spawnZombie(player, Direction.EAST, 5, true);
 		});
 		context.waitTicks(25);
+		float[] before = new float[1];
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			ServerLevel level = (ServerLevel) player.level();
-			zombies[0].hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+			for (int i = 0; i < 3; i++) {
+				zombies[i].hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+			}
 			Reinforcement r = player.getMainHandItem().get(ReinforceContent.REINFORCEMENT);
-			check(!zombies[0].isAlive() && r.souls() == 1 && r.secretProgress() == 1, "un monstre tué doit charger 1 âme : " + r);
-			player.getMainHandItem().set(ReinforceContent.REINFORCEMENT, r.withSouls(5));
-			player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombies[1].position().add(0, 1.0, 0));
-			float before = zombies[1].getHealth();
+			check(r.souls() == 3 && r.secretProgress() == 3, "3 monstres tués = 3 âmes : " + r);
+			player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombies[3].position().add(0, 1.0, 0));
+			before[0] = zombies[3].getHealth();
 			player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
-			float lost = before - zombies[1].getHealth();
-			check(Math.abs(lost - 10.0F) < 1e-3, "5 âmes = 10 dégâts au zombie, trouvé " + lost);
-			check(player.getMainHandItem().get(ReinforceContent.REINFORCEMENT).souls() == 0, "les âmes doivent être tirées");
-			zombies[1].discard();
+			player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			check(player.getMainHandItem().get(ReinforceContent.REINFORCEMENT).souls() == 2, "deux clics trop rapprochés = un seul tir");
+		});
+		for (int shot = 0; shot < 3; shot++) {
+			context.waitTicks(SecretPowers.SHOT_COOLDOWN + 2);
+			server.runOnServer(mc -> {
+				ServerPlayer player = player(mc);
+				player.gameMode.useItem(player, (ServerLevel) player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			});
+		}
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			float lost = before[0] - zombies[3].getHealth();
+			check(Math.abs(lost - 3 * SecretPowers.SHOT_DAMAGE) < 1e-3, "3 tirs de 5 dégâts attendus (rien sans âme), trouvé " + lost);
+			check(player.getMainHandItem().get(ReinforceContent.REINFORCEMENT).souls() == 0, "les 3 âmes doivent être tirées");
+			zombies[3].discard();
 			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		});
 		LOGGER.info("[mcextended-test] Collecteur d'âmes OK");
 	}
 
-	/** Élan : la vitesse monte en sprint (vraies touches), et retombe quand on prend un coup. */
+	/** Élan : +75 % après 5 s de sprint (vraies touches), marche d'un bloc montée, un coup retire la moitié. */
 	private void testMomentum(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
@@ -642,34 +669,49 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.getInput().holdKey(options -> options.keyUp);
 		context.getInput().holdKey(options -> options.keySprint);
-		context.waitTicks(70);
-		double[] bonus = new double[1];
+		context.waitTicks(110);
+		double[] startY = new double[1];
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			var modifier = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER);
-			bonus[0] = modifier == null ? 0 : modifier.amount();
 			check(player.isSprinting(), "le joueur doit sprinter");
-			check(bonus[0] >= 0.2, "Élan : au moins +20 % après plus de 3 s de sprint, trouvé " + bonus[0]);
+			double bonus = SecretPowers.elanAmount(player);
+			check(Math.abs(bonus - SecretPowers.ELAN_MAX) < 1e-6, "Élan : +75 % après 5 s de sprint, trouvé " + bonus);
+			check(player.getAttribute(Attributes.STEP_HEIGHT).hasModifier(SecretPowers.ELAN_STEP_MODIFIER), "plein élan : marches d'un bloc");
+			// Une marche d'un bloc devant le joueur (il court vers le sud).
+			ServerLevel level = (ServerLevel) player.level();
+			BlockPos front = player.blockPosition().relative(Direction.SOUTH, 4);
+			for (int dx = -2; dx <= 2; dx++) {
+				for (int dz = 0; dz < 16; dz++) {
+					level.setBlockAndUpdate(front.offset(dx, 0, dz), Blocks.STONE.defaultBlockState());
+				}
+			}
+			startY[0] = player.getY();
+		});
+		context.waitTicks(12);
+		double climbed = context.computeOnClient(mc -> mc.player.getY()) - startY[0];
+		check(climbed > 0.9, "plein élan : la marche d'un bloc doit être montée sans sauter, monté de " + fmt(climbed));
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
 			ServerLevel level = (ServerLevel) player.level();
 			player.invulnerableTime = 0;
 			player.hurtServer(level, level.damageSources().magic(), 1.0F);
 		});
-		context.waitTicks(2);
+		context.waitTicks(1);
 		server.runOnServer(mc -> {
-			var modifier = player(mc).getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER);
-			double now = modifier == null ? 0 : modifier.amount();
-			check(now < 0.05, "Élan doit retomber après un coup, trouvé " + now);
+			double now = SecretPowers.elanAmount(player(mc));
+			check(now > 0.3 && now < 0.45, "un coup doit retirer la moitié de l'élan, trouvé " + now);
 		});
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.getInput().releaseKey(options -> options.keySprint);
 		context.waitTicks(10);
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			check(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER) == null, "plus de bonus sans sprint");
+			check(SecretPowers.elanAmount(player) == 0, "plus de bonus sans sprint");
+			check(!player.getAttribute(Attributes.STEP_HEIGHT).hasModifier(SecretPowers.ELAN_STEP_MODIFIER), "plus de marches d'un bloc");
 			player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
 			player.setHealth(player.getMaxHealth());
 		});
-		LOGGER.info("[mcextended-test] Élan OK (+{} % au bout de 3,5 s)", Math.round(bonus[0] * 100));
+		LOGGER.info("[mcextended-test] Élan OK (+75 %, marche montée de {} bloc)", fmt(climbed));
 	}
 
 	/** Propulseur : maintenir saut fait monter bien plus haut qu'un saut. */
@@ -680,9 +722,12 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 		context.getInput().holdKey(options -> options.keyJump);
 		context.waitTicks(30);
 		double height = context.computeOnClient(mc -> mc.player.getY()) - startY;
+		boolean bar = context.computeOnClient(mc -> SecretPowersClient.showsJetpackBar());
 		context.getInput().releaseKey(options -> options.keyJump);
+		check(bar, "la barre rouge du vol doit remplacer la barre d'XP pendant le vol");
 		check(height > 3.0, "Propulseur : le joueur doit monter de plus de 3 blocs, trouvé " + fmt(height));
 		context.waitTicks(80);
+		check(!context.computeOnClient(mc -> SecretPowersClient.showsJetpackBar()), "au sol, la barre d'XP normale doit revenir");
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
@@ -701,15 +746,42 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			return new int[] {start, obfuscated(secretTooltipLine(mc, stack))};
 		});
 		String name = context.computeOnClient(mc -> Component.translatable(ReinforceSecret.IMMORTEL.translationKey()).getString());
-		check(hidden[0] > name.length(), "au départ, le nom et la description doivent être corrompus : " + hidden[0]);
+		check(hidden[0] == name.replace(" ", "").length(), "au départ, seulement le nom corrompu (pas plus large que lui) : " + hidden[0]);
 		check(hidden[0] - hidden[1] == name.length() / 2, "à mi-chemin, la moitié du nom doit être dévoilée : " + hidden[0] + " → " + hidden[1]);
 		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, secretItem(Items.DIAMOND_CHESTPLATE, ReinforceSecret.IMMORTEL)));
 		server.runCommand("execute as @p run renforcement reveler");
 		context.waitTicks(5);
 		Component line = context.computeOnClient(mc -> secretTooltipLine(mc, mc.player.getMainHandItem()));
 		check(obfuscated(line) == 0 && line.getString().contains(name), "après /renforcement reveler, le nom doit être lisible : " + line.getString());
+		List<String> tooltip = context.computeOnClient(mc -> mc.player.getMainHandItem().getTooltipLines(Item.TooltipContext.of(mc.level), mc.player,
+				TooltipFlag.NORMAL).stream().map(Component::getString).toList());
+		String description = context.computeOnClient(mc -> Component.translatable(ReinforceSecret.IMMORTEL.translationKey() + ".desc").getString());
+		String joined = String.join(" ", tooltip.subList(3, tooltip.size())).replaceAll("\\s+", " ");
+		check(joined.contains(description), "la description doit suivre le nom : " + tooltip);
+		check(tooltip.get(3).strip().length() <= 30 && description.startsWith(tooltip.get(3).strip()),
+				"la description doit être coupée en lignes courtes : " + tooltip.get(3));
 		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 		LOGGER.info("[mcextended-test] Infobulle du secret OK : {}", line.getString());
+	}
+
+	/** Aile d'ange : reculer freine doucement, jamais sous une vitesse de plané lente. */
+	private void testAngelBrake(ClientGameTestContext context) {
+		double[] speeds = context.computeOnClient(mc -> {
+			mc.player.setDeltaMovement(2.0, 0, 0);
+			for (int i = 0; i < 5; i++) {
+				SecretPowers.angelBrake(mc.player);
+			}
+			double after5 = mc.player.getDeltaMovement().length();
+			for (int i = 0; i < 100; i++) {
+				SecretPowers.angelBrake(mc.player);
+			}
+			double end = mc.player.getDeltaMovement().length();
+			mc.player.setDeltaMovement(0, 0, 0);
+			return new double[] {after5, end};
+		});
+		check(speeds[0] < 1.5 && speeds[0] > 1.2, "5 ticks de freinage doivent ralentir doucement : " + speeds[0]);
+		check(Math.abs(speeds[1] - SecretPowers.BRAKE_MIN_SPEED) < 1e-3, "le freinage s'arrête à une vitesse de plané lente : " + speeds[1]);
+		LOGGER.info("[mcextended-test] Aile d'ange (freinage) OK");
 	}
 
 	/** La ligne du secret dans l'infobulle (juste sous la ligne du grade). */
