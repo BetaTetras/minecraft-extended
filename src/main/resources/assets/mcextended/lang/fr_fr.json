@@ -330,5 +330,10 @@
 	"mcextended.reinforce.effect.encombrant": "Encombrant",
 	"mcextended.reinforce.effect.encombrant.desc": "−10 % de vitesse",
 	"mcextended.reinforce.effect.faible": "Faible",
-	"mcextended.reinforce.effect.faible.desc": "−1 cœur"
+	"mcextended.reinforce.effect.faible.desc": "−1 cœur",
+	"mcextended.command.reinforce.no_item": "Tiens en main un objet qui a de la durabilité.",
+	"mcextended.command.reinforce.unknown_effect": "Effet inconnu : %s",
+	"mcextended.command.reinforce.removed": "Renforcement retiré.",
+	"mcextended.command.reinforce.none": "Cet objet n'est pas renforcé.",
+	"mcextended.command.reinforce.no_effect": "aucun effet"
 }

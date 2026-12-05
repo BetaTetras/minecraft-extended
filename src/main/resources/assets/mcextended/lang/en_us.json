@@ -330,5 +330,10 @@
 	"mcextended.reinforce.effect.encombrant": "Cumbersome",
 	"mcextended.reinforce.effect.encombrant.desc": "−10% speed",
 	"mcextended.reinforce.effect.faible": "Weak",
-	"mcextended.reinforce.effect.faible.desc": "−1 heart"
+	"mcextended.reinforce.effect.faible.desc": "−1 heart",
+	"mcextended.command.reinforce.no_item": "Hold an item that has durability.",
+	"mcextended.command.reinforce.unknown_effect": "Unknown effect: %s",
+	"mcextended.command.reinforce.removed": "Reinforcement removed.",
+	"mcextended.command.reinforce.none": "This item is not reinforced.",
+	"mcextended.command.reinforce.no_effect": "no effect"
 }

@@ -26,7 +26,11 @@ public final class ReinforceRoll {
 	}
 
 	public static Reinforcement roll(RandomSource random, ItemStack stack) {
-		ReinforceGrade grade = ReinforceGrade.roll(random);
+		return roll(random, stack, ReinforceGrade.roll(random));
+	}
+
+	/** Le tirage avec un grade imposé (commande de test). */
+	public static Reinforcement roll(RandomSource random, ItemStack stack, ReinforceGrade grade) {
 		int count = rollCount(random);
 		List<ReinforceEffect> pool = ReinforceEffect.compatible(stack);
 		List<ReinforceEffect> chosen = new ArrayList<>();

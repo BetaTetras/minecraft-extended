@@ -63,6 +63,8 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			testRecipeAndBlock(context, server);
 			testMenu(server);
 			testFeedback(context, server);
+			testCommands(context, server);
+			testAnvilLook(context, server);
 			testAttributes(context, server);
 			testKnockback(context, server);
 			testTooltip(context);
@@ -174,6 +176,61 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		server.runOnServer(mc -> check(ReinforceFeedback.running() == 0, "toutes les séquences doivent être jouées jusqu'au bout"));
 		LOGGER.info("[mcextended-test] Sons et particules des 7 grades OK");
+	}
+
+	/** Les commandes de test sur l'objet tenu en main. */
+	private void testCommands(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD)));
+		server.runCommand("execute as @p run renforcement grade legendaire");
+		server.runOnServer(mc -> {
+			Reinforcement r = player(mc).getMainHandItem().get(ReinforceContent.REINFORCEMENT);
+			check(r != null && r.grade() == ReinforceGrade.LEGENDAIRE, "/renforcement grade legendaire : " + r);
+		});
+		server.runCommand("execute as @p run renforcement effet massacreur mcextended:veloce emousse");
+		server.runOnServer(mc -> {
+			Reinforcement r = player(mc).getMainHandItem().get(ReinforceContent.REINFORCEMENT);
+			check(r != null && r.effects().equals(List.of(ReinforceEffect.MASSACREUR, ReinforceEffect.VELOCE, ReinforceEffect.EMOUSSE))
+					&& r.grade() == ReinforceGrade.LEGENDAIRE, "/renforcement effet : effets exacts attendus, trouvé " + r);
+		});
+		server.runCommand("execute as @p run renforcement effet massacreur inconnu");
+		server.runOnServer(mc -> check(player(mc).getMainHandItem().get(ReinforceContent.REINFORCEMENT).effects().size() == 3,
+				"un effet inconnu ne doit rien changer"));
+		server.runCommand("execute as @p run renforcement info");
+		server.runCommand("execute as @p run renforcement retirer");
+		server.runOnServer(mc -> {
+			check(!player(mc).getMainHandItem().has(ReinforceContent.REINFORCEMENT), "/renforcement retirer doit enlever le renforcement");
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		context.waitTicks(25);
+		LOGGER.info("[mcextended-test] Commandes /renforcement OK");
+	}
+
+	/** Contrôle visuel de l'enclume (capture pour vérification, pas pour l'auteur). */
+	private void testAnvilLook(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = (ServerLevel) player.level();
+			BlockPos center = anvilPos(player);
+			Direction[] facings = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+			for (int i = 0; i < 4; i++) {
+				BlockPos pos = center.relative(Direction.EAST, i * 2 - 3);
+				level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+				level.setBlockAndUpdate(pos, ReinforceContent.NETHERITE_ANVIL.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.AnvilBlock.FACING, facings[i]));
+			}
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ReinforceContent.NETHERITE_ANVIL_ITEM));
+		});
+		BlockPos[] center = new BlockPos[1];
+		server.runOnServer(mc -> center[0] = anvilPos(player(mc)));
+		for (int shot = 0; shot < 2; shot++) {
+			double dz = shot == 0 ? 3.0 : -3.0;
+			server.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f",
+					center[0].getX() + 0.5 + (shot == 0 ? -2.0 : 2.0), center[0].getY() + 2.0, center[0].getZ() + 0.5 + dz,
+					center[0].getX() + 0.5, center[0].getY() + 0.3, center[0].getZ() + 0.5));
+			context.waitTicks(20);
+			context.takeScreenshot("mcextended_enclume_netherite_" + shot);
+		}
+		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 	}
 
 	private void testAttributes(ClientGameTestContext context, TestServerContext server) {

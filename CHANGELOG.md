@@ -6,6 +6,8 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 - **Enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite). Clic droit : fenêtre de **renforcement**.
 - Objet avec durabilité + **1 unité** de son matériau + un peu d'XP (2 à 10 niveaux) → un **grade** au hasard (de Raté à Unique) et **1 à 5 effets**, bonus ou malus. Tirage fait seulement quand on prend l'objet ; chaque essai **remplace** tout.
 - **Sons et particules** : deux coups d'enclume avec des étincelles, puis un troisième coup qui annonce le grade (pschitt et fumée pour Raté, carillon bleu pour Rare, tourbillon violet pour Épique, gerbe dorée pour Légendaire, anneau de feu rouge pour Originelle, feu d'artifice arc-en-ciel pour Unique).
+- **Texture de l'enclume corrigée** : la bande dorée n'apparaît plus qu'à l'horizontale, sous le bord de la table de frappe (avant, elle sortait en bandes verticales et sur le socle).
+- **Commande de test** `/renforcement` (opérateurs) : forcer un grade, poser des effets précis, retirer, afficher.
 - Infobulle sous le nom : icône du grade (morceaux du ❖), nom en couleur, bonus en vert, malus en rouge.
 - Déjà actifs : les effets de durabilité, de dégâts, de vitesse d'attaque et de minage, de portée, d'armure, de robustesse, de recul, de vitesse et de vie (39 effets). Les autres effets, les originels, les uniques et les secrets viendront ensuite.
 

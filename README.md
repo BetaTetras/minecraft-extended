@@ -620,6 +620,9 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
 - `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`, `defi`, `defi_nether`, `defi_end`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
+- `/renforcement grade <rate|commun|rare|epique|legendaire|originelle|unique>` : renforce l'objet tenu en main avec ce grade (tirage complet des effets, avec les sons). Gratuit.
+- `/renforcement effet <id> [<id>…]` : pose exactement ces effets (auto-complétion des identifiants : `massacreur`, `veloce`, `durable`, `mou`…), en gardant le grade de l'objet (Commun s'il n'en avait pas). Ex. : `/renforcement effet massacreur veloce emousse`
+- `/renforcement retirer` : enlève le renforcement ; `/renforcement info` : affiche le grade et les effets.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
 ## Équilibrage
