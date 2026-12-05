@@ -64,10 +64,12 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			testMenu(server);
 			testFeedback(context, server);
 			testCommands(context, server);
-			testAnvilLook(context, server);
 			testAttributes(context, server);
 			testKnockback(context, server);
 			testTooltip(context);
+			testMergedAttributes(context);
+			testAnvilLook(context, server);
+			testScreenLook(context, server);
 			server.runOnServer(ReinforceClientGameTest::testRollStats);
 		}
 		LOGGER.info("[mcextended-test] RENFORCEMENT : TOUS LES TESTS SONT PASSÉS");
@@ -231,6 +233,64 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			context.takeScreenshot("mcextended_enclume_netherite_" + shot);
 		}
 		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+	}
+
+	/** Capture de la fenêtre et des icônes de grade sur les objets (pour montrer le rendu). */
+	private void testScreenLook(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.getInventory().clearContent();
+			Item[] items = {Items.DIAMOND_SWORD, Items.DIAMOND_PICKAXE, Items.NETHERITE_AXE, Items.IRON_HELMET, Items.DIAMOND_CHESTPLATE,
+					Items.BOW, Items.IRON_SWORD};
+			ReinforceGrade[] grades = ReinforceGrade.values();
+			for (int i = 0; i < grades.length; i++) {
+				player.getInventory().setItem(i, reinforced(items[i], grades[i], ReinforceEffect.DURABLE));
+			}
+			player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 12));
+			BlockPos pos = anvilPos(player);
+			ServerLevel level = (ServerLevel) player.level();
+			level.setBlockAndUpdate(pos, ReinforceContent.NETHERITE_ANVIL.defaultBlockState());
+			player.openMenu(level.getBlockState(pos).getMenuProvider(level, pos));
+			ReinforceMenu menu = (ReinforceMenu) player.containerMenu;
+			menu.getSlot(ReinforceMenu.ITEM_SLOT).set(reinforced(Items.DIAMOND_SWORD, ReinforceGrade.EPIQUE, ReinforceEffect.BRUTAL));
+			menu.getSlot(ReinforceMenu.MATERIAL_SLOT).set(new ItemStack(Items.DIAMOND));
+			player.setExperienceLevels(30);
+		});
+		context.waitTicks(20);
+		check(context.computeOnClient(mc -> mc.screen instanceof ReinforceScreen), "la fenêtre doit être ouverte pour la capture");
+		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.waitTicks(2);
+		context.takeScreenshot("mcextended_renforcement_fenetre");
+		check(context.computeOnClient(mc -> mc.screen instanceof ReinforceScreen), "la fenêtre de renforcement doit rester ouverte");
+		server.runOnServer(mc -> player(mc).closeContainer());
+		context.waitTicks(10);
+		context.takeScreenshot("mcextended_renforcement_barre");
+		server.runOnServer(mc -> player(mc).getInventory().clearContent());
+	}
+
+	/** L'infobulle montre une seule ligne par attribut, avec le total (objet + renforcement), sans accumulation. */
+	private void testMergedAttributes(ClientGameTestContext context) {
+		context.runOnClient(mc -> {
+			String damage = Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()).getString();
+			String speed = Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()).getString();
+			ItemStack sword = reinforced(Items.DIAMOND_SWORD, ReinforceGrade.LEGENDAIRE, ReinforceEffect.MASSACREUR, ReinforceEffect.EMOUSSE, ReinforceEffect.VELOCE);
+			checkAttributeLine(mc, sword, damage, " 11 " + damage);
+			checkAttributeLine(mc, sword, speed, " 1.76 " + speed);
+			ItemStack upgraded = sword.transmuteCopy(Items.NETHERITE_SWORD, 1);
+			checkAttributeLine(mc, upgraded, damage, " 12 " + damage);
+			ReinforceContent.apply(upgraded, Reinforcement.of(ReinforceGrade.COMMUN, List.of(ReinforceEffect.AIGUISE)));
+			checkAttributeLine(mc, upgraded, damage, " 9 " + damage);
+			checkAttributeLine(mc, upgraded, speed, " 1.6 " + speed);
+			String armor = Component.translatable(Attributes.ARMOR.value().getDescriptionId()).getString();
+			checkAttributeLine(mc, reinforced(Items.IRON_HELMET, ReinforceGrade.RARE, ReinforceEffect.BLINDE, ReinforceEffect.FISSURE), armor, "+3 " + armor);
+		});
+		LOGGER.info("[mcextended-test] Stats additionnées dans l'infobulle OK");
+	}
+
+	private static void checkAttributeLine(net.minecraft.client.Minecraft mc, ItemStack stack, String attribute, String expected) {
+		List<String> lines = stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).stream()
+				.map(Component::getString).filter(line -> line.endsWith(attribute)).toList();
+		check(lines.size() == 1 && lines.getFirst().equals(expected), "une seule ligne « " + expected + " » attendue, trouvé " + lines);
 	}
 
 	private void testAttributes(ClientGameTestContext context, TestServerContext server) {

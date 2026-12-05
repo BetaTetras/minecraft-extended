@@ -16,6 +16,16 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 import io.netty.buffer.ByteBuf;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import org.apache.commons.lang3.function.TriConsumer;
 
 /**
  * Le renforcement posé sur un objet (composant de données) : le grade, les effets tirés et, pour plus tard,
@@ -93,5 +103,56 @@ public record Reinforcement(ReinforceGrade grade, List<Identifier> effectIds, in
 				consumer.accept(bonus.attribute(), new AttributeModifier(effect.modifierId(slot, i), bonus.amount(), bonus.operation()));
 			}
 		}
+	}
+
+	/**
+	 * Pour l'infobulle : les modificateurs de l'objet avec ceux du renforcement déjà additionnés, une seule ligne par
+	 * attribut. Un bonus s'ajoute au modificateur de l'objet du même attribut (même nom, donc même ligne) ; un
+	 * pourcentage de vitesse d'attaque est converti dans la valeur finale. Ce qui ne trouve pas de modificateur où
+	 * s'ajouter donne une seule ligne par attribut.
+	 */
+	public void forEachTooltipModifier(ItemAttributeModifiers base, EquipmentSlotGroup group,
+			TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer) {
+		Map<Holder<Attribute>, Double> add = new LinkedHashMap<>();
+		Map<Holder<Attribute>, Double> percent = new LinkedHashMap<>();
+		for (ReinforceEffect effect : effects()) {
+			for (ReinforceEffect.Bonus bonus : effect.attributes) {
+				(bonus.operation() == AttributeModifier.Operation.ADD_VALUE ? add : percent).merge(bonus.attribute(), bonus.amount(), Double::sum);
+			}
+		}
+		Set<Holder<Attribute>> merged = new HashSet<>();
+		base.forEach(group, (attribute, modifier, display) -> {
+			boolean mergeable = modifier.operation() == AttributeModifier.Operation.ADD_VALUE && !merged.contains(attribute)
+					&& (add.containsKey(attribute) || (percent.containsKey(attribute) && isBaseModifier(modifier)));
+			if (!mergeable) {
+				consumer.accept(attribute, modifier, display);
+				return;
+			}
+			double amount = modifier.amount() + add.getOrDefault(attribute, 0.0);
+			merged.add(attribute);
+			add.remove(attribute);
+			if (isBaseModifier(modifier) && percent.containsKey(attribute)) {
+				double playerBase = playerBase(attribute);
+				amount = (playerBase + amount) * (1 + percent.remove(attribute)) - playerBase;
+			}
+			consumer.accept(attribute, new AttributeModifier(modifier.id(), amount, AttributeModifier.Operation.ADD_VALUE), display);
+		});
+		String slot = group.getSerializedName();
+		add.forEach((attribute, amount) -> consumer.accept(attribute, new AttributeModifier(
+				com.mcextended.MinecraftExtended.id("reinforce/total/" + slot), amount, AttributeModifier.Operation.ADD_VALUE),
+				ItemAttributeModifiers.Display.attributeModifiers()));
+		percent.forEach((attribute, amount) -> consumer.accept(attribute, new AttributeModifier(
+				com.mcextended.MinecraftExtended.id("reinforce/total_percent/" + slot), amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+				ItemAttributeModifiers.Display.attributeModifiers()));
+	}
+
+	private static boolean isBaseModifier(AttributeModifier modifier) {
+		return modifier.is(Item.BASE_ATTACK_DAMAGE_ID) || modifier.is(Item.BASE_ATTACK_SPEED_ID);
+	}
+
+	/** La valeur de base du joueur (l'infobulle l'ajoute aux modificateurs de base de l'objet). */
+	private static double playerBase(Holder<Attribute> attribute) {
+		AttributeSupplier player = DefaultAttributes.getSupplier(EntityType.PLAYER);
+		return player.hasAttribute(attribute) ? player.getBaseValue(attribute) : 0.0;
 	}
 }

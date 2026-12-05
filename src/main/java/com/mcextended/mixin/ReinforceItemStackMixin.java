@@ -5,6 +5,8 @@ import com.mcextended.reinforce.ReinforceContent;
 import com.mcextended.reinforce.Reinforcement;
 import java.util.function.BiConsumer;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,17 +34,23 @@ public abstract class ReinforceItemStackMixin {
 		return reinforcement == null ? max : reinforcement.maxDamage(max);
 	}
 
-	/** Pour l'infobulle (un groupe d'emplacements à la fois). */
+	/**
+	 * Pour l'infobulle (un groupe d'emplacements à la fois) : une seule ligne par attribut, avec le total
+	 * (objet + renforcement). Les enchantements s'affichent ensuite comme d'habitude.
+	 */
 	@Inject(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
-			at = @At("TAIL"))
+			at = @At("HEAD"), cancellable = true)
 	private void mcextended$reinforcedModifiers(EquipmentSlotGroup group,
 			TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer, CallbackInfo info) {
 		ItemStack stack = (ItemStack) (Object) this;
 		Reinforcement reinforcement = stack.get(ReinforceContent.REINFORCEMENT);
-		if (reinforcement != null && Reinforcement.slotGroup(stack) == group) {
-			reinforcement.forEachModifier(group, (attribute, modifier) ->
-					consumer.accept(attribute, modifier, ItemAttributeModifiers.Display.attributeModifiers()));
+		if (reinforcement == null || Reinforcement.slotGroup(stack) != group) {
+			return;
 		}
+		reinforcement.forEachTooltipModifier(stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY), group, consumer);
+		EnchantmentHelper.forEachModifier(stack, group, (attribute, modifier) ->
+				consumer.accept(attribute, modifier, ItemAttributeModifiers.Display.attributeModifiers()));
+		info.cancel();
 	}
 
 	/** Pour l'entité qui porte ou tient l'objet. */

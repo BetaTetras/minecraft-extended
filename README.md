@@ -343,6 +343,12 @@ moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque es
   Épique : son de table d'enchantement et tourbillon violet ; Légendaire : montée de niveau, cloche et gerbe dorée ;
   Originelle : coup grave, balise, anneau rouge et flammes ; Unique : défi réussi, feu d'artifice (sans dégâts) et
   spirale arc-en-ciel.
+- **Fenêtre** : l'objet en haut, le matériau en dessous, et la grande case résultat où l'objet est grisé sous un « ? »
+  (rien n'est montré à l'avance). Le coût est en vert, en rouge s'il manque de l'XP.
+- **Symbole du grade** en haut à droite de l'icône des objets renforcés (inventaire, barre, coffres) : le même ❖ que
+  dans l'infobulle, en petit. Rien pour Raté ; losange arc-en-ciel animé pour Unique.
+- **Infobulle** : les stats sont additionnées, une seule ligne par attribut (ex. épée en diamant + Massacreur
+  + Émoussé : « 11 Dégâts d'attaque »). Les effets restent listés sous « Renforcement : ».
 - Un objet renforcé puis amélioré à la table de forge **garde son renforcement** (appliqué sur ses nouvelles valeurs).
 
 ### Grades

@@ -7,6 +7,9 @@ Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équil
 - Objet avec durabilité + **1 unité** de son matériau + un peu d'XP (2 à 10 niveaux) → un **grade** au hasard (de Raté à Unique) et **1 à 5 effets**, bonus ou malus. Tirage fait seulement quand on prend l'objet ; chaque essai **remplace** tout.
 - **Sons et particules** : deux coups d'enclume avec des étincelles, puis un troisième coup qui annonce le grade (pschitt et fumée pour Raté, carillon bleu pour Rare, tourbillon violet pour Épique, gerbe dorée pour Légendaire, anneau de feu rouge pour Originelle, feu d'artifice arc-en-ciel pour Unique).
 - **Texture de l'enclume corrigée** : la bande dorée n'apparaît plus qu'à l'horizontale, sous le bord de la table de frappe (avant, elle sortait en bandes verticales et sur le socle).
+- **Fenêtre propre au mod** (plus celle de l'enclume du jeu) : bandeau netherite et titre doré, cases « Objet » et « Matériau » empilées, grande case résultat où l'objet est grisé sous un « ? », coût en vert (rouge s'il manque de l'XP).
+- **Symbole du grade** en haut à droite des objets renforcés, partout dans les interfaces (rien pour Raté, arc-en-ciel animé pour Unique).
+- **Stats additionnées** dans l'infobulle : une seule ligne par attribut, avec le total (objet + renforcement).
 - **Commande de test** `/renforcement` (opérateurs) : forcer un grade, poser des effets précis, retirer, afficher.
 - Infobulle sous le nom : icône du grade (morceaux du ❖), nom en couleur, bonus en vert, malus en rouge.
 - Déjà actifs : les effets de durabilité, de dégâts, de vitesse d'attaque et de minage, de portée, d'armure, de robustesse, de recul, de vitesse et de vie (39 effets). Les autres effets, les originels, les uniques et les secrets viendront ensuite.

@@ -335,5 +335,8 @@
 	"mcextended.command.reinforce.unknown_effect": "Effet inconnu : %s",
 	"mcextended.command.reinforce.removed": "Renforcement retiré.",
 	"mcextended.command.reinforce.none": "Cet objet n'est pas renforcé.",
-	"mcextended.command.reinforce.no_effect": "aucun effet"
+	"mcextended.command.reinforce.no_effect": "aucun effet",
+	"mcextended.reinforce.slot.item": "Objet",
+	"mcextended.reinforce.slot.material": "Matériau",
+	"mcextended.reinforce.random": "Au hasard"
 }

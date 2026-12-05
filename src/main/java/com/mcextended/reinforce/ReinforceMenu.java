@@ -30,9 +30,9 @@ public class ReinforceMenu extends ItemCombinerMenu {
 
 	public ReinforceMenu(int id, Inventory inventory, ContainerLevelAccess access) {
 		super(ReinforceContent.MENU, id, inventory, access, ItemCombinerMenuSlotDefinition.create()
-				.withSlot(ITEM_SLOT, 27, 47, ReinforceMaterials::canReinforce)
-				.withSlot(MATERIAL_SLOT, 76, 47, stack -> !ReinforceMaterials.canReinforce(stack))
-				.withResultSlot(RESULT_SLOT, 134, 47)
+				.withSlot(ITEM_SLOT, 62, 20, ReinforceMaterials::canReinforce)
+				.withSlot(MATERIAL_SLOT, 62, 42, stack -> !ReinforceMaterials.canReinforce(stack))
+				.withResultSlot(RESULT_SLOT, 119, 30)
 				.build());
 		addDataSlot(this.cost);
 	}
