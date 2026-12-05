@@ -6,6 +6,7 @@ import com.mcextended.reinforce.EffectCategory;
 import com.mcextended.reinforce.EffectRarity;
 import com.mcextended.reinforce.ReinforceContent;
 import com.mcextended.reinforce.ReinforceEffect;
+import com.mcextended.reinforce.ReinforceFeedback;
 import com.mcextended.reinforce.ReinforceGrade;
 import com.mcextended.reinforce.ReinforceMenu;
 import com.mcextended.reinforce.ReinforceRoll;
@@ -61,6 +62,7 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			testRecipeAndBlock(context, server);
 			testMenu(server);
+			testFeedback(context, server);
 			testAttributes(context, server);
 			testKnockback(context, server);
 			testTooltip(context);
@@ -122,6 +124,7 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			check(menu.getSlot(ReinforceMenu.MATERIAL_SLOT).getItem().getCount() == 1, "1 seul diamant doit être pris");
 			check(!menu.getSlot(ReinforceMenu.ITEM_SLOT).hasItem(), "l'emplacement de l'objet doit être vidé");
 			Reinforcement first = taken.get(ReinforceContent.REINFORCEMENT);
+			check(ReinforceFeedback.running() >= 1, "la séquence de sons doit démarrer quand on prend l'objet");
 			LOGGER.info("[mcextended-test] Premier renforcement : {}", first);
 
 			// Nouvel essai sur la même épée (Maj + clic) : le renforcement est remplacé, et l'aperçu n'a plus l'ancien.
@@ -155,6 +158,22 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			player.closeContainer();
 		});
 		LOGGER.info("[mcextended-test] Fenêtre, matériau et XP OK");
+	}
+
+	/** La séquence (2 coups puis le coup du grade) se joue jusqu'au bout pour chaque grade. */
+	private void testFeedback(ClientGameTestContext context, TestServerContext server) {
+		context.waitTicks(30);
+		server.runOnServer(mc -> {
+			check(ReinforceFeedback.running() == 0, "les séquences des renforcements précédents doivent être finies");
+			ServerPlayer player = player(mc);
+			for (ReinforceGrade grade : ReinforceGrade.values()) {
+				ReinforceFeedback.start((ServerLevel) player.level(), anvilPos(player), grade);
+			}
+			check(ReinforceFeedback.running() == ReinforceGrade.values().length, "une séquence par grade attendue");
+		});
+		context.waitTicks(30);
+		server.runOnServer(mc -> check(ReinforceFeedback.running() == 0, "toutes les séquences doivent être jouées jusqu'au bout"));
+		LOGGER.info("[mcextended-test] Sons et particules des 7 grades OK");
 	}
 
 	private void testAttributes(ClientGameTestContext context, TestServerContext server) {

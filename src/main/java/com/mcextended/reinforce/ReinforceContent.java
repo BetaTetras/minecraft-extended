@@ -43,6 +43,7 @@ public final class ReinforceContent {
 	public static void register() {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
 				.register(entries -> entries.addAfter(Items.ANVIL, NETHERITE_ANVIL_ITEM));
+		ReinforceFeedback.register();
 	}
 
 	/** Pose un renforcement sur l'objet (remplace l'ancien). L'usure ne dépasse jamais la nouvelle durabilité. */

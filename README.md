@@ -336,6 +336,13 @@ moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque es
   lingot de fer pour les cisailles et le briquet ; lingot de cuivre pour le pinceau ; éclat d'améthyste pour l'orbe d'âme).
 - **Coût en XP** : fer, chaîne, or et cuivre 3 niveaux ; diamant 5 ; rubis et astérite 8 ; netherite 10 ; le reste
   (bois, pierre, cuir, ficelle…) 2. Gratuit en créatif.
+- **Sons et particules** (seulement pour le plaisir, le tirage est déjà fait) : deux coups d'enclume avec des étincelles,
+  puis un troisième qui annonce le grade, entendu par les joueurs autour :
+  Raté : l'enclume craque, l'objet « se brise », pschitt et nuage de fumée (ton grave) ;
+  Commun : un coup clair et quelques particules grises ; Rare : carillon d'améthyste et gerbe bleue ;
+  Épique : son de table d'enchantement et tourbillon violet ; Légendaire : montée de niveau, cloche et gerbe dorée ;
+  Originelle : coup grave, balise, anneau rouge et flammes ; Unique : défi réussi, feu d'artifice (sans dégâts) et
+  spirale arc-en-ciel.
 - Un objet renforcé puis amélioré à la table de forge **garde son renforcement** (appliqué sur ses nouvelles valeurs).
 
 ### Grades

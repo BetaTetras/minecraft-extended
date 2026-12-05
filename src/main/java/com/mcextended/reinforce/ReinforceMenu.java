@@ -1,13 +1,6 @@
 package com.mcextended.reinforce;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -108,54 +101,6 @@ public class ReinforceMenu extends ItemCombinerMenu {
 		}
 		Reinforcement reinforcement = ReinforceRoll.roll(player.getRandom(), stack);
 		ReinforceContent.apply(stack, reinforcement);
-		this.access.execute((level, pos) -> feedback((ServerLevel) level, pos, reinforcement.grade()));
-	}
-
-	/** Son et petites particules, de plus en plus marqués selon le grade. */
-	private static void feedback(ServerLevel level, BlockPos pos, ReinforceGrade grade) {
-		SoundEvent sound;
-		float pitch = 1.0F;
-		ParticleOptions particle;
-		int count;
-		switch (grade) {
-			case RATE -> {
-				sound = SoundEvents.ANVIL_DESTROY;
-				pitch = 0.8F;
-				particle = ParticleTypes.SMOKE;
-				count = 8;
-			}
-			case COMMUN -> {
-				sound = SoundEvents.ANVIL_USE;
-				particle = ParticleTypes.CRIT;
-				count = 6;
-			}
-			case RARE -> {
-				sound = SoundEvents.AMETHYST_BLOCK_CHIME;
-				particle = new DustParticleOptions(0x5555FF, 1.0F);
-				count = 10;
-			}
-			case EPIQUE -> {
-				sound = SoundEvents.ENCHANTMENT_TABLE_USE;
-				particle = ParticleTypes.WITCH;
-				count = 14;
-			}
-			case LEGENDAIRE -> {
-				sound = SoundEvents.PLAYER_LEVELUP;
-				particle = ParticleTypes.TOTEM_OF_UNDYING;
-				count = 20;
-			}
-			case ORIGINELLE -> {
-				sound = SoundEvents.UI_TOAST_CHALLENGE_COMPLETE;
-				particle = new DustParticleOptions(0xDC1E28, 1.2F);
-				count = 24;
-			}
-			default -> {
-				sound = SoundEvents.BEACON_ACTIVATE;
-				particle = ParticleTypes.END_ROD;
-				count = 30;
-			}
-		}
-		level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, pitch);
-		level.sendParticles(particle, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, count, 0.3, 0.2, 0.3, 0.02);
+		this.access.execute((level, pos) -> ReinforceFeedback.start((ServerLevel) level, pos, reinforcement.grade()));
 	}
 }
