@@ -9,6 +9,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,11 +21,18 @@ import net.minecraft.world.phys.Vec3;
 /**
  * La petite séquence jouée sur l'enclume quand on renforce un objet (seulement visuelle et sonore, le tirage est
  * déjà fait) : deux coups d'enclume avec des étincelles, puis un troisième coup qui annonce le grade obtenu.
+ *
+ * <p>Pour un secret, le troisième coup est remplacé : une demi-seconde de silence, puis un grondement grave (portail
+ * de l'End, rugissement lointain, cloche grave) pendant qu'une spirale noire et violette monte autour de
+ * l'enclume, et enfin elle éclate, avec le message « Un secret a été forgé… » pour tout le monde.
  */
 public final class ReinforceFeedback {
 	/** Moment de chaque coup, en ticks après la prise de l'objet (20 ticks = 1 s). */
 	static final int SECOND_HIT = 8;
 	static final int FINAL_HIT = 18;
+	/** Secret : le grondement (après une demi-seconde de silence), puis l'éclat. */
+	static final int SECRET_RUMBLE = FINAL_HIT + 10;
+	static final int SECRET_BURST = SECRET_RUMBLE + 24;
 
 	private static final List<Sequence> RUNNING = new ArrayList<>();
 
@@ -36,7 +45,12 @@ public final class ReinforceFeedback {
 
 	/** Lance la séquence sur l'enclume (le premier coup tout de suite). */
 	public static void start(ServerLevel level, BlockPos pos, ReinforceGrade grade) {
-		Sequence sequence = new Sequence(level, pos.immutable(), grade);
+		start(level, pos, grade, false);
+	}
+
+	/** Lance la séquence ; {@code secret} : la séquence spéciale d'un secret à la place du coup final. */
+	public static void start(ServerLevel level, BlockPos pos, ReinforceGrade grade, boolean secret) {
+		Sequence sequence = new Sequence(level, pos.immutable(), grade, secret);
 		hit(sequence, 1.0F);
 		RUNNING.add(sequence);
 	}
@@ -53,6 +67,10 @@ public final class ReinforceFeedback {
 			sequence.age++;
 			if (sequence.age == SECOND_HIT) {
 				hit(sequence, 1.05F);
+			} else if (sequence.secret) {
+				if (secretStep(sequence)) {
+					iterator.remove();
+				}
 			} else if (sequence.age >= FINAL_HIT) {
 				finale(sequence);
 				iterator.remove();
@@ -127,6 +145,63 @@ public final class ReinforceFeedback {
 		}
 	}
 
+	/** Un pas de la séquence d'un secret ; renvoie {@code true} quand elle est finie. */
+	private static boolean secretStep(Sequence s) {
+		if (s.age < SECRET_RUMBLE) {
+			// Le silence : à peine quelques braises qui retombent.
+			if (s.age == FINAL_HIT) {
+				particles(s, ParticleTypes.SMOKE, 6, 0.2, 0.05, 0.2, 0.0);
+			}
+			return false;
+		}
+		if (s.age == SECRET_RUMBLE) {
+			sound(s, SoundEvents.END_PORTAL_SPAWN, 0.35F, 0.5F);
+			sound(s, SoundEvents.WARDEN_ROAR, 0.25F, 0.5F);
+			sound(s, SoundEvents.BELL_BLOCK, 1.0F, 0.5F);
+			sound(s, SoundEvents.BELL_RESONATE, 0.8F, 0.6F);
+			particles(s, ParticleTypes.SQUID_INK, 12, 0.3, 0.05, 0.3, 0.02);
+		}
+		if (s.age < SECRET_BURST) {
+			// La spirale qui monte : deux bras, un noir et un violet, qui tournent en se resserrant.
+			int step = s.age - SECRET_RUMBLE;
+			Vec3 top = top(s);
+			double height = 2.2 * step / (SECRET_BURST - SECRET_RUMBLE);
+			double radius = 1.2 - 0.7 * step / (SECRET_BURST - SECRET_RUMBLE);
+			for (int arm = 0; arm < 2; arm++) {
+				double angle = step * 0.55 + arm * Math.PI;
+				double x = top.x + Math.cos(angle) * radius;
+				double z = top.z + Math.sin(angle) * radius;
+				s.level.sendParticles(arm == 0 ? new DustParticleOptions(0x120018, 1.6F) : new DustParticleOptions(0x7A1FCC, 1.4F),
+						x, top.y - 0.4 + height, z, 2, 0.03, 0.03, 0.03, 0);
+				s.level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, top.y - 0.4 + height, z, 2, 0.05, 0.05, 0.05, 0.01);
+			}
+			if (step % 4 == 0) {
+				s.level.sendParticles(ParticleTypes.SCULK_SOUL, top.x, top.y + height * 0.5, top.z, 1, 0.3, 0.3, 0.3, 0.02);
+			}
+			if (step == 12) {
+				sound(s, SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.3F, 0.5F);
+			}
+			return false;
+		}
+		// L'éclat.
+		sound(s, SoundEvents.RESPAWN_ANCHOR_DEPLETE, 1.0F, 0.5F);
+		sound(s, SoundEvents.WARDEN_SONIC_BOOM, 0.4F, 0.6F);
+		sound(s, SoundEvents.BELL_BLOCK, 1.0F, 0.35F);
+		Vec3 top = top(s);
+		for (int i = 0; i < 48; i++) {
+			double angle = Math.PI * 2 * i / 48;
+			double vx = Math.cos(angle) * 0.35;
+			double vz = Math.sin(angle) * 0.35;
+			s.level.sendParticles(i % 2 == 0 ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.SOUL_FIRE_FLAME,
+					top.x, top.y + 1.6, top.z, 0, vx, (s.level.random.nextDouble() - 0.3) * 0.2, vz, 1.0);
+		}
+		particles(s, ParticleTypes.SCULK_SOUL, 25, 0.5, 0.8, 0.5, 0.08);
+		particles(s, ParticleTypes.SQUID_INK, 20, 0.6, 0.6, 0.6, 0.05);
+		s.level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("mcextended.reinforce.secret_forged")
+				.withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), false);
+		return true;
+	}
+
 	// ------------------------------------------------------------------
 
 	private static Vec3 top(Sequence s) {
@@ -186,12 +261,14 @@ public final class ReinforceFeedback {
 		final ServerLevel level;
 		final BlockPos pos;
 		final ReinforceGrade grade;
+		final boolean secret;
 		int age;
 
-		Sequence(ServerLevel level, BlockPos pos, ReinforceGrade grade) {
+		Sequence(ServerLevel level, BlockPos pos, ReinforceGrade grade, boolean secret) {
 			this.level = level;
 			this.pos = pos;
 			this.grade = grade;
+			this.secret = secret;
 		}
 	}
 }

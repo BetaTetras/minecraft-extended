@@ -28,7 +28,7 @@ Les tests en jeu (`./gradlew runClientGameTest`, ~1 min par partie) sont dans `s
 temporairement les autres de `src/gametest/resources/fabric.mod.json` (entrée `fabric-client-gametest`),
 puis remets-les. Pour une nouveauté, ajoute un test ciblé dans la classe concernée.
 Dans `EnchantClientGameTest`, `./gradlew runClientGameTest -PonlyNew` ne lance que les tests du dernier lot
-(`testLot6`) : pour un nouveau lot, remplace ce que fait cette méthode.
+(`testLot6`) : pour un nouveau lot, remplace ce que fait cette méthode. Dans `ReinforceClientGameTest`, `-PonlyNew` ne lance que les tests des secrets.
 Résultats : `grep "mcextended-test\]\|ÉCHEC" build/run/clientGameTest/logs/latest.log`.
 
 ## Installer dans le jeu (seulement si l'auteur le demande)

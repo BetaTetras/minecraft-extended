@@ -2,6 +2,13 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.29.0 — Les 7 secrets du renforcement
+- **7 bonus secrets**, un seul exemplaire de chacun par monde : Immortel (plastron), Désintégrateur (pioche), Aile d'ange (élytres), Couronne des ténèbres (casque), Élan (jambières), Propulseur (bottes), Collecteur d'âmes (épée). Quand on tire Unique sur le bon objet : 1 chance sur 10 d'avoir son secret, s'il n'a pas encore été forgé dans le monde.
+- Le pouvoir marche tout de suite ; dans l'infobulle, la ligne du secret est en **texte corrompu** et le nom se dévoile **lettre par lettre** avec l'usage, puis nom et description en vert.
+- **Séquence spéciale** à l'enclume quand un secret est forgé (silence, grondement, cloche grave, spirale noire et violette qui éclate) et message « Un secret a été forgé… » pour tout le monde.
+- **Commandes de test** `/renforcement secret <nom>` et `/renforcement reveler`.
+- **Symbole du grade retiré** des icônes d'objets (inventaire, barre, coffres) : le grade ne se voit plus que dans l'infobulle.
+
 ## 0.28.0 — Le renforcement (étape 1)
 - **Enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite). Clic droit : fenêtre de **renforcement**.
 - Objet avec durabilité + **1 unité** de son matériau + un peu d'XP (2 à 10 niveaux) → un **grade** au hasard (de Raté à Unique) et **1 à 5 effets**, bonus ou malus. Tirage fait seulement quand on prend l'objet ; chaque essai **remplace** tout.

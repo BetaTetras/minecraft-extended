@@ -39,6 +39,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		NightOwlClient.register();
 		LiftoffClient.register();
 		MegaJumpClient.register();
+		SecretPowersClient.register();
 		ChargedStrikeClient.register();
 		CooldownDisplay.register();
 		PremonitionClient.register();

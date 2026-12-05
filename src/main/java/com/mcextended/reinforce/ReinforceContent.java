@@ -45,6 +45,7 @@ public final class ReinforceContent {
 				.register(entries -> entries.addAfter(Items.ANVIL, NETHERITE_ANVIL_ITEM));
 		ReinforceFeedback.register();
 		ReinforceCommands.register();
+		SecretPowers.register();
 	}
 
 	/** Pose un renforcement sur l'objet (remplace l'ancien). L'usure ne dépasse jamais la nouvelle durabilité. */

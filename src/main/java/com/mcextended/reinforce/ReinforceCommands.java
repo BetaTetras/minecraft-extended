@@ -23,7 +23,10 @@ import net.minecraft.world.item.ItemStack;
  *   <li>{@code /renforcement grade <grade>} : un tirage complet sur ce grade, avec les sons ;</li>
  *   <li>{@code /renforcement effet <id> [<id>…]} : pose exactement ces effets ;</li>
  *   <li>{@code /renforcement retirer} : enlève le renforcement ;</li>
- *   <li>{@code /renforcement info} : affiche le grade et les effets.</li>
+ *   <li>{@code /renforcement info} : affiche le grade et les effets ;</li>
+ *   <li>{@code /renforcement secret <nom>} : pose ce secret en grade Unique, avec la séquence spéciale (ne compte
+ *       pas dans la limite « une fois par monde ») ;</li>
+ *   <li>{@code /renforcement reveler} : révèle d'un coup le nom du secret.</li>
  * </ul>
  */
 public final class ReinforceCommands {
@@ -39,8 +42,14 @@ public final class ReinforceCommands {
 		for (ReinforceGrade value : ReinforceGrade.values()) {
 			grade.then(Commands.literal(value.getSerializedName()).executes(ctx -> rollGrade(ctx, value)));
 		}
+		LiteralArgumentBuilder<CommandSourceStack> secret = Commands.literal("secret");
+		for (ReinforceSecret value : ReinforceSecret.values()) {
+			secret.then(Commands.literal(value.getSerializedName()).executes(ctx -> setSecret(ctx, value)));
+		}
 		return Commands.literal("renforcement").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(grade)
+				.then(secret)
+				.then(Commands.literal("reveler").executes(ReinforceCommands::reveal))
 				.then(Commands.literal("effet").then(Commands.argument("effets", StringArgumentType.greedyString())
 						.suggests((ctx, builder) -> suggestEffects(builder))
 						.executes(ReinforceCommands::setEffects)))
@@ -58,6 +67,38 @@ public final class ReinforceCommands {
 		ReinforceContent.apply(stack, reinforcement);
 		ReinforceFeedback.start((ServerLevel) player.level(), player.blockPosition().below(), grade);
 		ctx.getSource().sendSuccess(() -> describe(reinforcement), false);
+		return 1;
+	}
+
+	private static int setSecret(CommandContext<CommandSourceStack> ctx, ReinforceSecret secret) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ItemStack stack = heldItem(ctx, player);
+		if (stack == null) {
+			return 0;
+		}
+		if (!secret.matches(stack)) {
+			ctx.getSource().sendFailure(Component.translatable("mcextended.command.reinforce.wrong_secret_item"));
+			return 0;
+		}
+		Reinforcement reinforcement = ReinforceRoll.roll(player.getRandom(), stack, ReinforceGrade.UNIQUE).withSecret(secret);
+		ReinforceContent.apply(stack, reinforcement);
+		ReinforceFeedback.start((ServerLevel) player.level(), player.blockPosition().below(), ReinforceGrade.UNIQUE, true);
+		ctx.getSource().sendSuccess(() -> describe(reinforcement), false);
+		return 1;
+	}
+
+	private static int reveal(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		ItemStack stack = heldItem(ctx, player);
+		if (stack == null) {
+			return 0;
+		}
+		if (!ReinforceSecrets.reveal(stack)) {
+			ctx.getSource().sendFailure(Component.translatable("mcextended.command.reinforce.no_secret"));
+			return 0;
+		}
+		ctx.getSource().sendSuccess(() -> Component.translatable("mcextended.command.reinforce.revealed",
+				Component.translatable(Reinforcement.secretOf(stack).translationKey())), false);
 		return 1;
 	}
 
@@ -79,7 +120,10 @@ public final class ReinforceCommands {
 			}
 		}
 		Reinforcement old = stack.get(ReinforceContent.REINFORCEMENT);
-		Reinforcement reinforcement = Reinforcement.of(old != null ? old.grade() : ReinforceGrade.COMMUN, effects);
+		Reinforcement fresh = Reinforcement.of(old != null ? old.grade() : ReinforceGrade.COMMUN, effects);
+		// Le secret éventuel (et sa progression) est gardé.
+		Reinforcement reinforcement = old == null ? fresh : new Reinforcement(fresh.grade(), fresh.effectIds(), old.secret(),
+				old.secretProgress(), old.souls());
 		ReinforceContent.apply(stack, reinforcement);
 		ctx.getSource().sendSuccess(() -> describe(reinforcement), false);
 		return 1;
@@ -123,6 +167,7 @@ public final class ReinforceCommands {
 	/** « Légendaire : Massacreur, Véloce » (ou « aucun effet »). */
 	private static Component describe(Reinforcement reinforcement) {
 		MutableComponent line = Component.translatable(reinforcement.grade().translationKey()).withColor(reinforcement.grade().color).append(" : ");
+		reinforcement.secret().ifPresent(secret -> line.append(Component.translatable(secret.translationKey()).withColor(0xAA55FF)).append(" ; "));
 		List<ReinforceEffect> effects = reinforcement.effects();
 		if (effects.isEmpty()) {
 			return line.append(Component.translatable("mcextended.command.reinforce.no_effect"));

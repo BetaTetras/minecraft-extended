@@ -5,6 +5,8 @@ import com.mcextended.reinforce.ReinforceContent;
 import com.mcextended.reinforce.ReinforceEffect;
 import com.mcextended.reinforce.ReinforceGrade;
 import com.mcextended.reinforce.Reinforcement;
+import com.mcextended.reinforce.ReinforceSecret;
+import com.mcextended.reinforce.SecretPowers;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -48,6 +50,13 @@ public final class ReinforceTooltip {
 	public static List<Component> lines(Reinforcement reinforcement, long now) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(gradeLine(reinforcement.grade(), now));
+		reinforcement.secret().ifPresent(secret -> {
+			lines.add(secretLine(reinforcement, secret));
+			if (secret == ReinforceSecret.COLLECTEUR) {
+				lines.add(Component.translatable("mcextended.reinforce.souls", reinforcement.souls(), SecretPowers.MAX_SOULS)
+						.withStyle(ChatFormatting.DARK_AQUA));
+			}
+		});
 		List<ReinforceEffect> effects = reinforcement.effects();
 		if (!effects.isEmpty()) {
 			lines.add(Component.translatable("mcextended.reinforce.header").withStyle(ChatFormatting.GRAY));
@@ -58,6 +67,38 @@ public final class ReinforceTooltip {
 			}
 		}
 		return lines;
+	}
+
+	/**
+	 * La ligne du secret : en texte corrompu (obfusqué) tant qu'il n'est pas révélé, les lettres du nom se
+	 * dévoilant une par une avec la progression ; une fois révélé, le nom et la description en vert.
+	 */
+	public static Component secretLine(Reinforcement reinforcement, ReinforceSecret secret) {
+		Component name = Component.translatable(secret.translationKey());
+		Component description = Component.translatable(secret.translationKey() + ".desc");
+		if (reinforcement.secretRevealed()) {
+			return Component.translatable("mcextended.reinforce.secret_line", name, description).withStyle(ChatFormatting.GREEN);
+		}
+		String text = name.getString();
+		int letters = (int) text.chars().filter(c -> c != ' ').count();
+		int shown = secret.revealedLetters(reinforcement.secretProgress(), letters);
+		MutableComponent hidden = Component.empty();
+		int index = 0;
+		for (char c : text.toCharArray()) {
+			if (c == ' ') {
+				hidden.append(" ");
+				continue;
+			}
+			hidden.append(Component.literal(String.valueOf(c)).withStyle(index < shown
+					? Style.EMPTY.withColor(ChatFormatting.LIGHT_PURPLE)
+					: Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withObfuscated(true)));
+			index++;
+		}
+		return Component.empty().withStyle(ChatFormatting.DARK_PURPLE)
+				.append("✦ ")
+				.append(hidden)
+				.append(" : ")
+				.append(description.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withObfuscated(true)));
 	}
 
 	private static Component gradeLine(ReinforceGrade grade, long now) {

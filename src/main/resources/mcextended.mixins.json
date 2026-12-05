@@ -20,6 +20,9 @@
 		"ReinforceItemStackMixin",
 		"ReinforceKnockbackMixin",
 		"ReinforcePlayerMixin",
+		"ReinforceSecretBlockMixin",
+		"ReinforceSecretMobMixin",
+		"ReinforceSecretPlayerMixin",
 		"ServerPlayerGameModeMixin",
 		"ThrownTridentMixin"
 	],

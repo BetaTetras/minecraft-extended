@@ -11,6 +11,9 @@ import com.mcextended.reinforce.ReinforceGrade;
 import com.mcextended.reinforce.ReinforceMenu;
 import com.mcextended.reinforce.ReinforceRoll;
 import com.mcextended.reinforce.Reinforcement;
+import com.mcextended.reinforce.ReinforceSecret;
+import com.mcextended.reinforce.ReinforceSecrets;
+import com.mcextended.reinforce.SecretPowers;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -50,6 +53,8 @@ import org.slf4j.LoggerFactory;
 public class ReinforceClientGameTest implements FabricClientGameTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger("mcextended-test");
 	private static final int ROLLS = 10_000;
+	/** {@code -PonlyNew} : seulement les tests des secrets (voir build.gradle). */
+	private static final boolean ONLY_NEW = Boolean.getBoolean("mcextended.test.onlyNew");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -60,6 +65,12 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			server.runCommand("gamerule doMobSpawning false");
 			context.waitTicks(5);
+			if (ONLY_NEW) {
+				LOGGER.info("[mcextended-test] Seulement les tests des secrets (-PonlyNew)");
+				testSecrets(context, server);
+				LOGGER.info("[mcextended-test] RENFORCEMENT (secrets) : TOUS LES TESTS SONT PASSÉS");
+				return;
+			}
 			testRecipeAndBlock(context, server);
 			testMenu(server);
 			testFeedback(context, server);
@@ -71,6 +82,7 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			testAnvilLook(context, server);
 			testScreenLook(context, server);
 			server.runOnServer(ReinforceClientGameTest::testRollStats);
+			testSecrets(context, server);
 		}
 		LOGGER.info("[mcextended-test] RENFORCEMENT : TOUS LES TESTS SONT PASSÉS");
 	}
@@ -454,6 +466,284 @@ public class ReinforceClientGameTest implements FabricClientGameTest {
 			check(effect.category == EffectCategory.ALL || effect.category == EffectCategory.RANGED, "effet incompatible sur un arc : " + effect);
 		}
 		LOGGER.info("[mcextended-test] Tirage sur {} essais : {}", ROLLS, log);
+	}
+
+	// ==================================================================
+	// Les 7 secrets
+	// ==================================================================
+
+	private void testSecrets(ClientGameTestContext context, TestServerContext server) {
+		testSecretLimit(context, server);
+		testImmortal(server);
+		testDisintegrator(server);
+		testCrown(context, server);
+		testSoulCollector(context, server);
+		testMomentum(context, server);
+		testJetpack(context, server);
+		testSecretTooltip(context, server);
+	}
+
+	/** Une fois par monde ; la commande ne compte pas ; la séquence spéciale se joue jusqu'au bout. */
+	private void testSecretLimit(ClientGameTestContext context, TestServerContext server) {
+		context.waitTicks(30);
+		server.runOnServer(mc -> {
+			ReinforceSecrets.resetTaken(mc);
+			ItemStack first = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			Reinforcement unique = Reinforcement.of(ReinforceGrade.UNIQUE, List.of());
+			check(ReinforceSecrets.grantIfFree(mc, first, unique).has(ReinforceSecret.IMMORTEL), "le 1er plastron doit recevoir Immortel");
+			check(ReinforceSecrets.isTaken(mc, ReinforceSecret.IMMORTEL), "Immortel doit être noté comme pris dans le monde");
+			Reinforcement second = ReinforceSecrets.grantIfFree(mc, new ItemStack(Items.IRON_CHESTPLATE), unique);
+			check(second.secret().isEmpty() && second.grade() == ReinforceGrade.UNIQUE, "Immortel déjà pris : unique normal attendu, trouvé " + second);
+			check(ReinforceSecrets.grantIfFree(mc, new ItemStack(Items.ELYTRA), unique).has(ReinforceSecret.AILE_ANGE), "les élytres ont leur propre secret");
+			check(ReinforceSecrets.grantIfFree(mc, new ItemStack(Items.BOW), unique).secret().isEmpty(), "l'arc n'a pas de secret");
+			RandomSource random = RandomSource.create(1);
+			for (int i = 0; i < 200; i++) {
+				check(ReinforceSecrets.rollSecret(mc, random, new ItemStack(Items.DIAMOND_SWORD), Reinforcement.of(ReinforceGrade.LEGENDAIRE, List.of()))
+						.secret().isEmpty(), "pas de secret sans le grade Unique");
+			}
+			ReinforceSecrets.resetTaken(mc);
+			int secrets = 0;
+			for (int i = 0; i < 1000; i++) {
+				if (ReinforceSecrets.rollSecret(mc, random, new ItemStack(Items.DIAMOND_SWORD), unique).secret().isPresent()) {
+					secrets++;
+				}
+			}
+			check(secrets == 1, "un seul Collecteur d'âmes par monde, trouvé " + secrets);
+			ReinforceSecrets.resetTaken(mc);
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+		});
+		server.runCommand("execute as @p run renforcement secret immortel");
+		server.runOnServer(mc -> check(player(mc).getMainHandItem().get(ReinforceContent.REINFORCEMENT) == null,
+				"un secret de plastron ne va pas sur une épée"));
+		server.runCommand("execute as @p run renforcement secret collecteur");
+		server.runOnServer(mc -> {
+			Reinforcement r = player(mc).getMainHandItem().get(ReinforceContent.REINFORCEMENT);
+			check(r != null && r.grade() == ReinforceGrade.UNIQUE && r.has(ReinforceSecret.COLLECTEUR), "/renforcement secret collecteur : " + r);
+			check(!ReinforceSecrets.isTaken(mc, ReinforceSecret.COLLECTEUR), "la commande ne doit pas compter dans la limite du monde");
+			check(ReinforceFeedback.running() == 1, "la séquence spéciale doit démarrer");
+		});
+		context.waitTicks(70);
+		server.runOnServer(mc -> {
+			check(ReinforceFeedback.running() == 0, "la séquence du secret doit se jouer jusqu'au bout");
+			player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Secrets : une fois par monde, commande et séquence OK");
+	}
+
+	/** Immortel : l'XP prend les dégâts (1 niveau = 2 PV), puis la vie quand il n'y en a plus assez. */
+	private void testImmortal(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = (ServerLevel) player.level();
+			player.setItemSlot(EquipmentSlot.CHEST, secretItem(Items.DIAMOND_CHESTPLATE, ReinforceSecret.IMMORTEL));
+			player.setHealth(player.getMaxHealth());
+			player.setExperienceLevels(10);
+			player.experienceProgress = 0;
+			player.invulnerableTime = 0;
+			player.hurtServer(level, level.damageSources().magic(), 4.0F);
+			check(player.experienceLevel == 8 && player.getHealth() == player.getMaxHealth(),
+					"4 dégâts = 2 niveaux, vie intacte ; trouvé niveau " + player.experienceLevel + ", vie " + player.getHealth());
+			check(player.getItemBySlot(EquipmentSlot.CHEST).get(ReinforceContent.REINFORCEMENT).secretProgress() == 40,
+					"la progression compte les dégâts encaissés (en dixièmes)");
+			player.setExperienceLevels(1);
+			player.invulnerableTime = 0;
+			player.hurtServer(level, level.damageSources().magic(), 6.0F);
+			check(player.experienceLevel == 0 && player.experienceProgress < 1e-4 && Math.abs(player.getHealth() - (player.getMaxHealth() - 4)) < 1e-3,
+					"6 dégâts avec 1 niveau : 2 sur l'XP, 4 sur la vie ; trouvé niveau " + player.experienceLevel + ", vie " + player.getHealth());
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			player.setHealth(player.getMaxHealth());
+			player.invulnerableTime = 0;
+		});
+		LOGGER.info("[mcextended-test] Immortel OK");
+	}
+
+	/** Désintégrateur : l'obsidienne se casse d'un coup (même à la vraie casse), pas la bedrock. */
+	private void testDisintegrator(TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = (ServerLevel) player.level();
+			BlockPos pos = player.blockPosition().relative(Direction.SOUTH, 2);
+			level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+			float normal = level.getBlockState(pos).getDestroyProgress(player, level, pos);
+			check(normal < 0.1F, "sans le secret, l'obsidienne est longue à casser : " + normal);
+			player.setItemInHand(InteractionHand.MAIN_HAND, secretItem(Items.WOODEN_PICKAXE, ReinforceSecret.DESINTEGRATEUR));
+			float fast = level.getBlockState(pos).getDestroyProgress(player, level, pos);
+			check(fast >= 1.0F, "Désintégrateur : l'obsidienne doit casser d'un coup, trouvé " + fast);
+			float bedrock = Blocks.BEDROCK.defaultBlockState().getDestroyProgress(player, level, pos);
+			check(bedrock <= 0.0F, "la bedrock ne doit pas casser : " + bedrock);
+			check(player.gameMode.destroyBlock(pos) && level.getBlockState(pos).isAir(), "l'obsidienne doit être cassée");
+			check(player.getMainHandItem().get(ReinforceContent.REINFORCEMENT).secretProgress() == 1, "1 bloc cassé doit compter");
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Désintégrateur OK");
+	}
+
+	/** Couronne : un zombie ne vise pas le porteur, puis le vise après un coup. */
+	private void testCrown(ClientGameTestContext context, TestServerContext server) {
+		Zombie[] zombie = new Zombie[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.setItemSlot(EquipmentSlot.HEAD, secretItem(Items.IRON_HELMET, ReinforceSecret.COURONNE));
+			zombie[0] = spawnZombie(player, Direction.EAST, 3, false);
+		});
+		context.waitTicks(40);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(zombie[0].getTarget() != player, "le zombie ne doit pas viser le porteur de la Couronne tout seul");
+			zombie[0].setTarget(player);
+			check(zombie[0].getTarget() == null, "Couronne : le zombie ne doit pas pouvoir viser le joueur");
+			player.attack(zombie[0]);
+			zombie[0].setTarget(player);
+			check(zombie[0].getTarget() == player, "après un coup, le zombie doit de nouveau viser le joueur");
+			zombie[0].discard();
+			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Couronne des ténèbres OK");
+	}
+
+	/** Collecteur d'âmes : un kill charge une âme, le clic droit tire et blesse (2 dégâts par âme). */
+	private void testSoulCollector(ClientGameTestContext context, TestServerContext server) {
+		Zombie[] zombies = new Zombie[2];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.setItemInHand(InteractionHand.MAIN_HAND, secretItem(Items.DIAMOND_SWORD, ReinforceSecret.COLLECTEUR));
+			zombies[0] = spawnZombie(player, Direction.WEST, 2, true);
+			zombies[1] = spawnZombie(player, Direction.EAST, 5, true);
+		});
+		context.waitTicks(25);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ServerLevel level = (ServerLevel) player.level();
+			zombies[0].hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+			Reinforcement r = player.getMainHandItem().get(ReinforceContent.REINFORCEMENT);
+			check(!zombies[0].isAlive() && r.souls() == 1 && r.secretProgress() == 1, "un monstre tué doit charger 1 âme : " + r);
+			player.getMainHandItem().set(ReinforceContent.REINFORCEMENT, r.withSouls(5));
+			player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombies[1].position().add(0, 1.0, 0));
+			float before = zombies[1].getHealth();
+			player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			float lost = before - zombies[1].getHealth();
+			check(Math.abs(lost - 10.0F) < 1e-3, "5 âmes = 10 dégâts au zombie, trouvé " + lost);
+			check(player.getMainHandItem().get(ReinforceContent.REINFORCEMENT).souls() == 0, "les âmes doivent être tirées");
+			zombies[1].discard();
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		LOGGER.info("[mcextended-test] Collecteur d'âmes OK");
+	}
+
+	/** Élan : la vitesse monte en sprint (vraies touches), et retombe quand on prend un coup. */
+	private void testMomentum(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.setItemSlot(EquipmentSlot.LEGS, secretItem(Items.IRON_LEGGINGS, ReinforceSecret.ELAN));
+			player.getFoodData().setFoodLevel(20);
+		});
+		context.runOnClient(mc -> mc.player.setYRot(0));
+		context.waitTicks(5);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitTicks(70);
+		double[] bonus = new double[1];
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			var modifier = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER);
+			bonus[0] = modifier == null ? 0 : modifier.amount();
+			check(player.isSprinting(), "le joueur doit sprinter");
+			check(bonus[0] >= 0.2, "Élan : au moins +20 % après plus de 3 s de sprint, trouvé " + bonus[0]);
+			ServerLevel level = (ServerLevel) player.level();
+			player.invulnerableTime = 0;
+			player.hurtServer(level, level.damageSources().magic(), 1.0F);
+		});
+		context.waitTicks(2);
+		server.runOnServer(mc -> {
+			var modifier = player(mc).getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER);
+			double now = modifier == null ? 0 : modifier.amount();
+			check(now < 0.05, "Élan doit retomber après un coup, trouvé " + now);
+		});
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.getInput().releaseKey(options -> options.keySprint);
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(SecretPowers.ELAN_MODIFIER) == null, "plus de bonus sans sprint");
+			player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
+			player.setHealth(player.getMaxHealth());
+		});
+		LOGGER.info("[mcextended-test] Élan OK (+{} % au bout de 3,5 s)", Math.round(bonus[0] * 100));
+	}
+
+	/** Propulseur : maintenir saut fait monter bien plus haut qu'un saut. */
+	private void testJetpack(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> player(mc).setItemSlot(EquipmentSlot.FEET, secretItem(Items.IRON_BOOTS, ReinforceSecret.PROPULSEUR)));
+		context.waitTicks(10);
+		double startY = context.computeOnClient(mc -> mc.player.getY());
+		context.getInput().holdKey(options -> options.keyJump);
+		context.waitTicks(30);
+		double height = context.computeOnClient(mc -> mc.player.getY()) - startY;
+		context.getInput().releaseKey(options -> options.keyJump);
+		check(height > 3.0, "Propulseur : le joueur doit monter de plus de 3 blocs, trouvé " + fmt(height));
+		context.waitTicks(80);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+			player.setHealth(player.getMaxHealth());
+		});
+		LOGGER.info("[mcextended-test] Propulseur OK (monté de {} blocs en 1,5 s)", fmt(height));
+	}
+
+	/** L'infobulle : nom corrompu, quelques lettres dévoilées à mi-chemin, puis tout révélé par la commande. */
+	private void testSecretTooltip(ClientGameTestContext context, TestServerContext server) {
+		int[] hidden = context.computeOnClient(mc -> {
+			ItemStack stack = secretItem(Items.DIAMOND_CHESTPLATE, ReinforceSecret.IMMORTEL);
+			int start = obfuscated(secretTooltipLine(mc, stack));
+			Reinforcement r = stack.get(ReinforceContent.REINFORCEMENT);
+			stack.set(ReinforceContent.REINFORCEMENT, r.withSecretProgress(ReinforceSecret.IMMORTEL.goal / 2));
+			return new int[] {start, obfuscated(secretTooltipLine(mc, stack))};
+		});
+		String name = context.computeOnClient(mc -> Component.translatable(ReinforceSecret.IMMORTEL.translationKey()).getString());
+		check(hidden[0] > name.length(), "au départ, le nom et la description doivent être corrompus : " + hidden[0]);
+		check(hidden[0] - hidden[1] == name.length() / 2, "à mi-chemin, la moitié du nom doit être dévoilée : " + hidden[0] + " → " + hidden[1]);
+		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, secretItem(Items.DIAMOND_CHESTPLATE, ReinforceSecret.IMMORTEL)));
+		server.runCommand("execute as @p run renforcement reveler");
+		context.waitTicks(5);
+		Component line = context.computeOnClient(mc -> secretTooltipLine(mc, mc.player.getMainHandItem()));
+		check(obfuscated(line) == 0 && line.getString().contains(name), "après /renforcement reveler, le nom doit être lisible : " + line.getString());
+		server.runOnServer(mc -> player(mc).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		LOGGER.info("[mcextended-test] Infobulle du secret OK : {}", line.getString());
+	}
+
+	/** La ligne du secret dans l'infobulle (juste sous la ligne du grade). */
+	private static Component secretTooltipLine(net.minecraft.client.Minecraft mc, ItemStack stack) {
+		return stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).get(2);
+	}
+
+	/** Nombre de caractères (hors espaces) écrits en texte corrompu. */
+	private static int obfuscated(Component line) {
+		int[] count = new int[1];
+		line.visit((style, text) -> {
+			if (style.isObfuscated()) {
+				count[0] += (int) text.chars().filter(c -> c != ' ').count();
+			}
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return count[0];
+	}
+
+	private static ItemStack secretItem(Item item, ReinforceSecret secret) {
+		ItemStack stack = new ItemStack(item);
+		ReinforceContent.apply(stack, Reinforcement.of(ReinforceGrade.UNIQUE, List.of()).withSecret(secret));
+		return stack;
+	}
+
+	private static Zombie spawnZombie(ServerPlayer player, Direction direction, int distance, boolean noAi) {
+		ServerLevel level = (ServerLevel) player.level();
+		BlockPos pos = player.blockPosition().relative(direction, distance);
+		Zombie zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+		zombie.snapTo(pos.getX() + 0.5, player.getY(), pos.getZ() + 0.5, 0, 0);
+		zombie.setNoAi(noAi);
+		zombie.setPersistenceRequired();
+		level.addFreshEntity(zombie);
+		return zombie;
 	}
 
 	// ------------------------------------------------------------------

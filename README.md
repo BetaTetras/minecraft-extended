@@ -345,8 +345,6 @@ moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque es
   spirale arc-en-ciel.
 - **Fenêtre** : l'objet en haut, le matériau en dessous, et la grande case résultat où l'objet est grisé sous un « ? »
   (rien n'est montré à l'avance). Le coût est en vert, en rouge s'il manque de l'XP.
-- **Symbole du grade** en haut à droite de l'icône des objets renforcés (inventaire, barre, coffres) : le même ❖ que
-  dans l'infobulle, en petit. Rien pour Raté ; losange arc-en-ciel animé pour Unique.
 - **Infobulle** : les stats sont additionnées, une seule ligne par attribut (ex. épée en diamant + Massacreur
   + Émoussé : « 11 Dégâts d'attaque »). Les effets restent listés sous « Renforcement : ».
 - Un objet renforcé puis amélioré à la table de forge **garde son renforcement** (appliqué sur ses nouvelles valeurs).
@@ -377,8 +375,31 @@ moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque es
 | Outils | Rapide +10 % minage, Pratique +0,5 bloc de portée (communs) ; Très rapide +20 % (rare) ; Fulgurant +35 % (épique) ; Instantané +60 % (légendaire) | Poussif −15 %, Court −0,5 bloc (légers) ; Pesant −30 % (moyen) |
 | Armure | Renforcé +1 armure, Ancré +5 % résistance au recul (communs) ; Blindé +2, Solide +1 robustesse (rares) ; Bastion +3, Agile +5 % vitesse (épiques) ; Vitalité +1 cœur, Forteresse +2 armure +2 robustesse (légendaires) | Fissuré −1 armure (léger) ; Lourd −5 % vitesse (moyen) ; Encombrant −10 %, Faible −1 cœur (graves) |
 
-Les autres effets de la conception (B1 à B70, M1 à M34), les originels, les uniques et les secrets viendront dans les
+Les autres effets de la conception (B1 à B70, M1 à M34), les originels et les uniques viendront dans les
 prochaines étapes. L'arc, l'arbalète, le bouclier, les élytres et la canne n'ont pour l'instant que les effets de durabilité.
+
+### Les 7 secrets
+
+Quand un tirage donne **Unique** sur un objet qui a un secret, il y a **1 chance sur 10** que ce soit son secret
+(≈ 1 renforcement sur 10 000). **Un seul exemplaire de chaque secret par monde** (la liste est gardée dans les
+données du monde) : s'il a déjà été forgé, c'est un Unique normal. Le pouvoir marche **dès l'obtention**.
+
+Forger un secret : après les deux coups d'enclume, une demi-seconde de silence, puis un grondement grave (portail de
+l'End, rugissement lointain, cloche grave) pendant qu'une spirale noire et violette monte autour de l'enclume, puis
+elle éclate. Tout le monde voit « *Un secret a été forgé…* » dans le chat (sans dire lequel).
+
+Dans l'infobulle, la ligne du secret est écrite en **texte corrompu** ; les lettres du nom se dévoilent **une par une**
+avec l'usage, puis le nom et la description apparaissent **en vert** (avec un petit message au joueur).
+
+| Secret | Objet | Pouvoir | Nom complet au bout de |
+|---|---|---|---|
+| Immortel | plastron | les dégâts (après l'armure) sont pris sur l'**expérience** : 1 niveau = 1 cœur (2 PV) ; quand il n'y a plus assez de niveaux, le reste passe sur la vie. Petit son et particules quand l'XP absorbe. Pas contre le vide ni `/kill` | 1 000 dégâts encaissés |
+| Désintégrateur | pioche | casse **instantanément** tout bloc cassable (pas la bedrock ni les blocs incassables), drops normaux | 5 000 blocs cassés |
+| Aile d'ange | élytres | en vol plané, **maintenir « avancer »** (Z/W) pousse comme une fusée, sans fin et sans en consommer ; traînée d'étincelles | 20 km planés |
+| Couronne des ténèbres | casque | les monstres hostiles **ne ciblent plus** le joueur tant qu'il ne les a pas frappés (un monstre frappé redevient hostile envers lui). Les boss attaquent quand même : Ender Dragon, Wither, Warden, gardien ancien, Dévoreur. Les élites comptent comme des monstres normaux | 10 nuits dehors (1 nuit = 10 000 ticks dehors la nuit) |
+| Élan | jambières | en sprint, **+8 % de vitesse par seconde** jusqu'à +40 % au bout de 5 s ; retombe à zéro si on arrête de sprinter ou qu'on prend un coup | 20 km sprintés |
+| Propulseur | bottes | en l'air, **maintenir « sauter »** fait monter comme un jetpack (petites flammes sous les pieds) : 3 s de vol, rechargé en touchant le sol. Démarre après un court instant en l'air, pour que le saut normal, Bourrasque et Méga saut marchent comme avant ; pas de dégâts de chute pendant la poussée | 20 km parcourus en les portant |
+| Collecteur d'âmes | épée | chaque monstre tué avec l'épée charge **une âme** (max 10, affichées dans l'infobulle) ; **clic droit** tire toutes les âmes en un **rayon droit** (24 blocs, arrêté par les blocs) qui traverse les créatures et fait **2 dégâts par âme** à chacune | 500 monstres tués |
 
 ## Marmite et soupes
 
@@ -629,6 +650,10 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/renforcement grade <rate|commun|rare|epique|legendaire|originelle|unique>` : renforce l'objet tenu en main avec ce grade (tirage complet des effets, avec les sons). Gratuit.
 - `/renforcement effet <id> [<id>…]` : pose exactement ces effets (auto-complétion des identifiants : `massacreur`, `veloce`, `durable`, `mou`…), en gardant le grade de l'objet (Commun s'il n'en avait pas). Ex. : `/renforcement effet massacreur veloce emousse`
 - `/renforcement retirer` : enlève le renforcement ; `/renforcement info` : affiche le grade et les effets.
+- `/renforcement secret <immortel|desintegrateur|aile_ange|couronne|elan|propulseur|collecteur>` : pose ce secret
+  (grade Unique, tirage des effets) sur l'objet tenu en main s'il est du bon type, avec la séquence spéciale. Ne compte
+  pas dans la limite « une fois par monde ».
+- `/renforcement reveler` : révèle d'un coup le nom du secret de l'objet tenu en main.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
 ## Équilibrage

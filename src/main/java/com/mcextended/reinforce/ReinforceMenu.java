@@ -99,8 +99,11 @@ public class ReinforceMenu extends ItemCombinerMenu {
 		if (stack.isEmpty() || stack.has(ReinforceContent.REINFORCEMENT) || !(player.level() instanceof ServerLevel)) {
 			return;
 		}
-		Reinforcement reinforcement = ReinforceRoll.roll(player.getRandom(), stack);
+		ServerLevel serverLevel = (ServerLevel) player.level();
+		Reinforcement rolled = ReinforceRoll.roll(player.getRandom(), stack);
+		Reinforcement reinforcement = ReinforceSecrets.rollSecret(serverLevel.getServer(), player.getRandom(), stack, rolled);
 		ReinforceContent.apply(stack, reinforcement);
-		this.access.execute((level, pos) -> ReinforceFeedback.start((ServerLevel) level, pos, reinforcement.grade()));
+		boolean secret = reinforcement.secret().isPresent();
+		this.access.execute((level, pos) -> ReinforceFeedback.start((ServerLevel) level, pos, reinforcement.grade(), secret));
 	}
 }

@@ -19,6 +19,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -28,14 +29,17 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.apache.commons.lang3.function.TriConsumer;
 
 /**
- * Le renforcement posé sur un objet (composant de données) : le grade, les effets tirés et, pour plus tard,
- * la progression de la révélation du secret (lettres dévoilées).
+ * Le renforcement posé sur un objet (composant de données) : le grade, les effets tirés et, s'il y en a un, le
+ * bonus secret avec sa progression (lettres dévoilées) et ses âmes chargées (Collecteur d'âmes).
  */
-public record Reinforcement(ReinforceGrade grade, List<Identifier> effectIds, int secretProgress) {
+public record Reinforcement(ReinforceGrade grade, List<Identifier> effectIds, Optional<ReinforceSecret> secret,
+		int secretProgress, int souls) {
 	public static final Codec<Reinforcement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			ReinforceGrade.CODEC.fieldOf("grade").forGetter(Reinforcement::grade),
 			Identifier.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Reinforcement::effectIds),
-			Codec.INT.optionalFieldOf("secret_progress", 0).forGetter(Reinforcement::secretProgress)
+			ReinforceSecret.CODEC.optionalFieldOf("secret").forGetter(Reinforcement::secret),
+			Codec.INT.optionalFieldOf("secret_progress", 0).forGetter(Reinforcement::secretProgress),
+			Codec.INT.optionalFieldOf("souls", 0).forGetter(Reinforcement::souls)
 	).apply(instance, Reinforcement::new));
 
 	public static final StreamCodec<ByteBuf, Reinforcement> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
@@ -52,7 +56,39 @@ public record Reinforcement(ReinforceGrade grade, List<Identifier> effectIds, in
 		for (ReinforceEffect effect : effects) {
 			ids.add(effect.id);
 		}
-		return new Reinforcement(grade, ids, 0);
+		return new Reinforcement(grade, ids, Optional.empty(), 0, 0);
+	}
+
+	/** Le même renforcement avec ce secret (progression et âmes à zéro). */
+	public Reinforcement withSecret(ReinforceSecret secret) {
+		return new Reinforcement(this.grade, this.effectIds, Optional.of(secret), 0, 0);
+	}
+
+	public Reinforcement withSecretProgress(int progress) {
+		return new Reinforcement(this.grade, this.effectIds, this.secret, progress, this.souls);
+	}
+
+	public Reinforcement withSouls(int souls) {
+		return new Reinforcement(this.grade, this.effectIds, this.secret, this.secretProgress, souls);
+	}
+
+	public boolean has(ReinforceSecret secret) {
+		return this.secret.isPresent() && this.secret.get() == secret;
+	}
+
+	/** Le nom du secret est-il entièrement dévoilé ? */
+	public boolean secretRevealed() {
+		return this.secret.isPresent() && this.secretProgress >= this.secret.get().goal;
+	}
+
+	/** Le secret de l'objet, ou {@code null}. */
+	public static ReinforceSecret secretOf(ItemStack stack) {
+		Reinforcement reinforcement = stack.get(ReinforceContent.REINFORCEMENT);
+		return reinforcement == null ? null : reinforcement.secret.orElse(null);
+	}
+
+	public static boolean has(ItemStack stack, ReinforceSecret secret) {
+		return secretOf(stack) == secret;
 	}
 
 	/** Les effets connus (un identifiant inconnu, d'une autre version, est ignoré). */
