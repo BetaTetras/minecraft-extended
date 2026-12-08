@@ -18,7 +18,8 @@
 			"com.mcextended.test.CauldronBoilClientGameTest",
 			"com.mcextended.test.ChallengeClientGameTest",
 			"com.mcextended.test.ReinforceClientGameTest",
-			"com.mcextended.test.KnightClientGameTest"
+			"com.mcextended.test.KnightClientGameTest",
+			"com.mcextended.test.CageClientGameTest"
 		]
 	},
 	"depends": {

@@ -1,6 +1,8 @@
 package com.mcextended.client;
 
 import com.mcextended.arrow.ArrowContent;
+import com.mcextended.cage.CageContent;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import com.mcextended.arrow.ArrowMaterial;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.meteor.StarLantern;
@@ -30,6 +32,9 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		MenuScreens.register(ReinforceContent.MENU, ReinforceScreen::new);
 		ReinforceTooltip.register();
 		BlockRenderLayerMap.putBlock(StarLantern.BLOCK, ChunkSectionLayer.CUTOUT);
+		// Cage récupérée : une cage ajourée, comme le générateur vanilla, avec son monstre qui tourne.
+		BlockRenderLayerMap.putBlock(CageContent.RECOVERED_SPAWNER, ChunkSectionLayer.CUTOUT);
+		BlockEntityRenderers.register(CageContent.BLOCK_ENTITY, RecoveredSpawnerRenderer::new);
 		// Marmite : la soupe est un peu transparente, comme l'eau d'un chaudron.
 		BlockRenderLayerMap.putBlock(CookingContent.SOUP_CAULDRON, ChunkSectionLayer.TRANSLUCENT);
 		// Marmite : l'eau garde la couleur du biome tant que la soupe n'est pas cuite, puis prend sa propre texture.

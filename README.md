@@ -324,6 +324,37 @@ Verre             | Perle de l'Ender  | Verre
 Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
 ```
 
+## Générateur récupérable et élixir d'éveil
+
+Un générateur de monstres (dans un donjon, une mine abandonnée, une forteresse…) cassé avec une **pioche Toucher de
+soie** tombe en **cage récupérée**. Elle garde son monstre, **fixé pour toujours** : un œuf d'apparition ne le change pas.
+Sans Toucher de soie, le générateur se casse comme d'habitude (expérience, rien d'autre).
+
+- **Réserve** : une cage reposée démarre **vide** (0) et contient au plus **500** apparitions. Chaque monstre apparu
+  retire 1. À 0, plus rien n'apparaît. Les générateurs naturels (jamais récupérés) restent **infinis**.
+- Une cage fonctionne comme un générateur vanilla (joueur à moins de 16 blocs, 4 essais par vague, 6 monstres au
+  plus autour). Ses monstres ne deviennent **jamais élites**.
+- La réserve, le monstre et la couleur du dernier élixir **restent dans l'objet** quand on casse la cage au Toucher de soie.
+  Cassée sans Toucher de soie, la cage est perdue (de l'expérience, comme un générateur vanilla).
+- **Clic droit main vide** : « Réserve : X / 500 » dans la barre d'action.
+- **À voir** : tant qu'il reste de la réserve, flammes normales et particules de la couleur du dernier élixir qui montent
+  en spirale (moins nombreuses quand la réserve baisse ; sous 20 % elles clignotent et le monstre tourne 2,5 fois moins
+  vite). Vide : plus de flammes, un peu de fumée grise, le monstre ne tourne plus, la cage devient sombre et rouillée,
+  avec un son de balise qui s'éteint au moment où elle se vide.
+
+### Élixir d'éveil
+
+Une potion d'alambic, dans la fiole des potions normales. Clic droit sur une cage récupérée : la réserve monte
+(500 au plus), on récupère une fiole vide, avec une gerbe de particules de sa couleur et le son du verre qui se vide.
+Sur une cage pleine, l'élixir n'est pas versé. Sans effet sur un générateur naturel. **Il ne se boit pas** et n'existe
+pas en version jetable ou persistante.
+
+| Élixir | Recette (alambic) | Recharge | Couleur |
+|---|---|---|---|
+| I (nom blanc) | potion étrange + éclat d'améthyste | +50 | violet améthyste |
+| II (nom jaune) | élixir I + larme de ghast | +150 | blanc nacré bleuté |
+| III (nom violet clair) | élixir II + souffle du dragon | +500 | magenta profond |
+
 ## Le renforcement
 
 Une **enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite)

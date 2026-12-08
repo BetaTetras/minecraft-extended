@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.33.0 — Le générateur récupérable et l'élixir d'éveil
+- **Cage récupérée** : un générateur de monstres cassé avec une pioche **Toucher de soie** tombe en objet qui garde son monstre, **fixé pour toujours** (un œuf n'y change rien). Sans Toucher de soie, rien ne change.
+- Reposée, la cage a une **réserve d'apparitions** (vide au départ, 500 au plus) : chaque monstre en retire 1, à 0 elle s'éteint (texture sombre et rouillée, plus de flammes, un peu de fumée, le monstre s'arrête, son de balise qui s'éteint). La réserve suit la cage quand on la casse et la repose. Les générateurs naturels restent infinis. Ses monstres ne deviennent jamais élites.
+- **Élixir d'éveil** à l'alambic : I (potion étrange + éclat d'améthyste, +50), II (+ larme de ghast, +150), III (+ souffle du dragon, +500). Clic droit sur une cage pour la recharger ; il ne se boit pas.
+- Clic droit main vide sur une cage : « Réserve : X / 500 ». Particules de la couleur du dernier élixir qui montent en spirale, de moins en moins nombreuses ; sous 20 % elles clignotent et le monstre tourne plus lentement.
+
 ## 0.32.0 — Boissons retirées
 - Les **boissons** ne collaient pas avec le mod : tonneau de fermentation, pressoir, ivresse et les 24 boissons sont retirés. La marmite ne sert plus que des soupes (le pissenlit n'est plus un ingrédient).
 
