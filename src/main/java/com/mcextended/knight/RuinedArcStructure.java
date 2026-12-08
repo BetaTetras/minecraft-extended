@@ -19,6 +19,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 public class RuinedArcStructure extends Structure {
 	public static final MapCodec<RuinedArcStructure> CODEC = simpleCodec(RuinedArcStructure::new);
 
+	/** Écart de hauteur maximal (en blocs) sur l'emprise de l'arc. */
+	private static final int MAX_SLOPE = 6;
+
 	public RuinedArcStructure(StructureSettings settings) {
 		super(settings);
 	}
@@ -31,19 +34,23 @@ public class RuinedArcStructure extends Structure {
 		BlockPos start = new BlockPos(context.chunkPos().getMinBlockX(), 0, context.chunkPos().getMinBlockZ());
 		RuinedArcPiece probe = new RuinedArcPiece(context.structureTemplateManager(), template, start, rotation);
 		BoundingBox box = probe.getBoundingBox();
-		// Posé sur le point le plus bas de son emprise : le côté en pente est dégagé (l'air du fichier vide le terrain).
-		int lowest = Integer.MAX_VALUE;
+		// Posé à la hauteur médiane de son emprise : la couche 0 du fichier (le pied du socle et des marches)
+		// remplace le bloc de surface. Le terrain trop accidenté est refusé (l'arc creuserait la colline).
 		int[][] points = {{box.minX(), box.minZ()}, {box.maxX(), box.minZ()}, {box.minX(), box.maxZ()}, {box.maxX(), box.maxZ()},
-				{(box.minX() + box.maxX()) / 2, (box.minZ() + box.maxZ()) / 2}};
-		for (int[] p : points) {
-			lowest = Math.min(lowest, context.chunkGenerator().getFirstOccupiedHeight(p[0], p[1], Heightmap.Types.WORLD_SURFACE_WG,
-					context.heightAccessor(), context.randomState()));
+				{(box.minX() + box.maxX()) / 2, (box.minZ() + box.maxZ()) / 2},
+				{(box.minX() + box.maxX()) / 2, box.minZ()}, {(box.minX() + box.maxX()) / 2, box.maxZ()},
+				{box.minX(), (box.minZ() + box.maxZ()) / 2}, {box.maxX(), (box.minZ() + box.maxZ()) / 2}};
+		int[] heights = new int[points.length];
+		for (int i = 0; i < points.length; i++) {
+			heights[i] = context.chunkGenerator().getFirstOccupiedHeight(points[i][0], points[i][1], Heightmap.Types.WORLD_SURFACE_WG,
+					context.heightAccessor(), context.randomState());
 		}
-		if (lowest < context.chunkGenerator().getSeaLevel()) {
+		java.util.Arrays.sort(heights);
+		int ground = heights[heights.length / 2];
+		if (heights[0] < context.chunkGenerator().getSeaLevel() || heights[heights.length - 1] - heights[0] > MAX_SLOPE) {
 			return Optional.empty();
 		}
-		// lowest = le bloc de surface : la couche 3 du fichier (le muret) prend sa place.
-		BlockPos origin = start.atY(lowest - ArcLayout.BURIED);
+		BlockPos origin = start.atY(ground);
 		return Optional.of(new GenerationStub(origin, builder ->
 				builder.addPiece(new RuinedArcPiece(context.structureTemplateManager(), template, origin, rotation))));
 	}

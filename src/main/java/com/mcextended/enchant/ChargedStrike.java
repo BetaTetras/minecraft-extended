@@ -106,6 +106,13 @@ public final class ChargedStrike {
 		return 1.25F + 0.25F * stage;
 	}
 
+	/** Le prochain coup du joueur est-il chargé au maximum de son niveau ? */
+	public static boolean isFullyCharged(Player player) {
+		Armed armed = ARMED.get(player.getUUID());
+		int level = level(player);
+		return armed != null && level > 0 && player.level().getGameTime() <= armed.until() && armed.multiplier() >= multiplier(level) - 0.001F;
+	}
+
 	public static boolean isCharging(Player player) {
 		return CHARGES.containsKey(player.getUUID());
 	}

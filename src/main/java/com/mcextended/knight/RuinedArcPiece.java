@@ -58,16 +58,19 @@ public class RuinedArcPiece extends TemplateStructurePiece {
 		clearAbove(level, template, placeSettings, templatePosition, makeTemplateLocation(), box);
 	}
 
+	/** Profondeur maximale (en blocs) des fondations ajoutées sous le socle quand le terrain descend. */
+	private static final int MAX_SUPPORT = 12;
+
 	/**
-	 * Vide l'herbe, les arbres et la terre qui se trouvent là où le fichier a de l'air au-dessus du sol (l'air
-	 * enterré est ignoré, pour ne pas creuser autour des fondations).
+	 * Vide l'herbe, les arbres et la terre qui gênent, mais seulement dans l'arène (au-dessus du dallage) et dans
+	 * les deux entrées : le terrain autour de l'arc n'est jamais creusé.
 	 */
 	public static void clearAbove(LevelAccessor level, StructureTemplate template, StructurePlaceSettings settings, BlockPos origin,
 			Identifier id, BoundingBox box) {
 		Set<BlockPos> air = AIR.computeIfAbsent(id, key -> {
 			Set<BlockPos> found = new HashSet<>();
 			for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.AIR, false)) {
-				if (info.pos().getY() > ArcLayout.BURIED) {
+				if (inArena(info.pos())) {
 					found.add(info.pos().immutable());
 				}
 			}
@@ -77,6 +80,36 @@ public class RuinedArcPiece extends TemplateStructurePiece {
 			BlockPos pos = origin.offset(StructureTemplate.calculateRelativePosition(settings, relative));
 			if (box.isInside(pos) && !level.getBlockState(pos).isAir()) {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+		}
+		supportBelow(level, template, settings, origin, box);
+	}
+
+	/** L'intérieur de l'arène (au-dessus du dallage) et les deux entrées avec leurs marches. */
+	static boolean inArena(BlockPos p) {
+		boolean interior = p.getX() >= 1 && p.getX() <= 23 && p.getZ() >= 7 && p.getZ() <= 25 && p.getY() >= 3;
+		boolean entrance = p.getX() >= 10 && p.getX() <= 14 && (p.getZ() <= 6 || p.getZ() >= 26) && p.getY() >= 1;
+		return interior || entrance;
+	}
+
+	/** Comble le vide sous le socle (terrain en pente) : l'arc ne flotte jamais. */
+	private static void supportBelow(LevelAccessor level, StructureTemplate template, StructurePlaceSettings settings, BlockPos origin,
+			BoundingBox box) {
+		var size = template.getSize();
+		for (int x = 0; x < size.getX(); x++) {
+			for (int z = 0; z < size.getZ(); z++) {
+				BlockPos base = origin.offset(StructureTemplate.calculateRelativePosition(settings, new BlockPos(x, 0, z)));
+				if (!box.isInside(base) || level.getBlockState(base).isAir() || level.getBlockState(base).canBeReplaced()) {
+					continue;
+				}
+				for (int dy = 1; dy <= MAX_SUPPORT; dy++) {
+					BlockPos below = base.below(dy);
+					var state = level.getBlockState(below);
+					if (!state.isAir() && !state.canBeReplaced()) {
+						break;
+					}
+					level.setBlock(below, (dy == 1 ? Blocks.STONE_BRICKS : Blocks.COBBLESTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
 			}
 		}
 	}

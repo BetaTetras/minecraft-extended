@@ -2,6 +2,7 @@ package com.mcextended.elite;
 
 import com.mcextended.boss.BabyDevourerEntity;
 import com.mcextended.boss.DevourerEntity;
+import com.mcextended.knight.FallenKnightEntity;
 import com.mcextended.MinecraftExtended;
 import com.mcextended.event.EventManager;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -141,7 +143,8 @@ public final class EliteManager {
 				&& !(entity instanceof Warden)
 				&& !(entity instanceof ElderGuardian)
 				&& !(entity instanceof DevourerEntity)
-				&& !(entity instanceof BabyDevourerEntity);
+				&& !(entity instanceof BabyDevourerEntity)
+				&& !(entity instanceof FallenKnightEntity);
 	}
 
 	// ------------------------------------------------------------------
@@ -272,6 +275,43 @@ public final class EliteManager {
 		Identifier id = MinecraftExtended.id("elite_" + name);
 		instance.removeModifier(id);
 		instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
+	}
+
+	/**
+	 * Retire tout ce qui fait d'un mob un élite ou un ennemi juré (tags, bonus de stats, nom, casque, barre).
+	 * Pour les boss qui n'auraient jamais dû le devenir (mondes d'une ancienne version).
+	 *
+	 * @return le butin volé qu'il gardait (à rendre au joueur)
+	 */
+	public static List<ItemStack> strip(Mob mob) {
+		boolean wasElite = isElite(mob);
+		for (String tag : List.copyOf(mob.getTags())) {
+			if (tag.equals(TAG_ELITE) || tag.startsWith(TAG_RANK_PREFIX) || tag.startsWith(TAG_TRAIT_PREFIX)
+					|| tag.startsWith(NemesisManager.TAG_NEMESIS)) {
+				mob.removeTag(tag);
+			}
+		}
+		for (String name : List.of("health", "damage", "speed", "flying_speed", "armor", "toughness", "knockback_resistance", "scale", "follow_range")) {
+			for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.MOVEMENT_SPEED,
+					Attributes.FLYING_SPEED, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.SCALE,
+					Attributes.FOLLOW_RANGE)) {
+				AttributeInstance instance = mob.getAttribute(attribute);
+				if (instance != null) {
+					instance.removeModifier(MinecraftExtended.id("elite_" + name));
+				}
+			}
+		}
+		if (wasElite) {
+			mob.setCustomName(null);
+			mob.setCustomNameVisible(false);
+			mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			mob.removeEffect(MobEffects.FIRE_RESISTANCE);
+		}
+		List<ItemStack> hoard = NemesisManager.getHoard(mob);
+		mob.removeAttached(NemesisManager.HOARD);
+		EliteEvents.untrack(mob);
+		mob.setHealth(Math.min(mob.getHealth(), mob.getMaxHealth()));
+		return hoard;
 	}
 
 	/** Nom court : une icône à la couleur du rang (crâne pour un ennemi juré), puis le type du monstre. */

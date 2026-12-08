@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 /**
  * Où se trouvent les choses dans un arc en ruine, une fois tourné et posé dans le monde.
  *
- * <p>Repères dans le fichier de structure (25 de large, 33 de long) : les couches 0 à 3 sont les fondations
- * (sous le sol), le sol de l'arène est la couche 2 et on y marche en couche 3. L'enclume abîmée est au centre
+ * <p>Repères dans le fichier de structure (25 de large, 33 de long) : la couche 0 est posée sur le terrain
+ * (pied du socle et des marches), le dallage de l'arène est la couche 2 et on y marche en couche 3. L'enclume abîmée est au centre
  * (12, 3, 16) ; l'intérieur de l'arène va de (1, 3, 7) à (23, 3, 25), entre le petit muret qui en fait le tour.
  */
 public record ArcLayout(BlockPos origin, Rotation rotation, Identifier template) {
@@ -24,8 +24,6 @@ public record ArcLayout(BlockPos origin, Rotation rotation, Identifier template)
 	/** Les 3 arcs détruits (sans chevalier : une épée en rubis plantée dans l'enclume à la place). */
 	public static final List<Identifier> BROKEN = List.of(
 			MinecraftExtended.id("ruined_arc_2"), MinecraftExtended.id("ruined_arc_3"), MinecraftExtended.id("ruined_arc_4"));
-	/** Les couches 0 à 3 du fichier sont sous la surface. */
-	public static final int BURIED = 3;
 	private static final BlockPos PIVOT = new BlockPos(12, 0, 16);
 	private static final BlockPos ANVIL = new BlockPos(12, 3, 16);
 	/** Le chevalier attend à genoux devant l'enclume, tourné vers l'entrée nord. */
@@ -35,8 +33,8 @@ public record ArcLayout(BlockPos origin, Rotation rotation, Identifier template)
 	private static final BlockPos ARENA_MAX = new BlockPos(23, 3, 25);
 
 	public static StructurePlaceSettings settings(Rotation rotation) {
-		// L'air du fichier est ignoré : sinon les couches enterrées creuseraient des trous autour des fondations.
-		// L'air au-dessus du sol est remis à la main ({@link #clearAbove}).
+		// L'air du fichier est ignoré : sinon il creuserait le terrain autour de l'arc.
+		// Seul l'intérieur de l'arène est dégagé à la main ({@link RuinedArcPiece#clearAbove}).
 		return new StructurePlaceSettings()
 				.setRotation(rotation)
 				.setMirror(Mirror.NONE)

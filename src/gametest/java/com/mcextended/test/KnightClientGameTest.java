@@ -1,5 +1,7 @@
 package com.mcextended.test;
 
+import com.mcextended.elite.EliteManager;
+import com.mcextended.elite.NemesisManager;
 import com.mcextended.client.FallenKnightClient;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.enchant.SpectralSoul;
@@ -73,6 +75,8 @@ public class KnightClientGameTest implements FabricClientGameTest {
 			testFightStart(context, server);
 			testWall(context, server);
 			testCombos(context, server);
+			testGuard(context, server);
+			testDeathAndReturn(context, server);
 			testPhases(context, server);
 			testLoot(context, server);
 			testSpectralSoul(context, server);
@@ -85,8 +89,35 @@ public class KnightClientGameTest implements FabricClientGameTest {
 	private void testArc(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("execute as @a at @s run tp @s ~ ~ ~-30");
 		context.waitTicks(5);
-		server.runCommand("elite chevalier arc");
+		// Un pilier de terre à côté de l'arène (hors de l'arène et des entrées) : il ne doit pas être creusé.
+		AtomicReference<BlockPos> feet = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			BlockPos p = player(mc).blockPosition();
+			feet.set(p);
+			for (int dy = 0; dy < 6; dy++) {
+				level(mc).setBlockAndUpdate(p.offset(-10, dy, -14), Blocks.DIRT.defaultBlockState());
+			}
+		});
+		server.runCommand("execute as @a at @s run elite chevalier arc");
 		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			BlockPos p = feet.get();
+			BlockPos anvilAt = p.offset(0, 2, 0);
+			check(level.getBlockState(anvilAt).is(Blocks.DAMAGED_ANVIL), "pose : l'enclume doit être 2 blocs au-dessus du sol (dallage surélevé), "
+					+ level.getBlockState(anvilAt));
+			int kept = 0;
+			for (int dy = 0; dy < 6; dy++) {
+				if (level.getBlockState(p.offset(-10, dy, -14)).is(Blocks.DIRT)) {
+					kept++;
+				}
+			}
+			check(kept == 6, "pose : le terrain autour de l'arc ne doit pas être creusé, " + kept + "/6 blocs gardés");
+			check(!level.getBlockState(p.offset(-11, -1, -16)).isAir(), "pose : le socle doit reposer sur le sol");
+			check(player(mc).getY() >= p.getY() - 0.01 && !level.getBlockState(player(mc).blockPosition()).isSuffocating(level, player(mc).blockPosition()),
+					"pose : le joueur doit être posé devant l'arc, pas pris dans le socle");
+			LOGGER.info("[mcextended-test] Pose OK : dallage au-dessus du sol, terrain voisin intact, joueur devant l'entrée");
+		});
 		server.runOnServer(mc -> {
 			ServerLevel level = level(mc);
 			List<FallenKnightEntity> knights = level.getEntitiesOfClass(FallenKnightEntity.class, player(mc).getBoundingBox().inflate(40));
@@ -254,6 +285,122 @@ public class KnightClientGameTest implements FabricClientGameTest {
 			player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 			player.setHealth(player.getMaxHealth());
 		});
+	}
+
+	/** La garde : il pare un coup venu de face (pas dans le dos), et jamais pendant un combo. */
+	private void testGuard(ClientGameTestContext context, TestServerContext server) {
+		waitUntil(context, server, mc -> knight.get().state() == FallenKnightEntity.State.FIGHT, 120);
+		server.runOnServer(mc -> {
+			FallenKnightEntity k = knight.get();
+			ServerLevel level = level(mc);
+			ServerPlayer player = player(mc);
+			check(!EliteManager.canBecomeElite(k), "garde : le chevalier ne doit jamais pouvoir devenir élite");
+			check(k.state() == FallenKnightEntity.State.FIGHT, "garde : il doit être entre deux combos, état " + k.state());
+			// De face, garde levée : coup paré, aucun dégât.
+			player.teleportTo(k.getX(), k.getY(), k.getZ() + 2.0);
+			k.setYRot(0.0F);
+			k.setYHeadRot(0.0F);
+			k.setYBodyRot(0.0F);
+			k.forceGuardChance();
+			float health = k.getHealth();
+			k.invulnerableTime = 0;
+			boolean hurt = k.hurtServer(level, level.damageSources().playerAttack(player), 10.0F);
+			check(!hurt && k.getHealth() == health, "garde : un coup de face doit être paré, PV " + health + " → " + k.getHealth());
+			check(k.isGuarding(), "garde : il doit être en garde");
+			// Dans le dos : ça passe toujours, même en garde.
+			player.teleportTo(k.getX(), k.getY(), k.getZ() - 2.0);
+			k.invulnerableTime = 0;
+			hurt = k.hurtServer(level, level.damageSources().playerAttack(player), 10.0F);
+			check(hurt && k.getHealth() < health, "garde : un coup dans le dos doit passer, PV " + health + " → " + k.getHealth());
+			// Pendant un combo : pas de garde.
+			player.teleportTo(k.getX(), k.getY(), k.getZ() + 2.0);
+			k.startCombo(level, FallenKnightEntity.Combo.HEAVY);
+			k.setYRot(0.0F);
+			k.setYHeadRot(0.0F);
+			k.forceGuardChance();
+			float before = k.getHealth();
+			k.invulnerableTime = 0;
+			hurt = k.hurtServer(level, level.damageSources().playerAttack(player), 10.0F);
+			check(hurt && k.getHealth() < before, "garde : pendant son combo, il ne pare pas");
+			k.setHealth(k.getMaxHealth());
+			k.setGuardCooldown(0);
+			player.setHealth(player.getMaxHealth());
+			LOGGER.info("[mcextended-test] Garde OK : paré de face, touché dans le dos et pendant un combo");
+		});
+		waitUntil(context, server, mc -> knight.get().state() == FallenKnightEntity.State.FIGHT, 80);
+	}
+
+	/**
+	 * Le joueur meurt tué par le chevalier puis revient : une seule barre (pas de barre d'ennemi juré), un seul
+	 * chevalier, à genoux avec toute sa vie. Un chevalier d'une ancienne version, devenu élite et ennemi juré avec
+	 * une copie invoquée, est nettoyé et rend le butin.
+	 */
+	private void testDeathAndReturn(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(mc -> {
+			FallenKnightEntity k = knight.get();
+			ServerPlayer player = player(mc);
+			player.invulnerableTime = 0;
+			player.hurtServer(level(mc), level(mc).damageSources().mobAttack(k), 10000.0F);
+			check(player.isDeadOrDying(), "retour : le joueur doit être mort");
+		});
+		context.waitTicks(5);
+		server.runOnServer(mc -> {
+			FallenKnightEntity k = knight.get();
+			check(!EliteManager.isElite(k) && !NemesisManager.isNemesis(k), "retour : le chevalier ne doit pas devenir élite ni ennemi juré");
+		});
+		// Le joueur clique sur « Réapparaître ».
+		context.runOnClient(client -> client.player.respawn());
+		context.waitTicks(40);
+		server.runOnServer(mc -> {
+			FallenKnightEntity k = knight.get();
+			ServerLevel level = level(mc);
+			ServerPlayer player = player(mc);
+			check(player.isAlive(), "retour : le joueur doit être revenu");
+			List<FallenKnightEntity> knights = level.getEntitiesOfClass(FallenKnightEntity.class, new AABB(k.blockPosition()).inflate(60));
+			check(knights.size() == 1, "retour : un seul chevalier attendu, trouvé " + knights.size());
+			check(k.state() == FallenKnightEntity.State.KNEEL && k.getHealth() == k.getMaxHealth(), "retour : il doit attendre à genoux, soigné, état " + k.state());
+			check(!k.bossEvent().getPlayers().contains(player), "retour : pas de barre de boss hors du combat");
+
+			// Ancien monde : chevalier devenu élite + ennemi juré, avec une copie invoquée et une 2e copie dans la même arène.
+			EliteManager.makeElite(k, com.mcextended.elite.EliteRank.FER, k.getRandom());
+			k.addTag(NemesisManager.TAG_NEMESIS);
+			k.setAttached(NemesisManager.HOARD, List.of(new ItemStack(Items.DIAMOND, 3)));
+			FallenKnightEntity minion = FallenKnightEntity.TYPE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+			minion.snapTo(k.getX() + 3.0, k.getY(), k.getZ(), 0.0F, 0.0F);
+			minion.addTag(EliteManager.TAG_MINION);
+			level.addFreshEntity(minion);
+			FallenKnightEntity copy = FallenKnightEntity.TYPE.create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+			copy.setArena(k.home(), k.arenaMin(), k.arenaMax(), null);
+			copy.snapTo(k.getX() - 3.0, k.getY(), k.getZ(), 0.0F, 0.0F);
+			level.addFreshEntity(copy);
+		});
+		context.waitTicks(45);
+		server.runOnServer(mc -> {
+			ServerLevel level = level(mc);
+			FallenKnightEntity k = knight.get();
+			List<FallenKnightEntity> knights = level.getEntitiesOfClass(FallenKnightEntity.class, new AABB(k.home()).inflate(60), FallenKnightEntity::isAlive);
+			check(knights.size() == 1, "nettoyage : un seul chevalier doit rester, trouvé " + knights.size());
+			FallenKnightEntity kept = knights.getFirst();
+			knight.set(kept);
+			check(!EliteManager.isElite(kept) && !NemesisManager.isNemesis(kept), "nettoyage : il ne doit plus être élite ni ennemi juré");
+			check(kept.getMaxHealth() == FallenKnightEntity.MAX_HEALTH, "nettoyage : bonus d'élite retirés, PV max " + kept.getMaxHealth());
+			int diamonds = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(k.home()).inflate(8),
+					item -> item.getItem().is(Items.DIAMOND)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+			check(diamonds == 3, "nettoyage : le butin volé doit être rendu, trouvé " + diamonds + " diamants");
+			LOGGER.info("[mcextended-test] Mort et retour OK : 1 chevalier, pas d'élite ni de 2e barre, butin rendu");
+			level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(k.home()).inflate(8)).forEach(item -> item.discard());
+			// On revient dans l'arène pour la suite.
+			ServerPlayer player = player(mc);
+			player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0);
+			player.setHealth(200.0F);
+		});
+		// Le joueur revenu repart dans l'arène (par une commande, comme s'il y marchait).
+		Vec3 back = server.computeOnServer(mc -> knight.get().position().add(0.0, 0.0, -4.0));
+		server.runCommand("tp @a " + back.x + " " + back.y + " " + back.z);
+		waitUntil(context, server, mc -> knight.get().state() == FallenKnightEntity.State.FIGHT, 80);
+		server.runOnServer(mc -> check(knight.get().isFighting(), "retour : le combat doit reprendre, état " + knight.get().state()
+				+ " joueur " + player(mc).position() + " vivant=" + player(mc).isAlive() + " mode=" + player(mc).gameMode()
+				+ " arène " + knight.get().arenaMin() + " → " + knight.get().arenaMax() + " chevalier " + knight.get().position() + " retiré=" + knight.get().isRemoved()));
 	}
 
 	/** Phases : 66 % sol effondré ; 50 % épées spectrales ; 34 % lanternes éteintes, rage (+40 % vitesse, +50 % dégâts reçus). */
@@ -451,6 +598,18 @@ public class KnightClientGameTest implements FabricClientGameTest {
 				check(hasKnight == l.whole(), "structure : chevalier seulement dans un arc entier (entier=" + l.whole() + ")");
 				check(hasSword != l.whole(), "structure : épée plantée dans un arc sans chevalier");
 				check(air > 300, "structure : l'intérieur de l'arène doit être dégagé, trouvé " + air + " blocs d'air");
+				// Le pied de l'arc (couche 0) est à la hauteur du terrain naturel, pas enterré.
+				int base = anvil.getY() - 3;
+				int[] ground = new int[4];
+				int i = 0;
+				for (BlockPos corner : List.of(l.at(new BlockPos(0, 0, 0)), l.at(new BlockPos(24, 0, 0)), l.at(new BlockPos(0, 0, 32)), l.at(new BlockPos(24, 0, 32)))) {
+					ground[i++] = level.getChunkSource().getGenerator().getFirstOccupiedHeight(corner.getX(), corner.getZ(),
+							net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+				}
+				java.util.Arrays.sort(ground);
+				int terrain = (ground[1] + ground[2]) / 2;
+				check(Math.abs(base - terrain) <= 3, "structure : l'arc doit être posé au niveau du terrain, pied en y=" + base + ", terrain y=" + terrain);
+				LOGGER.info("[mcextended-test] Hauteur : pied de l'arc en y={}, terrain naturel y={} (coins {})", base, terrain, java.util.Arrays.toString(ground));
 				LOGGER.info("[mcextended-test] Arc généré ({}) en {} : chevalier={}, épée={}, {} blocs d'air dans l'arène",
 						l.template().getPath(), anvil.toShortString(), hasKnight, hasSword, air);
 			});
@@ -461,6 +620,7 @@ public class KnightClientGameTest implements FabricClientGameTest {
 
 	private static void hit(MinecraftServer mc, FallenKnightEntity k, float amount) {
 		k.invulnerableTime = 0;
+		k.setGuardCooldown(100);
 		k.hurtServer(level(mc), level(mc).damageSources().playerAttack(player(mc)), amount);
 	}
 

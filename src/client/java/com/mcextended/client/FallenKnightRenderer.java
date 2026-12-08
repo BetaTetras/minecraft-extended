@@ -40,6 +40,7 @@ public class FallenKnightRenderer extends HumanoidMobRenderer<FallenKnightEntity
 			default -> 0.0F;
 		};
 		state.windup = knight.state() == FallenKnightEntity.State.WINDUP ? knight.stateProgress(partialTick, knight.windupTicks()) : 0.0F;
+		state.guard = knight.guardProgress(partialTick);
 		state.stagger = knight.state() == FallenKnightEntity.State.STAGGER ? knight.stateProgress(partialTick, FallenKnightEntity.staggerTicks()) : 0.0F;
 	}
 

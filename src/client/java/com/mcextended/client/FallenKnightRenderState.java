@@ -13,4 +13,6 @@ public class FallenKnightRenderState extends HumanoidRenderState {
 	/** Changement de phase : épée levée vers le ciel (0 à 1). */
 	public float stagger;
 	public int phase = 1;
+	/** La garde : épée en travers devant lui (0 à 1). */
+	public float guard;
 }

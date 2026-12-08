@@ -1,6 +1,9 @@
 package com.mcextended.knight;
 
 import com.mcextended.MinecraftExtended;
+import com.mcextended.elite.EliteManager;
+import com.mcextended.elite.NemesisManager;
+import com.mcextended.enchant.ChargedStrike;
 import com.mcextended.enchant.Parry;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,6 +50,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -118,9 +122,19 @@ public class FallenKnightEntity extends Monster {
 	private static final double REACH = 3.8;
 	private static final int RISE_TICKS = 30;
 	private static final int STAGGER_TICKS = 40;
-	private static final int HEAVY_WINDUP = 24;
-	private static final int TRIPLE_WINDUP = 16;
-	private static final int DASH_WINDUP = 20;
+	private static final int HEAVY_WINDUP = 20;
+	private static final int TRIPLE_WINDUP = 13;
+	private static final int DASH_WINDUP = 16;
+	/** Il fonce sur le joueur qui garde ses distances (dès la phase 1, de plus près ensuite). */
+	private static final double DASH_DISTANCE_1 = 7.0;
+	private static final double DASH_DISTANCE_2 = 5.5;
+	private static final double CHASE_SPEED = 1.25;
+	/** La garde : il pare un coup venu de face, puis riposte. */
+	public static final int GUARD_TICKS = 12;
+	private static final int GUARD_COOLDOWN = 70;
+	private static final float[] GUARD_CHANCE = {0.3F, 0.25F, 0.15F};
+	private static final double GUARD_ANGLE = 70.0;
+	private static final byte EVENT_GUARD = 60;
 	private static final int TRIPLE_INTERVAL = 9;
 	private static final int DASH_TICKS = 10;
 	private static final double DASH_SPEED = 1.0;
@@ -144,6 +158,11 @@ public class FallenKnightEntity extends Monster {
 	private final List<KnightSword> swords = new ArrayList<>();
 	private int swordCooldown = 60;
 	private @Nullable Combo lastCombo;
+	/** Ticks de garde restants (il pare tout ce qui vient de face) et délai avant de pouvoir se remettre en garde. */
+	private int guardTicks;
+	private int guardCooldown = 40;
+	/** Côté client : le tick où il a levé sa garde (pour l'animation). */
+	private int clientGuardStart = -100;
 
 	public FallenKnightEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -347,7 +366,16 @@ public class FallenKnightEntity extends Monster {
 	}
 
 	private void serverTick(ServerLevel level) {
+		if (tickCount % 20 == 1 && purify(level)) {
+			return;
+		}
 		ensureArena();
+		if (guardTicks > 0) {
+			guardTicks--;
+		}
+		if (guardCooldown > 0) {
+			guardCooldown--;
+		}
 		updateEngaged(level);
 		if (isFighting()) {
 			enforceWall(level);
@@ -369,6 +397,43 @@ public class FallenKnightEntity extends Monster {
 		tickSwords(level);
 		bossEvent.setProgress(getHealth() / getMaxHealth());
 		updateBar(level);
+	}
+
+	/**
+	 * Un seul chevalier par arène, et jamais élite ni ennemi juré. Dans un monde d'une ancienne version, il a pu
+	 * le devenir en tuant le joueur (deuxième barre violette) et invoquer des copies de lui-même : on nettoie,
+	 * et il rend le butin qu'il avait ramassé.
+	 *
+	 * @return {@code true} s'il a été retiré (copie en trop)
+	 */
+	private boolean purify(ServerLevel level) {
+		if (EliteManager.isElite(this) || NemesisManager.isNemesis(this) || !NemesisManager.getHoard(this).isEmpty()) {
+			for (ItemStack stack : EliteManager.strip(this)) {
+				spawnAtLocation(level, stack.copy());
+			}
+			setCustomName(bossName());
+			setCustomNameVisible(false);
+			setItemSlot(EquipmentSlot.MAINHAND, SpectralBlades.bladeStack());
+			setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+			setHealth(getMaxHealth());
+		}
+		if (getTags().contains(EliteManager.TAG_MINION) || isDuplicate(level)) {
+			bossEvent.removeAllPlayers();
+			discard();
+			return true;
+		}
+		return false;
+	}
+
+	/** Un autre chevalier garde déjà la même arène (celui à l'UUID le plus petit reste). */
+	private boolean isDuplicate(ServerLevel level) {
+		if (home == null) {
+			return false;
+		}
+		BlockPos mine = home;
+		UUID me = getUUID();
+		return !level.getEntitiesOfClass(FallenKnightEntity.class, getBoundingBox().inflate(64.0),
+				other -> other != this && other.isAlive() && mine.equals(other.home) && other.getUUID().compareTo(me) < 0).isEmpty();
 	}
 
 	private void updateEngaged(ServerLevel level) {
@@ -407,6 +472,8 @@ public class FallenKnightEntity extends Monster {
 		removeSwords();
 		setTarget(null);
 		getNavigation().stop();
+		guardTicks = 0;
+		guardCooldown = 40;
 		if (home != null) {
 			level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.0, getZ(), 30, 0.4, 0.8, 0.4, 0.02);
 			snapTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, kneelYaw(), 0.0F);
@@ -538,7 +605,7 @@ public class FallenKnightEntity extends Monster {
 			case STRIKE -> strike(level, target);
 			case RECOVER -> {
 				getNavigation().stop();
-				if (stateTicks >= (phase() >= 3 ? 14 : 24)) {
+				if (stateTicks >= (phase() >= 3 ? 10 : 16)) {
 					setCombo(Combo.NONE);
 					setState(State.FIGHT);
 				}
@@ -569,7 +636,7 @@ public class FallenKnightEntity extends Monster {
 		getLookControl().setLookAt(target, 30.0F, 30.0F);
 		double distance = horizontalDistance(target);
 		if (distance > REACH - 1.0) {
-			getNavigation().moveTo(target, 1.0);
+			getNavigation().moveTo(target, CHASE_SPEED);
 		} else {
 			getNavigation().stop();
 		}
@@ -577,7 +644,7 @@ public class FallenKnightEntity extends Monster {
 			return;
 		}
 		Combo next;
-		if (distance > 5.5 && phase() >= 2) {
+		if (distance > (phase() >= 2 ? DASH_DISTANCE_2 : DASH_DISTANCE_1)) {
 			next = Combo.DASH;
 		} else if (distance > REACH + 0.5) {
 			return;
@@ -683,7 +750,8 @@ public class FallenKnightEntity extends Monster {
 
 	private void endCombo(int recover) {
 		setState(State.RECOVER);
-		cooldown = recover + (phase() >= 3 ? 5 : 15) + random.nextInt(20);
+		// Courte pause entre deux combos (plus courte encore quand il est enragé).
+		cooldown = recover / 3 + (phase() >= 3 ? 0 : 6) + random.nextInt(10);
 	}
 
 	/** Tourne le corps (pas seulement la tête) vers la cible, de {@code maxTurn} degrés au plus par tick. */
@@ -979,6 +1047,9 @@ public class FallenKnightEntity extends Monster {
 		if (!forced && (state() == State.KNEEL || state() == State.RISE || state() == State.STAGGER)) {
 			return false;
 		}
+		if (!forced && tryGuard(level, source)) {
+			return false;
+		}
 		if (phase() >= 3) {
 			amount *= RAGE_DAMAGE_TAKEN;
 		}
@@ -987,6 +1058,87 @@ public class FallenKnightEntity extends Monster {
 			checkPhase(level);
 		}
 		return hurt;
+	}
+
+	/**
+	 * La garde : entre deux combos, il pare parfois un coup venu de face (épée en travers, étincelles, bruit de
+	 * bouclier), puis riposte aussitôt. Jamais pendant ses attaques ni étourdi ; les coups dans le dos et le
+	 * coup chargé au maximum passent toujours. Une fois en garde, il pare tout ce qui vient de face pendant
+	 * un court instant : frapper en boucle ne sert à rien.
+	 */
+	private boolean tryGuard(ServerLevel level, DamageSource source) {
+		if (!(source.getEntity() instanceof Player player) || source.getSourcePosition() == null) {
+			return false;
+		}
+		if (state() != State.FIGHT && state() != State.RECOVER || Parry.isStunned(this)) {
+			guardTicks = 0;
+			return false;
+		}
+		if (!inFront(source.getSourcePosition()) || ChargedStrike.isFullyCharged(player)) {
+			return false;
+		}
+		if (guardTicks <= 0) {
+			if (guardCooldown > 0 || random.nextFloat() >= GUARD_CHANCE[Mth.clamp(phase() - 1, 0, 2)]) {
+				return false;
+			}
+			guardTicks = GUARD_TICKS;
+			guardCooldown = GUARD_COOLDOWN;
+			level.broadcastEntityEvent(this, EVENT_GUARD);
+			// Riposte : son prochain combo part dès que la garde retombe.
+			cooldown = Math.min(cooldown, GUARD_TICKS);
+		}
+		if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
+			projectile.discard();
+		}
+		Vec3 spark = position().add(getLookAngle().scale(0.7)).add(0.0, getBbHeight() * 0.65, 0.0);
+		level.sendParticles(ParticleTypes.ENCHANTED_HIT, spark.x, spark.y, spark.z, 12, 0.2, 0.2, 0.2, 0.3);
+		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spark.x, spark.y, spark.z, 4, 0.1, 0.1, 0.1, 0.02);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 1.5F, 0.7F);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.4F, 1.8F);
+		return true;
+	}
+
+	/** Le coup vient-il de face (moins de 70° de là où il regarde) ? */
+	private boolean inFront(Vec3 from) {
+		Vec3 to = from.subtract(position());
+		if (to.horizontalDistanceSqr() < 1.0E-4) {
+			return true;
+		}
+		float yaw = getYHeadRot() * Mth.DEG_TO_RAD;
+		Vec3 look = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		double cos = look.dot(new Vec3(to.x, 0.0, to.z).normalize());
+		return cos >= Math.cos(Math.toRadians(GUARD_ANGLE));
+	}
+
+	public boolean isGuarding() {
+		return guardTicks > 0;
+	}
+
+	/** Pour les tests : pas de garde pendant {@code ticks}. */
+	public void setGuardCooldown(int ticks) {
+		guardCooldown = ticks;
+		guardTicks = 0;
+	}
+
+	/** Pour les tests : il pourra parer le prochain coup venu de face. */
+	public void forceGuardChance() {
+		guardCooldown = 0;
+		guardTicks = GUARD_TICKS;
+	}
+
+	@Override
+	public void handleEntityEvent(byte id) {
+		if (id == EVENT_GUARD) {
+			clientGuardStart = tickCount;
+		} else {
+			super.handleEntityEvent(id);
+		}
+	}
+
+	/** Côté client : la garde levée (1 au moment de la parade, puis retombe). */
+	public float guardProgress(float partialTick) {
+		float t = (tickCount - clientGuardStart + partialTick) / GUARD_TICKS;
+		return t < 0.0F || t > 1.0F ? 0.0F : 1.0F - t * t;
 	}
 
 	@Override

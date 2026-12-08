@@ -38,6 +38,16 @@ public class FallenKnightModel extends HumanoidModel<FallenKnightRenderState> {
 			hat.xRot = head.xRot;
 			return;
 		}
+		if (state.guard > 0.0F) {
+			// La garde : l'épée tenue en travers devant le torse, l'autre main sur la lame.
+			float g = Math.min(1.0F, state.guard * 1.5F);
+			rightArm.xRot = Mth.lerp(g, rightArm.xRot, -1.35F);
+			rightArm.yRot = Mth.lerp(g, rightArm.yRot, -0.75F);
+			leftArm.xRot = Mth.lerp(g, leftArm.xRot, -1.2F);
+			leftArm.yRot = Mth.lerp(g, leftArm.yRot, 0.65F);
+			body.yRot = -0.2F * g;
+			return;
+		}
 		float w = state.windup;
 		if (w <= 0.0F) {
 			return;

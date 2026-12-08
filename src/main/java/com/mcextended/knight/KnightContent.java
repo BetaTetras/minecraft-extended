@@ -173,17 +173,29 @@ public final class KnightContent {
 		return knight;
 	}
 
-	/** Pose un arc (fichier {@code template}) avec son enclume juste devant le joueur. Pour la commande de test. */
+	/**
+	 * Pose un arc (fichier {@code template}) centré sur le joueur, posé sur le bloc où il se tient (le socle de l'arc
+	 * remplace ce bloc). Pour les commandes et les tests.
+	 */
 	public static ArcLayout placeArc(ServerLevel level, BlockPos near, Identifier template, Rotation rotation) {
 		StructureTemplate structure = level.getStructureManager().getOrCreate(template);
-		// On cale l'enclume (12, 3, 16 dans le fichier) sur la position du joueur.
 		ArcLayout probe = new ArcLayout(BlockPos.ZERO, rotation, template);
-		BlockPos origin = near.subtract(probe.anvil());
+		BlockPos anvil = probe.anvil();
+		BlockPos origin = new BlockPos(near.getX() - anvil.getX(), near.getY() - 1, near.getZ() - anvil.getZ());
 		ArcLayout layout = new ArcLayout(origin, rotation, template);
 		structure.placeInWorld(level, origin, origin, layout.settings(), level.getRandom(), Block.UPDATE_CLIENTS);
 		BoundingBox box = structure.getBoundingBox(layout.settings(), origin);
-		RuinedArcPiece.clearAbove(level, structure, layout.settings(), origin, template, box);
+		BoundingBox column = new BoundingBox(box.minX(), level.getMinY(), box.minZ(), box.maxX(), level.getMaxY(), box.maxZ());
+		RuinedArcPiece.clearAbove(level, structure, layout.settings(), origin, template, column);
 		return layout;
+	}
+
+	/** Après une commande : le joueur, pris dans le socle, est posé devant l'entrée nord de l'arc. */
+	public static void moveOutOfArc(net.minecraft.world.entity.@Nullable Entity entity, ArcLayout layout) {
+		if (entity != null) {
+			BlockPos front = layout.at(new BlockPos(12, 1, -2));
+			entity.teleportTo(front.getX() + 0.5, front.getY(), front.getZ() + 0.5);
+		}
 	}
 
 	// ------------------------------------------------------------------

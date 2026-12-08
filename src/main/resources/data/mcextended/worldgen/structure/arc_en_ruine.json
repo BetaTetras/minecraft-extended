@@ -3,5 +3,5 @@
   "biomes": "#mcextended:has_structure/arc_en_ruine",
   "spawn_overrides": {},
   "step": "surface_structures",
-  "terrain_adaptation": "none"
+  "terrain_adaptation": "beard_thin"
 }

@@ -110,6 +110,7 @@ public final class EliteCommands {
 					CommandSourceStack source = ctx.getSource();
 					ServerLevel level = source.getLevel();
 					ArcLayout layout = KnightContent.placeArc(level, BlockPos.containing(source.getPosition()), ArcLayout.WHOLE, Rotation.NONE);
+					KnightContent.moveOutOfArc(source.getEntity(), layout);
 					FallenKnightEntity knight = KnightContent.spawnKnight(level, layout);
 					BlockPos at = knight == null ? layout.kneel() : knight.blockPosition();
 					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.arc", at.getX(), at.getY(), at.getZ()), true);
@@ -120,6 +121,7 @@ public final class EliteCommands {
 					ServerLevel level = source.getLevel();
 					var template = ArcLayout.BROKEN.get(level.getRandom().nextInt(ArcLayout.BROKEN.size()));
 					ArcLayout layout = KnightContent.placeArc(level, BlockPos.containing(source.getPosition()), template, Rotation.NONE);
+					KnightContent.moveOutOfArc(source.getEntity(), layout);
 					KnightContent.plantSword(level, layout.anvil(), level.getRandom());
 					BlockPos at = layout.anvil();
 					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.broken", at.getX(), at.getY(), at.getZ()), true);
