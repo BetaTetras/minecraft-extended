@@ -6,7 +6,6 @@
 		"AvatarRendererMixin",
 		"EnchantmentScreenMixin",
 		"EntityRendererMixin",
-		"GameRendererMixin",
 		"GuiGraphicsMixin",
 		"ItemInHandRendererMixin",
 		"LavaFogEnvironmentMixin",
