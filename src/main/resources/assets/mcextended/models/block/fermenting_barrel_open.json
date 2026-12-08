@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "mcextended:block/fermenting_barrel_top_open",
+    "bottom": "mcextended:block/fermenting_barrel_top",
+    "side": "mcextended:block/fermenting_barrel_side",
+    "front": "mcextended:block/fermenting_barrel_front"
+  }
+}
