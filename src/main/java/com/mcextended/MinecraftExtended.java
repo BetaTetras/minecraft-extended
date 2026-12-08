@@ -5,7 +5,6 @@ import com.mcextended.boss.DevourerContent;
 import com.mcextended.capture.SoulOrb;
 import com.mcextended.challenge.ChallengeBell;
 import com.mcextended.cooking.CookingContent;
-import com.mcextended.drink.DrinkContent;
 import com.mcextended.elite.EliteCommands;
 import com.mcextended.elite.EliteEvents;
 import com.mcextended.elite.NemesisManager;
@@ -33,7 +32,6 @@ public class MinecraftExtended implements ModInitializer {
 		SoulOrb.register();
 		ChallengeBell.register();
 		CookingContent.register();
-		DrinkContent.register();
 		ReinforceContent.register();
 		EliteEvents.register();
 		NemesisManager.register();

@@ -1,7 +1,5 @@
 package com.mcextended.cooking;
 
-import com.mcextended.drink.Drink;
-import com.mcextended.drink.DrinkContent;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -90,35 +88,20 @@ public class SoupCauldronBlock extends LayeredCauldronBlock implements EntityBlo
 
 	private static void addIngredient(Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack, SoupCauldronBlockEntity entity) {
 		entity.add(stack);
-		consumeIngredient(player, hand, stack);
-		level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4F, 1.2F);
-		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-	}
-
-	/** Retire un ingrédient de la main du joueur et lui rend son récipient (fiole, bol, seau). */
-	public static void consumeIngredient(Player player, InteractionHand hand, ItemStack stack) {
-		if (player.hasInfiniteMaterials()) {
-			return;
-		}
-		UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
-		stack.shrink(1);
-		if (remainder != null) {
-			ItemStack back = remainder.convertInto().copy();
-			if (stack.isEmpty()) {
-				player.setItemInHand(hand, back);
-			} else if (!player.getInventory().add(back)) {
-				player.drop(back, false);
+		if (!player.hasInfiniteMaterials()) {
+			UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
+			stack.shrink(1);
+			if (remainder != null) {
+				ItemStack back = remainder.convertInto().copy();
+				if (stack.isEmpty()) {
+					player.setItemInHand(hand, back);
+				} else if (!player.getInventory().add(back)) {
+					player.drop(back, false);
+				}
 			}
 		}
-	}
-
-	/** Sert un bol ou une bouteille : un tiers de la marmite en moins. */
-	private static void serve(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand, ItemStack container, ItemStack filled) {
-		player.setItemInHand(hand, ItemUtils.createFilledResult(container, player, filled));
-		int left = state.getValue(LEVEL) - 1;
-		level.setBlockAndUpdate(pos, left == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, left));
-		level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 0.8F);
-		level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+		level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4F, 1.2F);
+		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 	}
 
 	@Override
@@ -133,23 +116,12 @@ public class SoupCauldronBlock extends LayeredCauldronBlock implements EntityBlo
 				return InteractionResult.FAIL;
 			}
 			if (!level.isClientSide()) {
-				serve(level, pos, state, player, hand, stack, Soup.bowl(entity.result(), level.getRandom()));
-			}
-			return InteractionResult.SUCCESS;
-		}
-		// Une bouteille au lieu d'un bol : boisson chaude, si les ingrédients en forment une.
-		if (stack.is(Items.GLASS_BOTTLE)) {
-			if (!cooked) {
-				message(player, "mcextended.soup_cauldron.not_cooked");
-				return InteractionResult.FAIL;
-			}
-			if (!level.isClientSide()) {
-				Drink drink = Drink.match(Drink.Maker.CAULDRON, entity.ingredients());
-				if (drink == null) {
-					message(player, "mcextended.drink.cauldron.not_drink");
-					return InteractionResult.FAIL;
-				}
-				serve(level, pos, state, player, hand, stack, new ItemStack(DrinkContent.item(drink)));
+				player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, Soup.bowl(entity.result(), level.getRandom())));
+				int left = state.getValue(LEVEL) - 1;
+				BlockState next = left == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, left);
+				level.setBlockAndUpdate(pos, next);
+				level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 0.8F);
+				level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
 			}
 			return InteractionResult.SUCCESS;
 		}

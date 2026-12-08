@@ -1,7 +1,7 @@
 # Minecraft Extended
 
 Mod Fabric pour Minecraft **1.21.11** qui prolonge la durée de vie du jeu.
-Version actuelle : **0.31.0 : le Chevalier déchu, les boissons et le renforcement** (en plus des cloches de défi, de la marmite et des soupes, de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
+Version actuelle : **0.32.0 : le Chevalier déchu et le renforcement (boissons retirées)** (en plus des cloches de défi, de la marmite et des soupes, de l'orbe d'âme, des lances, des flèches en matériaux et de la lanterne d'étoile, des météorites et de l'astérite, du Dévoreur des Profondeurs, de la table d’enchantement en rubis et ses enchantements, du rubis, des élites, ennemis jurés et événements aléatoires).
 Résumé de toutes les versions : [CHANGELOG.md](CHANGELOG.md).
 
 ## Un mod entièrement codé par une IA
@@ -410,7 +410,7 @@ ingrédient**, puis se sert avec un bol (**3 bols** par marmite). Sans chaleur, 
 Un chaudron d'eau plein et chauffé **bout** (bulles, vapeur, bruit) : c'est le signe qu'il est prêt à recevoir les ingrédients.
 
 - **Ingrédients** : tout ce qui se consomme (nourriture, potions, lait, miel…) plus le sucre, les œufs, le cacao, le blé,
-  la citrouille, les champignons, la verrue du Nether, le varech, le rayon de miel et le pissenlit. Une fiole ou un bol est rendu.
+  la citrouille, les champignons, la verrue du Nether, le varech, et le rayon de miel. Une fiole ou un bol est rendu.
 - **Soupe libre** : la nourriture et la saturation des ingrédients s'additionnent (une viande crue compte comme cuite),
   avec **+10 % par ingrédient différent**, puis sont partagées en 3 bols (20 au plus par bol).
 - **Mauvais ingrédients** (chair putréfiée, œil d'araignée, pomme de terre empoisonnée, poisson-globe) : un seul suffit
@@ -436,85 +436,6 @@ Les 5 ingrédients exacts, dans n'importe quel ordre. La soupe nourrit comme une
 | Soupe sucrée | sucre, œuf, pomme, baies sucrées, baies lumineuses | Rapidité I (3 min) |
 | Soupe dorée | carotte dorée, pomme dorée, fiole de miel, tranche de pastèque scintillante, œuf bleu | Régénération II (10 s), Absorption II (2 min) |
 | Soupe terremerair | poulet, saumon, bœuf (crus), pomme de terre, carotte | Rapidité I, Grâce du dauphin, Chute lente (2 min) |
-
-## Boissons
-
-24 boissons en bouteille, qui se boivent comme une potion et rendent la bouteille vide. Les recettes demandent les
-ingrédients exacts, dans n'importe quel ordre. Au pressoir et au tonneau, un clic droit main vide reprend le dernier
-ingrédient (un liquide déjà versé est perdu).
-
-### Tonneau de fermentation (alcools)
-
-Fabrication : `PIP` / `PTP` / `PIP` (planches, lingot de fer, tonneau normal au centre). On y met **4 ingrédients**, puis un **seau d'eau** pour le fermer. Il donne **3 bouteilles**.
-La fermentation suit le temps de jeu, même loin du tonneau ; dormir ne l'accélère pas. Clic droit main vide : où ça en est.
-
-| Qualité | Attente | Effet |
-|---|---|---|
-| Jeune | 1 jour (20 min) | durée normale |
-| Bonne | 3 jours (1 h) | durée × 1,5 |
-| Vieillie | 7 jours (2 h 20) | durée × 2 et un niveau de plus (durée × 3 pour les effets sans niveau, comme Vision nocturne) |
-
-| Alcool | Ingrédients | Effet (jeune) | Ivresse |
-|---|---|---|---|
-| Hydromel | 4 fioles de miel | Régénération I (15 s) | +1 |
-| Alcool de baies | 4 baies sucrées | Rapidité I et Saut amélioré I (1 min 30) | +1 |
-| Vodka de blé | 4 blés | Résistance I (1 min) | +2 |
-| Cidre | 4 pommes | Absorption I, 2 cœurs (2 min) | +1 |
-| Vin de baies lumineuses | 4 baies lumineuses | Vision nocturne (5 min) | +1 |
-| Grog chaud | 4 cannes à sucre | pas de gel dans la neige poudreuse (3 min), soigne 2 cœurs | +1 |
-| Liqueur du Nether | 3 verrues du Nether, crème de magma | Résistance au feu (3 min) | +2 |
-
-Il existe aussi **4 breuvages secrets**, à découvrir.
-
-<details>
-<summary>Recettes secrètes (attention, révélations)</summary>
-
-| Breuvage | Ingrédients | Effet (jeune) | Ivresse |
-|---|---|---|---|
-| Sève d'étoile | fragment d'astérite, fiole de miel, 2 baies lumineuses | Chute lente et Saut amélioré II (45 s) | +1 |
-| Sang de lune | rubis, verrue du Nether, 2 baies sucrées | Force (1 min), plus forte si on est plus ivre : I à III | +1 |
-| Œil du traqueur | œil d'araignée, éclat d'améthyste, 2 blés | fait briller les monstres à 40 blocs (30 s) | +1 |
-| Souffle de braise | poudre de blaze, poudre à canon, 2 pommes de terre | crache des flammes sur 8 blocs : 6 de dégâts, feu et recul | +2 |
-
-</details>
-
-### Ivresse
-
-De 0 à 6. **Niveau 2** : l'écran tangue et les tirs sont moins précis. **Niveau 3** : Nausée et Lenteur I (Lenteur II au
-niveau 5). Elle baisse d'un niveau par minute, d'un niveau avec une bouteille d'eau, de 2 avec un café, et disparaît avec un
-lait au chocolat ou à la mort. Le tangage suit l'option d'accessibilité « Effets de distorsion ».
-
-### Pressoir (boissons froides, sans attente)
-
-Fabrication : `PIP` / `P P` / `DDD` (planches, lingot de fer, dalles en bois). On y met jusqu'à 4 ingrédients, puis une
-bouteille vide.
-
-| Boisson | Ingrédients | Effet |
-|---|---|---|
-| Jus de pomme | 2 pommes | nourrit (6), retire Faim et Poison |
-| Jus de melon | 3 tranches de pastèque | la faim descend 2 fois moins vite (2 min) |
-| Jus de carotte dorée | carotte dorée, carotte | Vision nocturne (1 min) |
-| Limonade de cactus | 2 cactus, sucre | Résistance au feu (20 s) |
-| Lait d'algue | 3 varechs | Respiration aquatique (1 min) |
-| Eau gazeuse de l'End | 2 fruits de chorus, bouteille d'eau | pendant 30 s, clic droit dans le vide (main vide ou bouteille vide) : saut de téléportation de 5 blocs, un par seconde |
-| Smoothie | 2 à 4 fruits, dont 2 différents | nourrit autant que les fruits, et combine leurs effets |
-
-Fruits du smoothie : pomme (Régénération 5 s), pomme dorée (Absorption 1 min), pastèque (faim ralentie 45 s), baies sucrées
-(Rapidité 30 s), baies lumineuses (Vision nocturne 30 s), fruit de chorus (Chute lente 20 s). Le même fruit deux fois double
-la durée.
-
-### Boissons chaudes (marmite)
-
-Comme une soupe (voir [Marmite et soupes](#marmite-et-soupes)), mais servie avec une **bouteille vide** : 3 par marmite.
-
-| Boisson | Ingrédients | Effet |
-|---|---|---|
-| Chocolat chaud | fèves de cacao, seau de lait, sucre | pas de gel dans la neige poudreuse (5 min) |
-| Thé d'herbes | 2 pissenlits, sucre | retire Lenteur et Faiblesse |
-| Café | 3 fèves de cacao | Célérité I (1 min 30), ivresse −2 |
-| Infusion de baies lumineuses | 2 baies lumineuses, sucre | Vision nocturne (2 min) |
-| Sirop de miel | 2 fioles de miel, sucre | soigne 2 cœurs |
-| Lait au chocolat | fèves de cacao, seau de lait | retire les effets négatifs et l'ivresse |
 
 ## Lances, pépites et flèches
 
