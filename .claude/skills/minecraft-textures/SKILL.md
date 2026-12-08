@@ -103,6 +103,8 @@ Pour ajouter un détail (gemme sur le plastron, bande dorée, motif), convertis 
 - **Pas de pixels « décoratifs » isolés** (points blancs d'étoiles) : l'auteur les voit comme des « pixels blancs random ».
 - **Un matériau ne doit pas ressembler à un autre** : l'astérite trop grise passait pour de la netherite (rendue plus
   bleutée) ; un minerai qui n'est qu'une texture vanilla retournée est « moche », et un minerai doit avoir un dessus.
+- **Ni aplats lisses façon dessin animé, ni grain aléatoire « vieux Minecraft »** : un dégradé doux, sans bruit,
+  comme les textures récentes du jeu (retour sur les boissons : « trop lisses » puis « vieux Minecraft »).
 
 ## Originalité et droits
 
