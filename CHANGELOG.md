@@ -2,6 +2,13 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.30.0 — Le Chevalier déchu
+- **Arcs en ruine** : nouvelle structure de surface (plaines, forêts, collines), rareté d'un temple du désert. 3 arcs détruits et un arc entier.
+- **Le Chevalier déchu** : un seul par monde, dans le premier arc entier découvert. Chevalier fantôme à genoux, 400 PV, duel à l'épée en 3 phases : combos annoncés par un geste, mur spectral, sol qui s'effondre, épées spectrales à mi-vie, lanternes éteintes et rage à la fin. Barre de boss et musique à lui.
+- **L'âme spectrale** (livre légendaire, seulement sur ce boss) : une lame flotte près de toi et refrappe à 50 % après chaque coup d'épée.
+- Dans les autres arcs : une **épée en rubis bien enchantée** plantée dans l'enclume.
+- Commandes de test : `/elite chevalier arc | arc_detruit | invoquer`.
+
 ## 0.28.0 — Boissons et tonneau de fermentation
 - **Tonneau de fermentation** : 11 alcools (dont 4 secrets), meilleurs avec le temps : jeune (1 jour), bonne (3 jours), vieillie (7 jours).
 - **Ivresse** : l'écran tangue et la visée se dégrade, puis Nausée et Lenteur. L'eau, le café et le lait au chocolat la font redescendre.
