@@ -287,5 +287,12 @@
 	"mcextended.drink.cauldron.not_drink": "Serve this soup with a bowl",
 	"effect.mcextended.warmth": "Warmth",
 	"effect.mcextended.slow_hunger": "Satiated",
-	"effect.mcextended.fizzy": "Fizzy"
+	"effect.mcextended.fizzy": "Fizzy",
+	"entity.mcextended.chevalier_dechu": "Fallen Knight",
+	"mcextended.boss.chevalier_dechu": "The Fallen Knight",
+	"structure.mcextended.arc_en_ruine": "Ruined Arch",
+	"enchantment.mcextended.spectral_soul": "Spectral Soul",
+	"mcextended.command.knight.arc": "Ruined arch placed, Fallen Knight kneeling at %s, %s, %s",
+	"mcextended.command.knight.broken": "Broken arch placed, sword planted at %s, %s, %s",
+	"mcextended.command.knight.summoned": "Fallen Knight summoned (23 × 19 arena around it)"
 }

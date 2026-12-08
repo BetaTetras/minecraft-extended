@@ -1,0 +1,11 @@
+{
+  "music.chevalier_dechu": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/end/boss",
+        "stream": true,
+        "pitch": 0.8
+      }
+    ]
+  }
+}

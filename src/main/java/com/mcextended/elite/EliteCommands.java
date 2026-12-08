@@ -3,6 +3,10 @@ package com.mcextended.elite;
 import com.mcextended.boss.DevourerContent;
 import com.mcextended.boss.DevourerEntity;
 import com.mcextended.event.EventManager;
+import com.mcextended.knight.ArcLayout;
+import com.mcextended.knight.FallenKnightEntity;
+import com.mcextended.knight.KnightContent;
+import net.minecraft.world.level.block.Rotation;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -32,7 +36,9 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  *   <li>{@code /elite summon <mob> <rang> [trait]} : fait apparaître un élite (triche requise) ;</li>
  *   <li>{@code /elite menace} : affiche la menace là où tu es et les chances de chaque rang ;</li>
- *   <li>{@code /elite devoreur nid} : génère un nid du Dévoreur sous tes pieds (triche requise).</li>
+ *   <li>{@code /elite devoreur nid} : génère un nid du Dévoreur sous tes pieds (triche requise) ;</li>
+ *   <li>{@code /elite chevalier arc | arc_detruit | invoquer} : arc entier avec le Chevalier déchu, arc détruit
+ *   avec son épée plantée, ou le chevalier seul (triche requise).</li>
  * </ul>
  */
 public final class EliteCommands {
@@ -48,6 +54,7 @@ public final class EliteCommands {
 								.executes(EliteCommands::evolveNearest))
 						.then(eventCommand())
 						.then(devourerCommand())
+						.then(knightCommand())
 						.then(Commands.literal("menace").executes(EliteCommands::showThreat))));
 	}
 
@@ -88,6 +95,47 @@ public final class EliteCommands {
 					}
 					BlockPos at = devourer.blockPosition();
 					source.sendSuccess(() -> Component.translatable("mcextended.command.nest.created", at.getX(), at.getY(), at.getZ()), true);
+					return 1;
+				}));
+	}
+
+	/**
+	 * {@code /elite chevalier arc} : pose l'arc entier centré sur le joueur, avec le Chevalier déchu à genoux ;
+	 * {@code arc_detruit} : un arc détruit avec son épée en rubis plantée ; {@code invoquer} : le chevalier seul,
+	 * avec une arène de 23 × 19 blocs autour de lui.
+	 */
+	private static LiteralArgumentBuilder<CommandSourceStack> knightCommand() {
+		return Commands.literal("chevalier").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("arc").executes(ctx -> {
+					CommandSourceStack source = ctx.getSource();
+					ServerLevel level = source.getLevel();
+					ArcLayout layout = KnightContent.placeArc(level, BlockPos.containing(source.getPosition()), ArcLayout.WHOLE, Rotation.NONE);
+					FallenKnightEntity knight = KnightContent.spawnKnight(level, layout);
+					BlockPos at = knight == null ? layout.kneel() : knight.blockPosition();
+					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.arc", at.getX(), at.getY(), at.getZ()), true);
+					return 1;
+				}))
+				.then(Commands.literal("arc_detruit").executes(ctx -> {
+					CommandSourceStack source = ctx.getSource();
+					ServerLevel level = source.getLevel();
+					var template = ArcLayout.BROKEN.get(level.getRandom().nextInt(ArcLayout.BROKEN.size()));
+					ArcLayout layout = KnightContent.placeArc(level, BlockPos.containing(source.getPosition()), template, Rotation.NONE);
+					KnightContent.plantSword(level, layout.anvil(), level.getRandom());
+					BlockPos at = layout.anvil();
+					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.broken", at.getX(), at.getY(), at.getZ()), true);
+					return 1;
+				}))
+				.then(Commands.literal("invoquer").executes(ctx -> {
+					CommandSourceStack source = ctx.getSource();
+					ServerLevel level = source.getLevel();
+					FallenKnightEntity knight = FallenKnightEntity.TYPE.create(level, EntitySpawnReason.COMMAND);
+					if (knight == null) {
+						return 0;
+					}
+					Vec3 pos = source.getPosition();
+					knight.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+					level.addFreshEntity(knight);
+					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.summoned"), true);
 					return 1;
 				}));
 	}
