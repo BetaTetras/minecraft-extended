@@ -410,5 +410,12 @@
 	"mcextended.command.reinforce.revealed": "Secret revealed: %s",
 	"mcextended.reinforce.slot.item": "Item",
 	"mcextended.reinforce.slot.material": "Material",
-	"mcextended.reinforce.random": "Random"
+	"mcextended.reinforce.random": "Random",
+	"entity.mcextended.chevalier_dechu": "Fallen Knight",
+	"mcextended.boss.chevalier_dechu": "The Fallen Knight",
+	"structure.mcextended.arc_en_ruine": "Ruined Arch",
+	"enchantment.mcextended.spectral_soul": "Spectral Soul",
+	"mcextended.command.knight.arc": "Ruined arch placed, Fallen Knight kneeling at %s, %s, %s",
+	"mcextended.command.knight.broken": "Broken arch placed, sword planted at %s, %s, %s",
+	"mcextended.command.knight.summoned": "Fallen Knight summoned (23 × 19 arena around it)"
 }

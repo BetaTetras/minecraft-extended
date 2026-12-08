@@ -410,5 +410,12 @@
 	"mcextended.command.reinforce.revealed": "Secret révélé : %s",
 	"mcextended.reinforce.slot.item": "Objet",
 	"mcextended.reinforce.slot.material": "Matériau",
-	"mcextended.reinforce.random": "Au hasard"
+	"mcextended.reinforce.random": "Au hasard",
+	"entity.mcextended.chevalier_dechu": "Chevalier déchu",
+	"mcextended.boss.chevalier_dechu": "Le Chevalier déchu",
+	"structure.mcextended.arc_en_ruine": "Arc en ruine",
+	"enchantment.mcextended.spectral_soul": "L'âme spectrale",
+	"mcextended.command.knight.arc": "Arc en ruine posé, Chevalier déchu à genoux en %s, %s, %s",
+	"mcextended.command.knight.broken": "Arc détruit posé, épée plantée en %s, %s, %s",
+	"mcextended.command.knight.summoned": "Chevalier déchu invoqué (arène de 23 × 19 blocs autour de lui)"
 }

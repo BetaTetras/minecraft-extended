@@ -87,7 +87,8 @@ public final class EliteEvents {
 		});
 	}
 
-	private static void untrack(Mob mob) {
+	/** Oublie ce mob : plus de particules ni de barre d'élite. */
+	public static void untrack(Mob mob) {
 		TRACKED.remove(mob);
 		STATES.remove(mob);
 		ServerBossEvent bar = BOSS_BARS.remove(mob);

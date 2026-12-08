@@ -11,6 +11,7 @@ import com.mcextended.elite.EliteEvents;
 import com.mcextended.elite.NemesisManager;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.event.EventManager;
+import com.mcextended.knight.KnightContent;
 import com.mcextended.meteor.MeteorContent;
 import com.mcextended.reinforce.ReinforceContent;
 import com.mcextended.ruby.RubyContent;
@@ -37,6 +38,7 @@ public class MinecraftExtended implements ModInitializer {
 		EliteEvents.register();
 		NemesisManager.register();
 		DevourerContent.register();
+		KnightContent.register();
 		EventManager.register();
 		EliteCommands.register();
 		LOGGER.info("Minecraft Extended chargé : les mobs élites rôdent.");

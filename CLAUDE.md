@@ -19,12 +19,12 @@ Réponds toujours **en français**, simplement (l'auteur débute en modding).
   `export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"` (pas dans le PATH).
 - `./gradlew build` → `build/libs/minecraft-extended-<version>.jar` (version dans `gradle.properties`).
 - Code : `src/main/java/com/mcextended/` → `elite/` (élites, menace, évolution, ennemis jurés, commandes),
-  `event/` (événements aléatoires), `boss/` (Dévoreur des Profondeurs : boss, nid, bébés, tête), `ruby/` (rubis), `meteor/` (météorites, astérite, lanterne d'étoile), `arrow/` (pépites, pointes et flèches en matériaux), `capture/` (orbe d'âme), `reinforce/` (enclume en netherite et renforcement), `enchant/` (table en rubis et enchantements), `mixin/`.
+  `event/` (événements aléatoires), `boss/` (Dévoreur des Profondeurs : boss, nid, bébés, tête), `knight/` (Chevalier déchu : arcs en ruine, boss, lames spectrales), `ruby/` (rubis), `meteor/` (météorites, astérite, lanterne d'étoile), `arrow/` (pépites, pointes et flèches en matériaux), `capture/` (orbe d'âme), `reinforce/` (enclume en netherite et renforcement), `enchant/` (table en rubis et enchantements), `mixin/`.
 
 ## Tester une seule partie
 
 Les tests en jeu (`./gradlew runClientGameTest`, ~1 min par partie) sont dans `src/gametest/` :
-`EliteClientGameTest`, `EventClientGameTest`, `RubyClientGameTest`, `EnchantClientGameTest`, `BossClientGameTest`, `MeteorClientGameTest`, `ArsenalClientGameTest` (lances, flèches, lanterne), `CaptureClientGameTest` (orbe d'âme), `ReinforceClientGameTest` (renforcement). Pour n'en lancer qu'une, retire
+`EliteClientGameTest`, `EventClientGameTest`, `RubyClientGameTest`, `EnchantClientGameTest`, `BossClientGameTest`, `MeteorClientGameTest`, `ArsenalClientGameTest` (lances, flèches, lanterne), `CaptureClientGameTest` (orbe d'âme), `ReinforceClientGameTest` (renforcement), `KnightClientGameTest` (Chevalier déchu, L'âme spectrale). Pour n'en lancer qu'une, retire
 temporairement les autres de `src/gametest/resources/fabric.mod.json` (entrée `fabric-client-gametest`),
 puis remets-les. Pour une nouveauté, ajoute un test ciblé dans la classe concernée.
 Dans `EnchantClientGameTest`, `./gradlew runClientGameTest -PonlyNew` ne lance que les tests du dernier lot

@@ -1,6 +1,7 @@
 package com.mcextended.enchant;
 
 import com.mcextended.boss.DevourerEntity;
+import com.mcextended.knight.FallenKnightEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -157,7 +158,7 @@ public final class Parry {
 
 	private static boolean isBoss(LivingEntity entity) {
 		return entity instanceof WitherBoss || entity instanceof EnderDragon || entity instanceof Warden
-				|| entity instanceof DevourerEntity;
+				|| entity instanceof DevourerEntity || entity instanceof FallenKnightEntity;
 	}
 
 	private static void feedback(ServerPlayer player) {

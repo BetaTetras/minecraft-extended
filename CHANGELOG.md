@@ -2,6 +2,19 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.30.1 — Le Chevalier déchu, retouches après essai
+- **Arcs en ruine** posés au niveau du terrain (avant : enterrés de 3 à 4 blocs) ; plus de trous creusés autour, le terrain est raboté en douceur et comblé sous le socle. Pas d'arc sur un terrain trop accidenté.
+- **Chevalier plus agressif** : pauses plus courtes entre les combos, poursuite plus rapide, gestes un peu plus courts (toujours lisibles), ruée dès la phase 1 de loin.
+- **Sa garde** : il pare parfois un coup venu de face entre deux combos, puis riposte. Jamais pendant ses combos ; coups dans le dos et Chargement au maximum passent toujours.
+- **Corrigé** : après la mort du joueur, le chevalier devenait ennemi juré (2e barre violette) et pouvait invoquer des copies de lui-même. Il ne devient plus jamais élite ; un chevalier déjà touché est nettoyé et rend le butin ramassé.
+
+## 0.30.0 — Le Chevalier déchu
+- **Arcs en ruine** : nouvelle structure de surface (plaines, forêts, collines), rareté d'un temple du désert. 3 arcs détruits et un arc entier.
+- **Le Chevalier déchu** : un seul par monde, dans le premier arc entier découvert. Chevalier fantôme à genoux, 400 PV, duel à l'épée en 3 phases : combos annoncés par un geste, mur spectral, sol qui s'effondre, épées spectrales à mi-vie, lanternes éteintes et rage à la fin. Barre de boss et musique à lui.
+- **L'âme spectrale** (livre légendaire, seulement sur ce boss) : une lame flotte près de toi et refrappe à 50 % après chaque coup d'épée.
+- Dans les autres arcs : une **épée en rubis bien enchantée** plantée dans l'enclume.
+- Commandes de test : `/elite chevalier arc | arc_detruit | invoquer`.
+
 ## 0.29.0 — Les 7 secrets du renforcement
 - **7 bonus secrets**, un seul exemplaire de chacun par monde : Immortel (plastron), Désintégrateur (pioche), Aile d'ange (élytres), Couronne des ténèbres (casque), Élan (jambières), Propulseur (bottes), Collecteur d'âmes (épée). Quand on tire Unique sur le bon objet : 1 chance sur 10 d'avoir son secret, s'il n'a pas encore été forgé dans le monde.
 - Le pouvoir marche tout de suite ; dans l'infobulle, la ligne du secret est en **texte corrompu** et le nom se dévoile **lettre par lettre** avec l'usage, puis nom et description en vert.

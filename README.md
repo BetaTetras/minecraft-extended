@@ -720,6 +720,77 @@ andésite) a **1 chance sur 4** de donner **1 point d'XP**.
 Bloc décoratif : se pose **au sol** (tournée vers toi) ou **sur un mur** (comme une tête de dragon).
 Alimentée en **redstone**, elle fait **claquer ses pinces**.
 
+## Boss : le Chevalier déchu
+
+Un **chevalier fantôme** (corps de joueur ×1,2, translucide et bleuté, toujours lumineux) qui attend
+**à genoux** au centre d'un **arc en ruine**. Duel à l'épée, sans aucun texte ni dialogue.
+
+### Les arcs en ruine
+
+- Structure de surface `mcextended:arc_en_ruine` (trouvable avec `/locate structure mcextended:arc_en_ruine`),
+  dans les plaines, prairies, forêts, collines venteuses, savanes et taïgas. Rareté d'un **temple du désert**
+  (une case de 32 × 32 tronçons, 8 au minimum entre deux arcs).
+- 4 variantes, tournées au hasard : l'**arc entier** (1 fois sur 4) et **3 arcs détruits**. L'arc est **posé sur le
+  terrain** (hauteur médiane de son emprise) : le socle et ses marches dépassent du sol, l'arène (23 × 19 blocs,
+  4 piliers, lanternes suspendues) est surélevée de 3 blocs. Le terrain est raboté en douceur autour, comblé sous le
+  socle s'il descend, et seul l'intérieur de l'arène est dégagé (aucun trou creusé autour). Pas d'arc sur un terrain
+  trop accidenté (plus de 6 blocs d'écart sur son emprise).
+- **Un seul chevalier par monde** : le premier arc entier qu'un joueur approche (environ 16 à 32 blocs) le reçoit. Le
+  monde s'en souvient. Tous les autres arcs (détruits, ou entiers après le premier) ont à la place une
+  **épée en rubis bien enchantée** plantée dans l'enclume (niveau 30, au moins Tranchant IV et Solidité III) :
+  un clic (droit ou gauche) la ramasse.
+
+### Le combat
+
+- **400 PV**, **10 d'armure**, recul presque nul. À genoux, il est **intouchable**.
+- Le combat commence quand un joueur (survie ou aventure) **entre dans l'arène** : il se relève (1,5 s), sa
+  **barre de boss bleue** s'affiche (40 blocs) et **sa musique** remplace celle du jeu.
+- **Mur spectral** : tant que le combat dure, un joueur de l'arène ne peut **ni en sortir** (même avec une perle
+  de l'Ender) **ni monter à plus de 5 blocs** au-dessus du sol : il est renvoyé dedans. On ne peut **pas poser de
+  blocs** dans l'arène (pas de pilier pour tricher). Le mur se voit (points de lumière bleue).
+- **Combos**, chacun annoncé par un **geste lisible** (pose, lame qui s'illumine de flammes d'âme, son), puis le coup :
+
+| Combo | Annonce | Coups |
+|---|---|---|
+| Coup lourd | lame levée à deux mains, 1 s, son de charge du Warden | 14 dégâts, large devant lui |
+| Taille | épée armée sur le côté, 0,65 s | 8 puis 9 (puis 10 en phase 2 et 3), un petit pas à chaque coup |
+| Ruée (de loin : à plus de 7 blocs, 5,5 en phase 2 et 3) | penché en avant, lame pointée, 0,8 s | fonce ~10 blocs, 11 dégâts au contact |
+
+- Tous ses coups se **parent au bouclier**. **Parade** fonctionne : une parade réussie l'étourdit (moitié moins
+  longtemps, comme tous les boss) et **casse le combo en cours**. **Chargement** s'applique normalement.
+- Après chaque combo, un temps de **récupération** (0,8 s, 0,5 s enragé) : c'est le moment de frapper. Puis une
+  courte pause (environ 1 s, presque rien enragé) pendant laquelle il te **poursuit** (plus vite qu'avant).
+- **Sa garde** : entre deux combos, il **pare parfois un coup venu de face** (30 % en phase 1, 25 % en phase 2,
+  15 % enragé ; au plus une fois toutes les 3,5 s). On le voit : épée en travers devant lui, étincelles, bruit de
+  bouclier. Pendant 0,6 s il pare tout ce qui vient de face (inutile de marteler), puis il **riposte** aussitôt.
+  Il ne pare **jamais pendant ses combos** ni étourdi par Parade ; les coups **dans le dos** et le **Chargement au
+  maximum** passent toujours. Il pare aussi les flèches tirées de face.
+- **Si tous les joueurs de l'arène meurent ou partent**, il retourne à genoux avec **toute sa vie** (l'arène reste abîmée).
+  Il ne devient **jamais élite ni ennemi juré** (même s'il te tue) et il n'y a **qu'un chevalier par arène**.
+
+### Les 3 phases
+
+Chaque changement de phase : il lève son épée vers le ciel (2 s, intouchable), puis l'arène change.
+
+1. **100 % → 66 %** : coup lourd et double taille.
+2. **66 % → 34 %** : **le sol s'effondre** par endroits (5 cratères de 1 à 2 blocs, loin du centre). Triple taille
+   et ruée. **À mi-vie**, **3 épées spectrales** tournent autour de lui ; toutes les 3 à 5 s, l'une d'elles se
+   place au-dessus de lui, **rougeoie** (0,9 s) puis file vers toi : **5 dégâts** (bloquables au bouclier).
+3. **Sous 34 %** : **les lanternes s'éteignent** et l'obscurité tombe sur les joueurs de l'arène. Son **aura se
+   fissure** (fêlures lumineuses) : **enragé**, **+40 % de vitesse**, gestes plus rapides (×0,8), épées plus
+   fréquentes, mais il prend **+50 % de dégâts**.
+
+### Butin
+
+- Le **livre légendaire « L'âme spectrale »** (nom violet) et **1 000 points d'XP**.
+
+### L'âme spectrale
+
+Enchantement d'**épée**, niveau unique, qu'on ne trouve **que sur le livre du Chevalier déchu** (ni table, ni
+butin, ni villageois). Une **lame spectrale flotte** au-dessus de ton épaule tant que l'épée est en main. Chaque
+coup d'épée qui touche est suivi, **0,3 s plus tard**, d'un **second coup** : la lame file frapper la même
+cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge.
+
 ## Commandes (triche activée)
 
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
@@ -735,6 +806,7 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
   pas dans la limite « une fois par monde ».
 - `/renforcement reveler` : révèle d'un coup le nom du secret de l'objet tenu en main.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
+- `/elite chevalier arc` : pose l'**arc entier** centré sur toi (posé sur le bloc où tu te tiens ; tu es ensuite placé devant l'entrée nord) avec le **Chevalier déchu** à genoux. `/elite chevalier arc_detruit` : un arc détruit avec son épée en rubis plantée. `/elite chevalier invoquer` : le chevalier seul, avec une arène de 23 × 19 blocs autour de lui (comme `/summon mcextended:chevalier_dechu`).
 
 ## Équilibrage
 

@@ -76,6 +76,8 @@ public final class ModEnchantments {
 	public static final float SOFT_LANDING_PER_LEVEL = 0.25F;
 	/** Voracité : seulement sur le livre lâché par le Dévoreur des Profondeurs. */
 	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
+	/** L'âme spectrale : seulement sur le livre lâché par le Chevalier déchu. */
+	public static final ResourceKey<Enchantment> SPECTRAL_SOUL = key("spectral_soul");
 
 	/** Exécution : la cible doit être sous cette part de sa vie maximale. */
 	public static final float EXECUTION_THRESHOLD = 0.3F;
@@ -101,6 +103,7 @@ public final class ModEnchantments {
 		Discretion.register();
 		SoulBond.register();
 		Voracity.register();
+		SpectralSoul.register();
 		MegaJump.register();
 		HotAir.register();
 		Throwing.register();
