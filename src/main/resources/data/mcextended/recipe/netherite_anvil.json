@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:netherite_ingot",
+  "base": "minecraft:anvil",
+  "result": {
+    "id": "mcextended:netherite_anvil"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

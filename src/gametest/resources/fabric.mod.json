@@ -17,7 +17,8 @@
 			"com.mcextended.test.CookingClientGameTest",
 			"com.mcextended.test.CauldronBoilClientGameTest",
 			"com.mcextended.test.ChallengeClientGameTest",
-			"com.mcextended.test.DrinkClientGameTest"
+			"com.mcextended.test.DrinkClientGameTest",
+			"com.mcextended.test.ReinforceClientGameTest"
 		]
 	},
 	"depends": {

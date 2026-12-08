@@ -4,6 +4,7 @@ import com.mcextended.arrow.ArrowContent;
 import com.mcextended.arrow.ArrowMaterial;
 import com.mcextended.enchant.RubyEnchanting;
 import com.mcextended.meteor.StarLantern;
+import com.mcextended.reinforce.ReinforceContent;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import com.mcextended.enchant.ThrownWeapon;
@@ -26,6 +27,8 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		MenuScreens.register(RubyEnchanting.MENU, EnchantmentScreen::new);
+		MenuScreens.register(ReinforceContent.MENU, ReinforceScreen::new);
+		ReinforceTooltip.register();
 		BlockRenderLayerMap.putBlock(StarLantern.BLOCK, ChunkSectionLayer.CUTOUT);
 		// Marmite : la soupe est un peu transparente, comme l'eau d'un chaudron.
 		BlockRenderLayerMap.putBlock(CookingContent.SOUP_CAULDRON, ChunkSectionLayer.TRANSLUCENT);
@@ -36,6 +39,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		NightOwlClient.register();
 		LiftoffClient.register();
 		MegaJumpClient.register();
+		SecretPowersClient.register();
 		ChargedStrikeClient.register();
 		CooldownDisplay.register();
 		PremonitionClient.register();

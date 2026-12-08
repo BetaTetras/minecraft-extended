@@ -2,12 +2,32 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.29.0 — Les 7 secrets du renforcement
+- **7 bonus secrets**, un seul exemplaire de chacun par monde : Immortel (plastron), Désintégrateur (pioche), Aile d'ange (élytres), Couronne des ténèbres (casque), Élan (jambières), Propulseur (bottes), Collecteur d'âmes (épée). Quand on tire Unique sur le bon objet : 1 chance sur 10 d'avoir son secret, s'il n'a pas encore été forgé dans le monde.
+- Le pouvoir marche tout de suite ; dans l'infobulle, la ligne du secret est en **texte corrompu** et le nom se dévoile **lettre par lettre** avec l'usage, puis nom et description en vert.
+- **Séquence spéciale** à l'enclume quand un secret est forgé (silence, grondement, cloche grave, spirale noire et violette qui éclate) et message « Un secret a été forgé… » pour tout le monde.
+- **Commandes de test** `/renforcement secret <nom>` et `/renforcement reveler`.
+- **Symbole du grade retiré** des icônes d'objets (inventaire, barre, coffres) : le grade ne se voit plus que dans l'infobulle.
+- **Retouches après essai** : infobulle étroite (seulement le nom corrompu tant que le secret est caché, description en lignes courtes une fois révélé) ; Immortel = un coup mortel coûte 1 niveau au lieu de tuer ; Aile d'ange freine avec « reculer » ; Propulseur affiche son temps de vol en barre rouge à la place de la barre d'XP ; Collecteur d'âmes tire une âme par clic droit (5 dégâts) ; Élan plus puissant (+75 %, marches d'un bloc, sauts plus longs, sprint sans faim, un coup ne retire que la moitié).
+
 ## 0.28.0 — Boissons et tonneau de fermentation
 - **Tonneau de fermentation** : 11 alcools (dont 4 secrets), meilleurs avec le temps : jeune (1 jour), bonne (3 jours), vieillie (7 jours).
 - **Ivresse** : l'écran tangue et la visée se dégrade, puis Nausée et Lenteur. L'eau, le café et le lait au chocolat la font redescendre.
 - **Pressoir** : jus, limonade, eau gazeuse de l'End et smoothies au mélange libre, sans attente.
 - **Marmite** : avec une bouteille vide au lieu d'un bol, elle sert 6 boissons chaudes.
 - **Textures définitives** : verre avec reflet et bouchon en liège, une forme de récipient par fabrication, cire rouge pour les breuvages secrets.
+
+## 0.28.0 — Le renforcement (étape 1)
+- **Enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite). Clic droit : fenêtre de **renforcement**.
+- Objet avec durabilité + **1 unité** de son matériau + un peu d'XP (2 à 10 niveaux) → un **grade** au hasard (de Raté à Unique) et **1 à 5 effets**, bonus ou malus. Tirage fait seulement quand on prend l'objet ; chaque essai **remplace** tout.
+- **Sons et particules** : deux coups d'enclume avec des étincelles, puis un troisième coup qui annonce le grade (pschitt et fumée pour Raté, carillon bleu pour Rare, tourbillon violet pour Épique, gerbe dorée pour Légendaire, anneau de feu rouge pour Originelle, feu d'artifice arc-en-ciel pour Unique).
+- **Texture de l'enclume corrigée** : la bande dorée n'apparaît plus qu'à l'horizontale, sous le bord de la table de frappe (avant, elle sortait en bandes verticales et sur le socle).
+- **Fenêtre propre au mod** (plus celle de l'enclume du jeu) : bandeau netherite et titre doré, cases « Objet » et « Matériau » empilées, grande case résultat où l'objet est grisé sous un « ? », coût en vert (rouge s'il manque de l'XP).
+- **Symbole du grade** en haut à droite des objets renforcés, partout dans les interfaces (rien pour Raté, arc-en-ciel animé pour Unique).
+- **Stats additionnées** dans l'infobulle : une seule ligne par attribut, avec le total (objet + renforcement).
+- **Commande de test** `/renforcement` (opérateurs) : forcer un grade, poser des effets précis, retirer, afficher.
+- Infobulle sous le nom : icône du grade (morceaux du ❖), nom en couleur, bonus en vert, malus en rouge.
+- Déjà actifs : les effets de durabilité, de dégâts, de vitesse d'attaque et de minage, de portée, d'armure, de robustesse, de recul, de vitesse et de vie (39 effets). Les autres effets, les originels, les uniques et les secrets viendront ensuite.
 
 ## 0.27.0 — Plus de messages dans le chat
 - **Le mod n'écrit plus rien dans le chat** : plus d'annonces d'événements (début, vagues, victoire, échec), de météorite, de naissance ou de mort des ennemis jurés, de moqueries, d'élite de netherite tuée, ni du Dévoreur. Les boss bars et les sons restent pour s'y retrouver.

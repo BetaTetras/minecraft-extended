@@ -324,6 +324,84 @@ Verre             | Perle de l'Ender  | Verre
 Éclat d'améthyste | Sable des âmes    | Éclat d'améthyste
 ```
 
+## Le renforcement
+
+Une **enclume en netherite** (table de forge : modèle d'amélioration en netherite + enclume + lingot de netherite)
+permet de **renforcer** un objet : clic droit dessus, puis l'objet à gauche et **1 unité de son matériau** au milieu.
+**Pur hasard** : rien ne permet d'améliorer ses chances, et le résultat affiché ne montre rien. Le tirage se fait au
+moment où on prend l'objet (on paye alors le matériau et l'XP), et **chaque essai remplace tout** l'ancien renforcement.
+
+- **Tous les objets qui ont de la durabilité.** Matériau : celui qui répare l'objet à l'enclume ; sinon celui de sa recette
+  (ficelle pour l'arc, l'arbalète et les cannes ; membrane de phantom pour les élytres ; éclat de prismarine pour le trident ;
+  lingot de fer pour les cisailles et le briquet ; lingot de cuivre pour le pinceau ; éclat d'améthyste pour l'orbe d'âme).
+- **Coût en XP** : fer, chaîne, or et cuivre 3 niveaux ; diamant 5 ; rubis et astérite 8 ; netherite 10 ; le reste
+  (bois, pierre, cuir, ficelle…) 2. Gratuit en créatif.
+- **Sons et particules** (seulement pour le plaisir, le tirage est déjà fait) : deux coups d'enclume avec des étincelles,
+  puis un troisième qui annonce le grade, entendu par les joueurs autour :
+  Raté : l'enclume craque, l'objet « se brise », pschitt et nuage de fumée (ton grave) ;
+  Commun : un coup clair et quelques particules grises ; Rare : carillon d'améthyste et gerbe bleue ;
+  Épique : son de table d'enchantement et tourbillon violet ; Légendaire : montée de niveau, cloche et gerbe dorée ;
+  Originelle : coup grave, balise, anneau rouge et flammes ; Unique : défi réussi, feu d'artifice (sans dégâts) et
+  spirale arc-en-ciel.
+- **Fenêtre** : l'objet en haut, le matériau en dessous, et la grande case résultat où l'objet est grisé sous un « ? »
+  (rien n'est montré à l'avance). Le coût est en vert, en rouge s'il manque de l'XP.
+- **Infobulle** : les stats sont additionnées, une seule ligne par attribut (ex. épée en diamant + Massacreur
+  + Émoussé : « 11 Dégâts d'attaque »). Les effets restent listés sous « Renforcement : ».
+- Un objet renforcé puis amélioré à la table de forge **garde son renforcement** (appliqué sur ses nouvelles valeurs).
+
+### Grades
+
+| Grade | Chance | Icône | Bonus commun / rare / épique / légendaire |
+|---|---|---|---|
+| Raté | 30 % | — (texte gris foncé) | seulement des malus |
+| Commun | 40 % | 1 morceau gris du ❖ | 70 / 25 / 4 / 1 % |
+| Rare | 18 % | 2 morceaux bleus | 35 / 50 / 12 / 3 % |
+| Épique | 8 % | 3 morceaux violets | 15 / 35 / 40 / 10 % |
+| Légendaire | 3,5 % | ❖ complet doré | 5 / 20 / 40 / 35 % |
+| Originelle | 0,4 % | ❖ vide rouge | comme Légendaire (+ un effet originel : à venir) |
+| Unique | 0,1 % | losange arc-en-ciel qui change de couleur | comme Légendaire (+ un effet unique : à venir) |
+
+- **Nombre d'effets** : 1 → 30 %, 2 → 30 %, 3 → 20 %, 4 → 13 %, 5 → 7 %. Jamais deux fois le même.
+- Chaque effet a **1 chance sur 4 d'être un malus** (Raté : que des malus). Malus léger 60 %, moyen 30 %, grave 10 %.
+- Seulement des effets qui vont avec l'objet (tous les objets, armes, outils, armure).
+- Les attributs **s'ajoutent** à ceux de l'objet. La durabilité ne descend jamais sous **un quart** de celle de l'objet.
+
+### Effets déjà actifs
+
+| Pour | Bonus | Malus |
+|---|---|---|
+| Tous | Durable +100 durabilité (commun), Robuste +250 (rare), Increvable +500 (épique), Inusable +1 000 (légendaire) | Fragile −100 (léger), Friable −250 (moyen), Maudit −500 (grave) |
+| Armes | Aiguisé +1 dégât, Vif +5 % vitesse d'attaque, Lourd plus de recul (communs) ; Tranchant +2, Véloce +10 % (rares) ; Brutal +3 (épique) ; Massacreur +5 (légendaire) | Émoussé −1, Lent −5 %, Mou aucun recul (légers) ; Ébréché −2 (moyen) ; Brisé −3 (grave) |
+| Outils | Rapide +10 % minage, Pratique +0,5 bloc de portée (communs) ; Très rapide +20 % (rare) ; Fulgurant +35 % (épique) ; Instantané +60 % (légendaire) | Poussif −15 %, Court −0,5 bloc (légers) ; Pesant −30 % (moyen) |
+| Armure | Renforcé +1 armure, Ancré +5 % résistance au recul (communs) ; Blindé +2, Solide +1 robustesse (rares) ; Bastion +3, Agile +5 % vitesse (épiques) ; Vitalité +1 cœur, Forteresse +2 armure +2 robustesse (légendaires) | Fissuré −1 armure (léger) ; Lourd −5 % vitesse (moyen) ; Encombrant −10 %, Faible −1 cœur (graves) |
+
+Les autres effets de la conception (B1 à B70, M1 à M34), les originels et les uniques viendront dans les
+prochaines étapes. L'arc, l'arbalète, le bouclier, les élytres et la canne n'ont pour l'instant que les effets de durabilité.
+
+### Les 7 secrets
+
+Quand un tirage donne **Unique** sur un objet qui a un secret, il y a **1 chance sur 10** que ce soit son secret
+(≈ 1 renforcement sur 10 000). **Un seul exemplaire de chaque secret par monde** (la liste est gardée dans les
+données du monde) : s'il a déjà été forgé, c'est un Unique normal. Le pouvoir marche **dès l'obtention**.
+
+Forger un secret : après les deux coups d'enclume, une demi-seconde de silence, puis un grondement grave (portail de
+l'End, rugissement lointain, cloche grave) pendant qu'une spirale noire et violette monte autour de l'enclume, puis
+elle éclate. Tout le monde voit « *Un secret a été forgé…* » dans le chat (sans dire lequel).
+
+Dans l'infobulle, seul le **nom** du secret est écrit, en **texte corrompu** (la ligne n'est pas plus large que le nom) ;
+ses lettres se dévoilent **une par une** avec l'usage, puis le nom et la description apparaissent **en vert**, la
+description coupée en lignes d'environ 30 caractères (avec un petit message au joueur).
+
+| Secret | Objet | Pouvoir | Nom complet au bout de |
+|---|---|---|---|
+| Immortel | plastron | les dégâts normaux touchent la vie comme d'habitude ; un coup qui devrait **tuer** est annulé et coûte **1 niveau d'XP** à la place (ex. niveau 103 → 102), la vie reste où elle était. Sans niveau, on meurt normalement. Petit son et particules à chaque sauvetage. Pas contre le vide ni `/kill` | 100 morts évitées |
+| Désintégrateur | pioche | casse **instantanément** tout bloc cassable (pas la bedrock ni les blocs incassables), drops normaux | 5 000 blocs cassés |
+| Aile d'ange | élytres | en vol plané, **maintenir « avancer »** (Z/W) pousse comme une fusée, sans fin et sans en consommer (traînée d'étincelles) ; **maintenir « reculer »** (S) freine doucement jusqu'à une vitesse de plané lente, sans arrêt brutal | 20 km planés |
+| Couronne des ténèbres | casque | les monstres hostiles **ne ciblent plus** le joueur tant qu'il ne les a pas frappés (un monstre frappé redevient hostile envers lui). Les boss attaquent quand même : Ender Dragon, Wither, Warden, gardien ancien, Dévoreur. Les élites comptent comme des monstres normaux | 10 nuits dehors (1 nuit = 10 000 ticks dehors la nuit) |
+| Élan | jambières | en sprint, **+15 % de vitesse par seconde** jusqu'à **+75 %** au bout de 5 s. À plein élan : on monte les **marches d'un bloc** sans sauter, les **sauts portent 50 % plus loin**, petite traînée de vent. Le sprint ne coûte **pas de faim** tant que l'élan est actif. Un coup reçu retire la **moitié** de l'élan ; arrêter de sprinter le remet à zéro | 20 km sprintés |
+| Propulseur | bottes | en l'air, **maintenir « sauter »** fait monter comme un jetpack (petites flammes sous les pieds) : 3 s de vol, rechargé en touchant le sol. Le temps restant s'affiche en **barre rouge** à la place de la barre d'XP pendant le vol (tant que la réserve n'est pas pleine). Démarre après un court instant en l'air, pour que le saut normal, Bourrasque et Méga saut marchent comme avant ; pas de dégâts de chute pendant la poussée | 20 km parcourus en les portant |
+| Collecteur d'âmes | épée | chaque monstre tué avec l'épée stocke **une âme** (max 10, affichées dans l'infobulle) ; chaque **clic droit** tire **une âme** en un **rayon droit** (24 blocs, arrêté par les blocs) qui traverse les créatures et fait **5 dégâts** à chacune. Tirs enchaînables (0,25 s entre deux) : 3 monstres tués = 3 tirs | 500 monstres tués |
+
 ## Marmite et soupes
 
 Un **chaudron d'eau plein** devient une **marmite** dès qu'on y met un ingrédient (clic droit, 1 à 5 au choix). Avec une
@@ -649,6 +727,13 @@ Alimentée en **redstone**, elle fait **claquer ses pinces**.
 - `/elite menace` : affiche la menace là où tu es et les chances de chaque rang.
 - `/elite evenement <nom>` : lance un événement sur toi (`horde`, `regiment`, `infestation`, `siege`, `festin`, `breche`, `lune_de_sang`, `revanche`, `eclipse`, `meteorites`, `defi`, `defi_nether`, `defi_end`). Les conditions de lit, de Nether et d'heure sont ignorées. Lancée ainsi, la pluie de météorites fait tomber une météorite (jamais vide) 10 secondes après le début.
 - `/elite evenement stop` : arrête l'événement en cours.
+- `/renforcement grade <rate|commun|rare|epique|legendaire|originelle|unique>` : renforce l'objet tenu en main avec ce grade (tirage complet des effets, avec les sons). Gratuit.
+- `/renforcement effet <id> [<id>…]` : pose exactement ces effets (auto-complétion des identifiants : `massacreur`, `veloce`, `durable`, `mou`…), en gardant le grade de l'objet (Commun s'il n'en avait pas). Ex. : `/renforcement effet massacreur veloce emousse`
+- `/renforcement retirer` : enlève le renforcement ; `/renforcement info` : affiche le grade et les effets.
+- `/renforcement secret <immortel|desintegrateur|aile_ange|couronne|elan|propulseur|collecteur>` : pose ce secret
+  (grade Unique, tirage des effets) sur l'objet tenu en main s'il est du bon type, avec la séquence spéciale. Ne compte
+  pas dans la limite « une fois par monde ».
+- `/renforcement reveler` : révèle d'un coup le nom du secret de l'objet tenu en main.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
 
 ## Équilibrage
