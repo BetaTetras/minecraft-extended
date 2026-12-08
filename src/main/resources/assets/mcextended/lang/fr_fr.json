@@ -366,5 +366,16 @@
 	"enchantment.mcextended.spectral_soul": "L'âme spectrale",
 	"mcextended.command.knight.arc": "Arc en ruine posé, Chevalier déchu à genoux en %s, %s, %s",
 	"mcextended.command.knight.broken": "Arc détruit posé, épée plantée en %s, %s, %s",
-	"mcextended.command.knight.summoned": "Chevalier déchu invoqué (arène de 23 × 19 blocs autour de lui)"
+	"mcextended.command.knight.summoned": "Chevalier déchu invoqué (arène de 23 × 19 blocs autour de lui)",
+	"block.mcextended.recovered_spawner": "Cage récupérée",
+	"mcextended.recovered_spawner.mob": "Monstre : %s",
+	"mcextended.recovered_spawner.reserve": "Réserve : %s / %s",
+	"mcextended.recovered_spawner.empty_hint": "Éteinte : ranime-la avec un élixir d'éveil",
+	"mcextended.recovered_spawner.locked": "Le monstre de cette cage ne peut pas être changé",
+	"mcextended.recovered_spawner.full": "Cette cage est déjà pleine",
+	"item.minecraft.potion.effect.mcextended_awakening_1": "Élixir d'éveil I",
+	"item.minecraft.potion.effect.mcextended_awakening_2": "Élixir d'éveil II",
+	"item.minecraft.potion.effect.mcextended_awakening_3": "Élixir d'éveil III",
+	"mcextended.awakening_elixir.tooltip": "Clic droit sur une cage récupérée",
+	"mcextended.awakening_elixir.amount": "+%s apparitions (réserve max. %s)"
 }

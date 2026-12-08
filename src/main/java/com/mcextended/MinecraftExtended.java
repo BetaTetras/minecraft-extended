@@ -2,6 +2,7 @@ package com.mcextended;
 
 import com.mcextended.arrow.ArrowContent;
 import com.mcextended.boss.DevourerContent;
+import com.mcextended.cage.CageContent;
 import com.mcextended.capture.SoulOrb;
 import com.mcextended.challenge.ChallengeBell;
 import com.mcextended.cooking.CookingContent;
@@ -30,6 +31,7 @@ public class MinecraftExtended implements ModInitializer {
 		MeteorContent.register();
 		ArrowContent.register();
 		SoulOrb.register();
+		CageContent.register();
 		ChallengeBell.register();
 		CookingContent.register();
 		ReinforceContent.register();

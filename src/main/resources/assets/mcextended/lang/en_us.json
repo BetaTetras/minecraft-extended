@@ -366,5 +366,16 @@
 	"enchantment.mcextended.spectral_soul": "Spectral Soul",
 	"mcextended.command.knight.arc": "Ruined arch placed, Fallen Knight kneeling at %s, %s, %s",
 	"mcextended.command.knight.broken": "Broken arch placed, sword planted at %s, %s, %s",
-	"mcextended.command.knight.summoned": "Fallen Knight summoned (23 × 19 arena around it)"
+	"mcextended.command.knight.summoned": "Fallen Knight summoned (23 × 19 arena around it)",
+	"block.mcextended.recovered_spawner": "Recovered Cage",
+	"mcextended.recovered_spawner.mob": "Mob: %s",
+	"mcextended.recovered_spawner.reserve": "Reserve: %s / %s",
+	"mcextended.recovered_spawner.empty_hint": "Extinguished: revive it with an Awakening Elixir",
+	"mcextended.recovered_spawner.locked": "The mob of this cage cannot be changed",
+	"mcextended.recovered_spawner.full": "This cage is already full",
+	"item.minecraft.potion.effect.mcextended_awakening_1": "Awakening Elixir I",
+	"item.minecraft.potion.effect.mcextended_awakening_2": "Awakening Elixir II",
+	"item.minecraft.potion.effect.mcextended_awakening_3": "Awakening Elixir III",
+	"mcextended.awakening_elixir.tooltip": "Right-click a Recovered Cage",
+	"mcextended.awakening_elixir.amount": "+%s spawns (max reserve %s)"
 }

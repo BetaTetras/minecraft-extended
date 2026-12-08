@@ -1,0 +1,27 @@
+# Cage récupérée éteinte : métal noirci, taches de rouille
+palette
+.  transparent
+k  #121214   ombre
+d  #222328   sombre
+m  #33353B   métal
+l  #4B4D54   reflet
+r  #5E3219   rouille sombre
+R  #864A22   rouille
+o  #A6632E   rouille claire
+grid
+lllllRllllllmlld
+lmmmrmmmmmmmmmdk
+lm...m....m...dk
+lr...m....R...dk
+lm...d....m...kk
+lmmmmmmRmmmmmmdk
+lm...m....m...dk
+lm...R....m...rk
+lm...m....d...dk
+lR...m....m...dk
+lmmmdmmmmmmmRmdk
+lm...m....m...dk
+lm...m....o...dk
+lm...d....m...dk
+ldddddRddddddddk
+dkkkkkkkkrkkkkkk
