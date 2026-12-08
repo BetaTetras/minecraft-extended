@@ -2,6 +2,10 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.31.0 — Le Chevalier déchu, les boissons et le renforcement réunis
+- Une seule version qui réunit les trois nouveautés développées en parallèle : le **Chevalier déchu** et les arcs en ruine (0.30.0 et 0.30.1), les **boissons**, le tonneau et le pressoir (0.28.0), le **renforcement** à l'enclume en netherite et ses 7 secrets (0.28.0 et 0.29.0).
+- Rien de nouveau en jeu par rapport à ces versions : c'est la version à installer pour tout avoir.
+
 ## 0.30.1 — Le Chevalier déchu, retouches après essai
 - **Arcs en ruine** posés au niveau du terrain (avant : enterrés de 3 à 4 blocs) ; plus de trous creusés autour, le terrain est raboté en douceur et comblé sous le socle. Pas d'arc sur un terrain trop accidenté.
 - **Chevalier plus agressif** : pauses plus courtes entre les combos, poursuite plus rapide, gestes un peu plus courts (toujours lisibles), ruée dès la phase 1 de loin.
