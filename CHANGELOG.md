@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.33.1 — Texture de la cage vide
+- **Texture de la cage vide plus proche du générateur de base** : même forme que le générateur de Minecraft, cœur éteint et rouille légère.
+
 ## 0.33.0 — Le générateur récupérable et l'élixir d'éveil
 - **Cage récupérée** : un générateur de monstres cassé avec une pioche **Toucher de soie** tombe en objet qui garde son monstre, **fixé pour toujours** (un œuf n'y change rien). Sans Toucher de soie, rien ne change.
 - Reposée, la cage a une **réserve d'apparitions** (vide au départ, 500 au plus) : chaque monstre en retire 1, à 0 elle s'éteint (texture sombre et rouillée, plus de flammes, un peu de fumée, le monstre s'arrête, son de balise qui s'éteint). La réserve suit la cage quand on la casse et la repose. Les générateurs naturels restent infinis. Ses monstres ne deviennent jamais élites.
