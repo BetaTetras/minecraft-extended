@@ -1,27 +1,29 @@
-# Cage récupérée éteinte : métal noirci, taches de rouille
+# Cage récupérée vide : style du générateur vanilla, coeur éteint, rouille légère (proposition C)
 palette
 .  transparent
-k  #121214   ombre
-d  #222328   sombre
-m  #33353B   métal
-l  #4B4D54   reflet
-r  #5E3219   rouille sombre
-R  #864A22   rouille
-o  #A6632E   rouille claire
+a  #2A2435
+b  #182C39
+c  #2A4455
+d  #406278
+e  #1E1827
+f  #6B3A1E
+g  #5A311A
+h  #121019
+i  #7A4422
 grid
-lllllRllllllmlld
-lmmmrmmmmmmmmmdk
-lm...m....m...dk
-lr...m....R...dk
-lm...d....m...kk
-lmmmmmmRmmmmmmdk
-lm...m....m...dk
-lm...R....m...rk
-lm...m....d...dk
-lR...m....m...dk
-lmmmdmmmmmmmRmdk
-lm...m....m...dk
-lm...m....o...dk
-lm...d....m...dk
-ldddddRddddddddk
-dkkkkkkkkrkkkkkk
+abbbcddddcccbbba
+e.a..ba..ab..a.e
+e.a...a..a...a.e
+ebcfecdccdcebcbg
+e.b...b..b...b.e
+eaba..c..b..abae
+e.b..bgcccb..b.e
+gbcbecdhhccebcbe
+e.e..bhhhhb..e.e
+e.ab.acdcaa.ba.e
+e.a...baab...a.e
+ebcbebbccfbeicbe
+e.e...e..e...e.e
+eba..bb..bb..abe
+e.a...a..a...a.e
+abbbcddidcccbbba
