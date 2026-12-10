@@ -1,5 +1,7 @@
 package com.mcextended.kraken;
 
+import java.util.List;
+
 import com.mcextended.MinecraftExtended;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -27,6 +29,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -55,6 +61,11 @@ public final class KrakenContent {
 	public static final BlockEntityType<TentacleTrophyBlockEntity> TROPHY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			MinecraftExtended.id("tentacule_calamar"), FabricBlockEntityTypeBuilder.create(TentacleTrophyBlockEntity::new, TROPHY).build());
 	public static final Item TROPHY_ITEM = Items.registerBlock(TROPHY, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1));
+	/** L'Essence du Vide : seulement sur le Calamar géant. Ingrédient de la future pierre de passage (waystone). */
+	public static final Item VOID_ESSENCE = Items.registerItem(ResourceKey.create(Registries.ITEM, MinecraftExtended.id("void_essence")), Item::new,
+			new Item.Properties().rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+					.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.mcextended.void_essence.lore")
+							.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(true))))));
 	/** Toutes les 2 s, on regarde si un joueur approche d'une île pas encore visitée. */
 	private static final int SCAN_TICKS = 40;
 
@@ -64,6 +75,7 @@ public final class KrakenContent {
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(KrakenEntity.TYPE, KrakenEntity.createAttributes());
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.addAfter(Items.DRAGON_HEAD, TROPHY_ITEM));
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(VOID_ESSENCE));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % SCAN_TICKS == 0) {
 				scanIslands(server);

@@ -25,6 +25,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KrakenRewards {
 	public static final int XP = 2000;
+	/** Un seul calamar par monde : ces essences sont les seules du monde. */
+	public static final int VOID_ESSENCES = 8;
 
 	/** Objet, quantité minimum, quantité maximum. */
 	private record Loot(Item item, int min, int max) {
@@ -47,6 +49,7 @@ public final class KrakenRewards {
 		ExperienceOrb.award(level, at, XP);
 		drop(level, at, createVoidTerrorBook(level));
 		drop(level, at, new ItemStack(KrakenContent.TROPHY_ITEM));
+		drop(level, at, new ItemStack(KrakenContent.VOID_ESSENCE, VOID_ESSENCES));
 		for (Loot loot : LOOT) {
 			drop(level, at, new ItemStack(loot.item(), loot.min() + random.nextInt(loot.max() - loot.min() + 1)));
 		}

@@ -4,6 +4,7 @@ import com.mcextended.enchant.Cooldowns;
 import com.mcextended.enchant.ModEnchantments;
 import com.mcextended.enchant.VoidTerror;
 import com.mcextended.kraken.KrakenContent;
+import com.mcextended.kraken.KrakenRewards;
 import com.mcextended.kraken.TentacleTrophyBlock;
 import com.mcextended.kraken.TentacleTrophyBlockEntity;
 import com.mcextended.meteor.MeteorContent;
@@ -163,6 +164,9 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			player.setHealth(player.getMaxHealth());
 			health.set(player.getHealth());
 			KrakenTentacleEntity t = nearestIdleOrAny(player);
+			// Les tentacules sont placés au hasard autour de l'île : on met le joueur à portée de celui qui frappe.
+			Vec3 in = kraken.get().center().subtract(t.pivot()).multiply(1.0, 0.0, 1.0).normalize();
+			player.teleportTo(t.pivot().x + in.x * 6.0, c.y, t.pivot().z + in.z * 6.0);
 			slammer.set(t);
 			t.startAttack(KrakenTentacleEntity.Attack.SLAM, player, 1.0F);
 		});
@@ -290,6 +294,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 					.getLevel(enchantments.getOrThrow(ModEnchantments.VOID_TERROR)) == 1);
 			check(book, "mort : le livre Terreur du Vide doit tomber");
 			check(count(items, KrakenContent.TROPHY_ITEM) == 1, "mort : le trophée doit tomber");
+			check(count(items, KrakenContent.VOID_ESSENCE) == KrakenRewards.VOID_ESSENCES, "mort : les essences du vide doivent tomber");
 			check(count(items, MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE) == 2, "mort : 2 modèles d'amélioration en astérite");
 			check(count(items, MeteorContent.ASTERITE_FRAGMENT) >= 4, "mort : des fragments d'astérite");
 			check(count(items, Items.SHULKER_SHELL) >= 6 && count(items, Items.ENDER_PEARL) >= 8 && count(items, Items.DRAGON_BREATH) >= 3,

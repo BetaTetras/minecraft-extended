@@ -782,6 +782,8 @@ Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
 - **2 000 points d'XP** ;
 - le **livre légendaire « Terreur du Vide »** (nom violet) ;
 - le trophée **Tentacule du Calamar** ;
+- **8 Essences du Vide** : objet exclusif, les seules du monde (un seul calamar par monde). Elles serviront à
+  fabriquer la future pierre de passage (waystone) ; pas encore d'usage ;
 - **2 modèles d'amélioration en astérite**, **4 à 8 fragments d'astérite** ;
 - **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
 

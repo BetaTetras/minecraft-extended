@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.37.0 — L'Essence du Vide
+- Le Calamar géant lâche **8 Essences du Vide**, objet exclusif (un seul calamar par monde, donc les seules du monde). Ingrédient de la future pierre de passage ; pas encore d'usage.
+
 ## 0.36.0 — Le butin du Calamar géant
 - **Terreur du Vide** (bottes, niveau unique, seulement sur le livre du calamar) : tomber dans le vide te ramène sur le dernier bloc solide où tu te tenais. Recharge de 10 minutes, visible sur les bottes.
 - **Tentacule du Calamar** : trophée posable qui ondule doucement et s'agite quand il reçoit de la redstone.
