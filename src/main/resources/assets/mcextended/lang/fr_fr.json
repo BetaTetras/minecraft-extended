@@ -377,5 +377,13 @@
 	"item.minecraft.potion.effect.mcextended_awakening_2": "Élixir d'éveil II",
 	"item.minecraft.potion.effect.mcextended_awakening_3": "Élixir d'éveil III",
 	"mcextended.awakening_elixir.tooltip": "Clic droit sur une cage récupérée",
-	"mcextended.awakening_elixir.amount": "+%s apparitions (réserve max. %s)"
+	"mcextended.awakening_elixir.amount": "+%s apparitions (réserve max. %s)",
+	"entity.mcextended.calamar_geant": "Calamar géant de l'End",
+	"entity.mcextended.tentacule_calamar": "Tentacule du Calamar géant",
+	"mcextended.boss.calamar_geant": "Le Calamar géant de l'End",
+	"mcextended.command.kraken.island": "Île du Calamar géant posée (sol en %s, %s, %s)",
+	"enchantment.mcextended.ink_cloud": "Nuage d'encre",
+	"block.mcextended.tentacule_calamar": "Tentacule du Calamar",
+	"item.mcextended.void_essence": "Essence du Vide",
+	"item.mcextended.void_essence.lore": "Ce que le vide n'a pas pu digérer."
 }

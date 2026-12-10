@@ -1,0 +1,26 @@
+# Essence du Vide : une goutte de vide noire qui tourbillonne, bord violet lumineux.
+palette
+.  transparent
+o  #10041A   contour
+k  #05010A   vide
+d  #2A0C42   violet sombre
+m  #5A2390   violet
+l  #9450D0   violet clair
+h  #E0B8FF   éclat
+grid
+.......oo.......
+......omlo......
+.....omlhlo.....
+....omldmllo....
+...omldkkdmlo...
+..omdkkkkkdmlo..
+..omkkdmmkkdmo..
+.omdkdllmdkkmlo.
+.omkkmhkkmkkdmo.
+.omkkdlmmdkkdmo.
+.omdkkddkkkkmmo.
+..omdkkkkkkdmo..
+..oomdkkkkdmoo..
+...oommddmmoo...
+.....oooooo.....
+................

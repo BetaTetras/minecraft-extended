@@ -743,6 +743,72 @@ butin, ni villageois). Une **lame spectrale flotte** au-dessus de ton épaule ta
 coup d'épée qui touche est suivi, **0,3 s plus tard**, d'un **second coup** : la lame file frapper la même
 cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge.
 
+## Boss : le Calamar géant de l'End
+
+### Son île
+
+Une petite île flottante dessinée par l'auteur, avec une **plateforme ronde de 21 blocs de diamètre** posée sur des
+piliers (sol à la hauteur 64). Elle apparaît dans les **îles extérieures de l'End** (hautes terres, terres moyennes,
+terres stériles, petites îles), toujours au-dessus du vide, environ une tous les 500 blocs. **Un calamar par
+île** : il se cache dessous et apparaît la première fois qu'on approche de l'île. Une fois vaincu, il ne revient pas.
+
+### Le combat
+
+On ne voit **jamais son corps** : il se cache dans l'île, 12 blocs sous la plateforme, et seuls ses **tentacules**
+(13 blocs de long) sortent du vide juste au-delà du bord. Il dort tant que personne ne pose le pied sur la plateforme.
+
+- **500 PV**, barre de boss violette. On le blesse en frappant ses **tentacules** (épée, flèches…).
+- **4 tentacules** autour de l'île. Après chaque attaque, le tentacule replonge et ressort ailleurs.
+- **Pas de blocs posés** pendant le combat (ni pont ni pilier). Si personne n'est plus sur l'île (ou tout le monde
+  est mort) pendant 5 s, il replonge et retrouve toute sa vie.
+
+### Les attaques
+
+Chaque attaque est annoncée : le tentacule **brille en blanc** pendant son élan.
+
+| Attaque | Ce qu'il fait | Comment l'éviter |
+|---|---|---|
+| **Fouet** | Il se cambre en arrière (1,6 s), puis s'écrase en ligne droite sur l'île vers toi : **12 dégâts**. Il reste ensuite **couché sur l'île 2 s** : c'est le moment de le frapper. | Particules violettes au sol sur la ligne visée : sors de la ligne. |
+| **Balayage** | Il se couche au ras de l'île (1,4 s), puis la traverse d'un côté à l'autre (130°) : **9 dégâts** et projeté sur le côté. | **Saute** par-dessus. |
+| **Agrippe** | Il se tend vers toi (1,2 s) puis t'attrape : **8 dégâts**, et il te **traîne vers le bord** (2 blocs par seconde). Arrivé au bord, il **replonge en t'emportant dans le vide** (18 blocs sous l'île, puis il te lâche). Un pilier ou un bloc sur le chemin le fait lâcher. | Des particules marquent l'endroit visé un peu avant : écarte-toi. Attrapé : **3 coups** sur le tentacule te libèrent, même pendant le plongeon. |
+
+**Sous la moitié de sa vie** : 2 tentacules de plus sortent du vide (6 en tout), **deux attaques partent en même
+temps** et les élans sont **30 % plus courts**. **L'île se fissure** : 4 crevasses partent du centre et s'ouvrent
+jusqu'au vide en 4 secondes, sur toute l'épaisseur de l'île. Si le calamar se rendort (tout le monde parti ou mort),
+l'île se referme ; une fois le calamar vaincu, les crevasses restent.
+
+Ses tentacules sont **immenses** : leur tronc descend environ 45 blocs sous l'île, on les voit sortir du vide.
+Le calamar n'est ni élite ni ennemi juré, même s'il te tue.
+
+### Sa mort
+
+Ses tentacules **se tordent de douleur** en hurlant et en rougissant pendant 2 secondes, puis **s'effondrent** et
+glissent dans le vide.
+
+### Butin
+
+Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
+
+- **2 000 points d'XP** ;
+- le **livre légendaire « Nuage d'encre »** (nom violet) ;
+- le trophée **Tentacule du Calamar** ;
+- **8 Essences du Vide** : objet exclusif, qu'on ne trouve que sur le calamar. Elles serviront à
+  fabriquer la future pierre de passage (waystone) ; pas encore d'usage ;
+- **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
+
+### Nuage d'encre
+
+Enchantement de **plastron**, niveau unique, qu'on ne trouve **que sur le livre du Calamar géant** (ni table, ni
+butin, ni villageois). Quand un coup te laisse à **4 cœurs ou moins**, tu lâches un **nuage d'encre noire** : les
+monstres à **10 blocs** autour sont **aveuglés** et **te perdent de vue pendant 4 s**, le temps de fuir ou de boire
+une potion. **Recharge de 2 minutes**, affichée sur le plastron. Les boss (150 PV ou plus : Wither, Warden,
+Dragon, boss du mod) n'y sont pas sensibles.
+
+### Tentacule du Calamar
+
+Trophée qui se pose au sol (ses ventouses regardent vers toi) : un petit tentacule qui **ondule doucement**.
+Alimenté par la **redstone**, il **s'agite** dans tous les sens avec des bruits de succion.
+
 ## Commandes (triche activée)
 
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
@@ -758,6 +824,7 @@ cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge
   pas dans la limite « une fois par monde ».
 - `/renforcement reveler` : révèle d'un coup le nom du secret de l'objet tenu en main.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
+- `/elite calamar ile` : pose l'**île du calamar** sous tes pieds (le centre de la plateforme sous toi ; tu es placé à côté du pilier central), avec le **Calamar géant de l'End** caché dessous ; il se réveille aussitôt. Ne compte pas dans « un seul par monde ».
 - `/elite chevalier arc` : pose l'**arc entier** centré sur toi (posé sur le bloc où tu te tiens ; tu es ensuite placé devant l'entrée nord) avec le **Chevalier déchu** à genoux. `/elite chevalier arc_detruit` : un arc détruit avec son épée en rubis plantée. `/elite chevalier invoquer` : le chevalier seul, avec une arène de 23 × 19 blocs autour de lui (comme `/summon mcextended:chevalier_dechu`).
 
 ## Équilibrage

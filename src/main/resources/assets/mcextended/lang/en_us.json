@@ -377,5 +377,13 @@
 	"item.minecraft.potion.effect.mcextended_awakening_2": "Awakening Elixir II",
 	"item.minecraft.potion.effect.mcextended_awakening_3": "Awakening Elixir III",
 	"mcextended.awakening_elixir.tooltip": "Right-click a Recovered Cage",
-	"mcextended.awakening_elixir.amount": "+%s spawns (max reserve %s)"
+	"mcextended.awakening_elixir.amount": "+%s spawns (max reserve %s)",
+	"entity.mcextended.calamar_geant": "Giant End Squid",
+	"entity.mcextended.tentacule_calamar": "Giant End Squid Tentacle",
+	"mcextended.boss.calamar_geant": "The Giant End Squid",
+	"mcextended.command.kraken.island": "Giant End Squid island placed (floor at %s, %s, %s)",
+	"enchantment.mcextended.ink_cloud": "Ink Cloud",
+	"block.mcextended.tentacule_calamar": "Squid Tentacle",
+	"item.mcextended.void_essence": "Void Essence",
+	"item.mcextended.void_essence.lore": "What the void could not digest."
 }

@@ -2,6 +2,42 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.40.0 — L'agonie du Calamar géant
+- À sa mort, ses tentacules se tordent en hurlant, puis s'effondrent dans le vide.
+- Il ne lâche plus d'astérite (ni fragments, ni modèles d'amélioration).
+
+## 0.39.0 — Retours sur le Calamar géant
+- **Agrippe** : arrivé au bord, le tentacule replonge en t'emportant dans le vide (3 coups te libèrent toujours).
+- **Phase 2** : l'île se fissure, 4 crevasses s'ouvrent jusqu'au vide (l'île se referme s'il se rendort).
+- Tentacules **immenses**, qui sortent vraiment du vide (environ 45 blocs sous l'île).
+- Le trophée bouge plus doucement.
+- Correction : le calamar ne peut plus devenir ennemi juré (il avait deux barres de vie).
+
+## 0.38.0 — Nuage d'encre
+- Le livre du Calamar géant donne maintenant **Nuage d'encre** (plastron) : sous 4 cœurs, un nuage d'encre aveugle les monstres à 10 blocs, qui te perdent de vue 4 s. Recharge de 2 minutes. Remplace Terreur du Vide (retirée : Lien d'âme faisait déjà le travail).
+
+## 0.37.1 — Un calamar par île
+- Chaque île du calamar a maintenant son propre Calamar géant (avant : un seul par monde).
+
+## 0.37.0 — L'Essence du Vide
+- Le Calamar géant lâche **8 Essences du Vide**, objet exclusif (un seul calamar par monde, donc les seules du monde). Ingrédient de la future pierre de passage ; pas encore d'usage.
+
+## 0.36.0 — Le butin du Calamar géant
+- **Terreur du Vide** (bottes, niveau unique, seulement sur le livre du calamar) : tomber dans le vide te ramène sur le dernier bloc solide où tu te tenais. Recharge de 10 minutes, visible sur les bottes.
+- **Tentacule du Calamar** : trophée posable qui ondule doucement et s'agite quand il reçoit de la redstone.
+- Butin enrichi : **2 000 XP**, 2 modèles d'amélioration en astérite, 4 à 8 fragments d'astérite, 6 à 10 carapaces de shulker, 8 à 16 perles de l'Ender, 3 à 6 fioles de souffle du dragon.
+
+## 0.35.0 — L'île du Calamar géant
+- **L'île du calamar**, dessinée par l'auteur, apparaît maintenant dans les **îles extérieures de l'End**, flottant au-dessus du vide : une plateforme ronde de 21 blocs sur des piliers. **Un seul calamar par monde**, sous la première île découverte (les autres restent vides).
+- Le combat s'adapte à l'île : tentacules plus grands (13 blocs), réveil quand on pose le pied sur la plateforme. L'Agrippe **traîne** vraiment le joueur ; un pilier sur le chemin le fait lâcher.
+- `/elite calamar ile` pose maintenant cette île.
+
+## 0.34.0 — Le Calamar géant de l'End (premier aperçu)
+- **Nouveau boss : le Calamar géant de l'End**. On ne voit jamais son corps : il se cache dans le vide sous une petite île ronde et **seuls ses tentacules** en sortent. 500 PV, barre de boss violette ; on le blesse en frappant ses tentacules.
+- 3 attaques annoncées par un geste : **Fouet** (le tentacule se cambre, brille, puis s'écrase en ligne droite), **Balayage** (à ras de l'île : il faut sauter), **Agrippe** (il t'attrape et te tire vers le vide : 3 coups sur le tentacule pour te libérer).
+- Sous la moitié de sa vie, **6 tentacules** et deux attaques à la fois, plus rapides. Pas de blocs posés pendant le combat. Si tout le monde part, il replonge et retrouve sa vie.
+- Pour l'essayer : `/elite calamar ile` (île de test). Son île dans l'End et son butin arrivent ensuite.
+
 ## 0.33.1 — Texture de la cage vide
 - **Texture de la cage vide plus proche du générateur de base** : même forme que le générateur de Minecraft, cœur éteint et rouille légère.
 

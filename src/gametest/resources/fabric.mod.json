@@ -19,7 +19,8 @@
 			"com.mcextended.test.ChallengeClientGameTest",
 			"com.mcextended.test.ReinforceClientGameTest",
 			"com.mcextended.test.KnightClientGameTest",
-			"com.mcextended.test.CageClientGameTest"
+			"com.mcextended.test.CageClientGameTest",
+			"com.mcextended.test.KrakenClientGameTest"
 		]
 	},
 	"depends": {
