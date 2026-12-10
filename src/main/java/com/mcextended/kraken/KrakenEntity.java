@@ -89,6 +89,8 @@ public class KrakenEntity extends Monster {
 	private int cooldown;
 	private int emptyTicks;
 	private boolean phase2;
+	/** Les crevasses de la phase 2 (réparées s'il se rendort). */
+	private final KrakenCracks cracks = new KrakenCracks();
 	private KrakenTentacleEntity.@Nullable Attack lastAttack;
 	/** Pour les tests : il n'attaque plus tout seul (les attaques sont lancées à la main). */
 	public boolean autoAttacks = true;
@@ -121,6 +123,11 @@ public class KrakenEntity extends Monster {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_AWAKE, false);
+	}
+
+	/** Pour les tests. */
+	public boolean isCracked() {
+		return cracks.isCracked();
 	}
 
 	public boolean isAwake() {
@@ -186,6 +193,10 @@ public class KrakenEntity extends Monster {
 			return;
 		}
 		if (!isAwake()) {
+			if (cracks.isCracked()) {
+				// Il s'est rendormi (ou le monde a été rechargé) : l'île se referme.
+				cracks.restore(level);
+			}
 			if (tickCount % 20 == 0) {
 				Vec3 c = center();
 				level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y - 3.0, c.z, 8, 4.0, 1.5, 4.0, 0.02);
@@ -252,6 +263,7 @@ public class KrakenEntity extends Monster {
 			return;
 		}
 		emptyTicks = 0;
+		cracks.tick(level, home, radius, random);
 		// Les tentacules qui doivent ressortir.
 		for (var it = pendingRise.iterator(); it.hasNext();) {
 			int[] entry = it.next();
@@ -270,6 +282,8 @@ public class KrakenEntity extends Monster {
 			for (int i = TENTACLES; i < TENTACLES_PHASE_2; i++) {
 				addTentacle(level, start + i * 137.0F, 10);
 			}
+			// L'île se fissure : des crevasses s'ouvrent jusqu'au vide.
+			cracks.start(random);
 		}
 		if (!autoAttacks || --cooldown > 0) {
 			return;
@@ -435,6 +449,7 @@ public class KrakenEntity extends Monster {
 			}
 			pendingRise.clear();
 			KrakenWorldData.get(level.getServer()).setDefeated();
+			cracks.forget();
 			Vec3 c = center();
 			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
 			KrakenRewards.give(level, c, killer);
@@ -468,6 +483,7 @@ public class KrakenEntity extends Monster {
 		super.addAdditionalSaveData(output);
 		output.storeNullable("Home", BlockPos.CODEC, home);
 		output.putDouble("Radius", radius);
+		cracks.save(output);
 	}
 
 	@Override
@@ -475,6 +491,7 @@ public class KrakenEntity extends Monster {
 		super.readAdditionalSaveData(input);
 		home = input.read("Home", BlockPos.CODEC).orElse(null);
 		radius = input.getDoubleOr("Radius", DEFAULT_RADIUS);
+		cracks.load(input);
 		// Rechargé : il dort de nouveau, avec toute sa vie.
 		entityData.set(DATA_AWAKE, false);
 		setHealth(getMaxHealth());

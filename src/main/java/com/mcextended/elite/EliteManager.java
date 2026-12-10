@@ -134,7 +134,7 @@ public final class EliteManager {
 		entity.addTag(prefix + value);
 	}
 
-	/** Les boss vanilla ne deviennent jamais élites. */
+	/** Les boss (vanilla et du mod) ne deviennent jamais élites ni ennemis jurés. */
 	public static boolean canBecomeElite(Entity entity) {
 		return entity instanceof Mob
 				&& entity instanceof Enemy
@@ -144,7 +144,8 @@ public final class EliteManager {
 				&& !(entity instanceof ElderGuardian)
 				&& !(entity instanceof DevourerEntity)
 				&& !(entity instanceof BabyDevourerEntity)
-				&& !(entity instanceof FallenKnightEntity);
+				&& !(entity instanceof FallenKnightEntity)
+				&& !(entity instanceof com.mcextended.kraken.KrakenEntity);
 	}
 
 	// ------------------------------------------------------------------

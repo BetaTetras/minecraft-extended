@@ -235,6 +235,41 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			kraken.get().setHealth(kraken.get().getMaxHealth());
 		});
 		context.waitTicks(60);
+		testPlunge(context, server);
+	}
+
+	/** Agrippe jusqu'au bout : arrivé au bord, le tentacule replonge et emporte le joueur dans le vide. */
+	private void testPlunge(ClientGameTestContext context, TestServerContext server) {
+		AtomicReference<KrakenTentacleEntity> grabber = new AtomicReference<>();
+		AtomicReference<Double> startY = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			// Il vole (sinon il tomberait du bord avant d'être attrapé) : on mesure seulement où le tentacule l'emmène.
+			player.getAbilities().mayfly = true;
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
+			KrakenTentacleEntity t = nearestIdleOrAny(player);
+			Vec3 in = kraken.get().center().subtract(t.pivot()).multiply(1.0, 0.0, 1.0).normalize();
+			player.teleportTo(t.pivot().x + in.x * 0.9, spot().y, t.pivot().z + in.z * 0.9);
+			grabber.set(t);
+			startY.set(player.getY());
+			t.startAttack(KrakenTentacleEntity.Attack.GRAB, player, 1.0F);
+		});
+		context.waitTicks(KrakenTentacleEntity.GRAB_WINDUP + KrakenTentacleEntity.GRAB_STRIKE + 20 + KrakenTentacleEntity.PLUNGE_TICKS / 2);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(player.getY() < startY.get() - 5.0, "plongeon : le joueur doit être entraîné vers le vide, y " + startY.get() + " → " + player.getY()
+					+ ", tentacule " + grabber.get().mode());
+			LOGGER.info("[mcextended-test] Plongeon OK : entraîné de {} à {}", String.format("%.1f", startY.get()), String.format("%.1f", player.getY()));
+			player.getAbilities().mayfly = false;
+			player.getAbilities().flying = false;
+			player.onUpdateAbilities();
+			Vec3 c = spot();
+			player.teleportTo(c.x, c.y, c.z);
+			player.setDeltaMovement(Vec3.ZERO);
+			player.resetFallDistance();
+		});
+		context.waitTicks(40);
 	}
 
 	/** Sous la moitié de sa vie, deux tentacules de plus sortent du vide. */
@@ -242,14 +277,33 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			player.setHealth(player.getMaxHealth());
+			// Il vole : une crevasse peut s'ouvrir sous ses pieds.
+			player.getAbilities().mayfly = true;
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
 			kraken.get().setHealth(240.0F);
 		});
 		context.waitTicks(80);
+		context.takeScreenshot("mcextended_calamar_crevasses");
 		server.runOnServer(mc -> {
 			int count = kraken.get().tentacles().size();
 			check(count == KrakenEntity.TENTACLES_PHASE_2, "phase 2 : 6 tentacules attendus, trouvé " + count);
+			check(kraken.get().isCracked(), "phase 2 : l'île doit se fissurer");
+			BlockPos floor = kraken.get().home();
+			int holes = 0;
+			for (int dx = -10; dx <= 10; dx++) {
+				for (int dz = -10; dz <= 10; dz++) {
+					if (dx * dx + dz * dz <= 81 && level(mc).getBlockState(floor.offset(dx, 0, dz)).isAir()) {
+						holes++;
+					}
+				}
+			}
+			check(holes >= 15, "phase 2 : des crevasses doivent ouvrir le sol, trouvé " + holes + " trous");
+			LOGGER.info("[mcextended-test] Phase 2 OK : 6 tentacules, {} trous dans le sol", holes);
+			player(mc).getAbilities().mayfly = false;
+			player(mc).getAbilities().flying = false;
+			player(mc).onUpdateAbilities();
 		});
-		LOGGER.info("[mcextended-test] Phase 2 OK : 6 tentacules");
 	}
 
 	/** Tout le monde part : il replonge et retrouve toute sa vie. */
@@ -262,6 +316,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			check(!k.isAwake(), "sommeil : sans joueur sur l'île, il doit se rendormir");
 			check(k.getHealth() == k.getMaxHealth(), "sommeil : il doit retrouver toute sa vie, " + k.getHealth());
 			check(k.tentacles().isEmpty(), "sommeil : plus aucun tentacule");
+			check(!k.isCracked(), "sommeil : l'île doit se refermer");
 		});
 		LOGGER.info("[mcextended-test] Sommeil OK");
 	}

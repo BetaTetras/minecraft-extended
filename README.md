@@ -770,10 +770,15 @@ Chaque attaque est annoncée : le tentacule **brille en blanc** pendant son éla
 |---|---|---|
 | **Fouet** | Il se cambre en arrière (1,6 s), puis s'écrase en ligne droite sur l'île vers toi : **12 dégâts**. Il reste ensuite **couché sur l'île 2 s** : c'est le moment de le frapper. | Particules violettes au sol sur la ligne visée : sors de la ligne. |
 | **Balayage** | Il se couche au ras de l'île (1,4 s), puis la traverse d'un côté à l'autre (130°) : **9 dégâts** et projeté sur le côté. | **Saute** par-dessus. |
-| **Agrippe** | Il se tend vers toi (1,2 s) puis t'attrape : **8 dégâts**, et il te **traîne vers le bord** (2 blocs par seconde). Passé le bord, il te lâche… au-dessus du vide. Un pilier sur le chemin le fait lâcher. | Des particules marquent l'endroit visé un peu avant : écarte-toi. Attrapé : **3 coups** sur le tentacule te libèrent. |
+| **Agrippe** | Il se tend vers toi (1,2 s) puis t'attrape : **8 dégâts**, et il te **traîne vers le bord** (2 blocs par seconde). Arrivé au bord, il **replonge en t'emportant dans le vide** (18 blocs sous l'île, puis il te lâche). Un pilier ou un bloc sur le chemin le fait lâcher. | Des particules marquent l'endroit visé un peu avant : écarte-toi. Attrapé : **3 coups** sur le tentacule te libèrent, même pendant le plongeon. |
 
 **Sous la moitié de sa vie** : 2 tentacules de plus sortent du vide (6 en tout), **deux attaques partent en même
-temps** et les élans sont **30 % plus courts**.
+temps** et les élans sont **30 % plus courts**. **L'île se fissure** : 4 crevasses partent du centre et s'ouvrent
+jusqu'au vide en 4 secondes, sur toute l'épaisseur de l'île. Si le calamar se rendort (tout le monde parti ou mort),
+l'île se referme ; une fois le calamar vaincu, les crevasses restent.
+
+Ses tentacules sont **immenses** : leur tronc descend environ 45 blocs sous l'île, on les voit sortir du vide.
+Le calamar n'est ni élite ni ennemi juré, même s'il te tue.
 
 ### Butin
 

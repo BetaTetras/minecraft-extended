@@ -2,6 +2,13 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.39.0 — Retours sur le Calamar géant
+- **Agrippe** : arrivé au bord, le tentacule replonge en t'emportant dans le vide (3 coups te libèrent toujours).
+- **Phase 2** : l'île se fissure, 4 crevasses s'ouvrent jusqu'au vide (l'île se referme s'il se rendort).
+- Tentacules **immenses**, qui sortent vraiment du vide (environ 45 blocs sous l'île).
+- Le trophée bouge plus doucement.
+- Correction : le calamar ne peut plus devenir ennemi juré (il avait deux barres de vie).
+
 ## 0.38.0 — Nuage d'encre
 - Le livre du Calamar géant donne maintenant **Nuage d'encre** (plastron) : sous 4 cœurs, un nuage d'encre aveugle les monstres à 10 blocs, qui te perdent de vue 4 s. Recharge de 2 minutes. Remplace Terreur du Vide (retirée : Lien d'âme faisait déjà le travail).
 

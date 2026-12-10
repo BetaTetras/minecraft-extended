@@ -48,7 +48,7 @@ public class KrakenTentacleRenderer extends EntityRenderer<KrakenTentacleEntity,
 	@Override
 	protected AABB getBoundingBoxForCulling(KrakenTentacleEntity entity) {
 		Vec3 pivot = entity.pivot();
-		return new AABB(pivot, pivot).inflate(15.0, 18.0, 15.0);
+		return new AABB(pivot, pivot).inflate(15.0, 18.0, 15.0).expandTowards(0.0, -60.0, 0.0);
 	}
 
 	@Override

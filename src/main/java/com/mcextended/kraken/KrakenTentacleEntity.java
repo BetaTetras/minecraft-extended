@@ -68,6 +68,9 @@ public class KrakenTentacleEntity extends Entity {
 	public static final double LENGTH = 13.0;
 	public static final int RISE_TICKS = 25;
 	public static final int RETRACT_TICKS = 18;
+	/** Agrippe : arrivé au bord, il replonge en entraînant le joueur dans le vide (même profondeur que le dessin). */
+	public static final int PLUNGE_TICKS = 30;
+	public static final double PLUNGE_DEPTH = 18.0;
 	public static final int SLAM_WINDUP = 32;
 	public static final int SLAM_STRIKE = 6;
 	/** Après le Fouet, il reste couché sur l'île : c'est le bon moment pour le frapper. */
@@ -121,6 +124,8 @@ public class KrakenTentacleEntity extends Entity {
 	private @Nullable UUID grabTarget;
 	private boolean targetLocked;
 	private int grabHits;
+	/** Agrippe : il replonge en emportant le joueur. */
+	private boolean plunging;
 	private final Set<UUID> sweepHit = new HashSet<>();
 	private float speed = 1.0F;
 
@@ -261,9 +266,18 @@ public class KrakenTentacleEntity extends Entity {
 	}
 
 	public void retract() {
+		plunging = false;
 		release();
 		// L'attaque reste connue pendant qu'il replonge : le dessin part de la pose où il était.
 		setMode(Mode.RETRACT, RETRACT_TICKS);
+	}
+
+	/** Agrippe : il replonge sans lâcher le joueur, qu'il emporte vers le vide. */
+	private void plunge() {
+		plunging = true;
+		setMode(Mode.RETRACT, PLUNGE_TICKS);
+		Vec3 pivot = pivot();
+		level().playSound(null, pivot.x, pivot.y, pivot.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 0.5F);
 	}
 
 	/** Lance une attaque contre {@code target} (le tentacule doit être au repos). */
@@ -353,6 +367,9 @@ public class KrakenTentacleEntity extends Entity {
 			case HOLD -> tickHold(level, parent, pivot);
 			case RETRACT -> {
 				place(pivot.add(0.0, -1.0, 0.0));
+				if (plunging) {
+					tickPlunge(level, pivot);
+				}
 				if (modeTicks >= duration) {
 					// Il ressort ailleurs autour de l'île.
 					parent.moveTentacle(this);
@@ -511,9 +528,9 @@ public class KrakenTentacleEntity extends Entity {
 		}
 		Vec3 toPivot = new Vec3(pivot.x - player.getX(), 0.0, pivot.z - player.getZ());
 		double dist = toPivot.length();
-		// Passé le bord de l'île : il le lâche au-dessus du vide.
-		if (horizontalDistance(player.position(), parent.center()) > parent.radius() + 0.6 || dist < 0.6) {
-			retract();
+		// Arrivé au bord : il plonge et emporte le joueur dans le vide.
+		if (dist < 0.6) {
+			plunge();
 			return;
 		}
 		// Il traîne le joueur (déplacement imposé : marcher ne sert à rien). Un pilier sur le chemin le fait lâcher.
@@ -529,6 +546,30 @@ public class KrakenTentacleEntity extends Entity {
 		entityData.set(DATA_AIM, Mth.wrapDegrees(yawTo(pivot, player.position()) - inwardYaw()));
 		place(player.position().add(toPivot.scale(1.2 / dist)));
 		if (modeTicks % 10 == 0) {
+			level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 0.8, player.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+		}
+	}
+
+	/** Le joueur descend avec le tentacule ; un bloc sur le chemin, ou la fin du plongeon, le fait lâcher. */
+	private void tickPlunge(ServerLevel level, Vec3 pivot) {
+		if (!(held() instanceof ServerPlayer player) || !player.isAlive() || player.level() != level) {
+			plunging = false;
+			release();
+			return;
+		}
+		double step = PLUNGE_DEPTH / PLUNGE_TICKS;
+		if (modeTicks >= entityData.get(DATA_DURATION) - 1 || !level.noCollision(player, player.getBoundingBox().move(0.0, -step, 0.0))) {
+			plunging = false;
+			release();
+			player.setDeltaMovement(0.0, -0.8, 0.0);
+			player.hurtMarked = true;
+			return;
+		}
+		player.teleportTo(level, pivot.x, player.getY() - step, pivot.z,
+				Set.of(Relative.X_ROT, Relative.Y_ROT, Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z), 0.0F, 0.0F, false);
+		player.resetFallDistance();
+		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 5, false, false));
+		if (modeTicks % 4 == 0) {
 			level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 0.8, player.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 		}
 	}
@@ -569,7 +610,7 @@ public class KrakenTentacleEntity extends Entity {
 		boolean hurt = parent.hurtServer(level, source, amount);
 		if (hurt || source.getEntity() instanceof Player) {
 			level.broadcastEntityEvent(this, EVENT_HURT);
-			if (mode() == Mode.HOLD && ++grabHits >= HITS_TO_RELEASE) {
+			if ((mode() == Mode.HOLD || plunging) && ++grabHits >= HITS_TO_RELEASE) {
 				level.playSound(null, getX(), getY(), getZ(), SoundEvents.ELDER_GUARDIAN_HURT, SoundSource.HOSTILE, 1.5F, 0.8F);
 				retract();
 			}
@@ -580,7 +621,7 @@ public class KrakenTentacleEntity extends Entity {
 	@Override
 	public boolean isPickable() {
 		Mode mode = mode();
-		return mode != Mode.HIDDEN && mode != Mode.RETRACT && mode != Mode.RISE;
+		return plunging || mode != Mode.HIDDEN && mode != Mode.RETRACT && mode != Mode.RISE;
 	}
 
 	@Override

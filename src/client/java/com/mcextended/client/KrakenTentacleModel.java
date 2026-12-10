@@ -2,6 +2,7 @@ package com.mcextended.client;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -18,7 +19,10 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  */
 public class KrakenTentacleModel extends EntityModel<KrakenTentacleRenderState> {
 	public static final int SEGMENTS = 10;
-	public static final int TRUNK = 4;
+	/** Le tronc descend loin sous l'île (environ 45 blocs) : vu d'en dessous, le tentacule sort bien du vide. */
+	public static final int TRUNK = 34;
+	/** Le tronc s'épaissit seulement sur ses premiers segments. */
+	private static final int TRUNK_GROWING = 6;
 	/** Chaque segment est 12 % plus fin que le précédent. */
 	private static final float TAPER = 0.88F;
 	private static final float TRUNK_GROW = 1.05F;
@@ -80,8 +84,9 @@ public class KrakenTentacleModel extends EntityModel<KrakenTentacleRenderState> 
 		trunk[0].visible = state.showTrunk;
 		for (int i = 0; i < TRUNK; i++) {
 			// Le tronc ondule un peu, en sens inverse du bas du tentacule.
-			trunk[i].xRot = -state.bend[0] * (i == 0 ? 0.15F : 0.0F) + state.trunkWave * (i + 1) * 0.04F;
-			float grow = i == 0 ? 1.0F : TRUNK_GROW;
+			// Il ondule doucement sur toute sa longueur (une courbure qui change de sens, sans s'enrouler).
+			trunk[i].xRot = -state.bend[0] * (i == 0 ? 0.15F : 0.0F) + state.trunkWave * 0.05F * Mth.sin(i * 0.3F + 0.5F);
+			float grow = i == 0 || i > TRUNK_GROWING ? 1.0F : TRUNK_GROW;
 			trunk[i].xScale = grow;
 			trunk[i].zScale = grow;
 		}

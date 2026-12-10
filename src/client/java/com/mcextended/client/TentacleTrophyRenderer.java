@@ -53,10 +53,12 @@ public class TentacleTrophyRenderer implements BlockEntityRenderer<TentacleTroph
 				+ (trophy.getBlockPos().asLong() & 63L);
 		float[] bend = state.tentacle.bend;
 		// Au repos : il se courbe vers l'avant et ondule ; alimenté : il se tord dans tous les sens, plus vite.
-		float speed = powered ? 0.45F : 0.08F;
-		float amplitude = powered ? 0.32F : 0.1F;
+		// Une vague qui remonte le long du tentacule ; les segments du bas bougent moins que ceux du haut.
+		float speed = powered ? 0.22F : 0.07F;
+		float amplitude = powered ? 0.12F : 0.05F;
 		for (int i = 0; i < bend.length; i++) {
-			bend[i] = amplitude * Mth.sin(t * speed + i * 0.7F) + 0.06F;
+			float weight = 0.4F + 0.6F * i / (bend.length - 1);
+			bend[i] = amplitude * weight * Mth.sin(t * speed - i * 0.45F) + 0.04F;
 		}
 		// La pointe s'enroule.
 		bend[bend.length - 1] += 0.5F;
