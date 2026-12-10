@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.36.0 — Le butin du Calamar géant
+- **Terreur du Vide** (bottes, niveau unique, seulement sur le livre du calamar) : tomber dans le vide te ramène sur le dernier bloc solide où tu te tenais. Recharge de 10 minutes, visible sur les bottes.
+- **Tentacule du Calamar** : trophée posable qui ondule doucement et s'agite quand il reçoit de la redstone.
+- Butin enrichi : **2 000 XP**, 2 modèles d'amélioration en astérite, 4 à 8 fragments d'astérite, 6 à 10 carapaces de shulker, 8 à 16 perles de l'Ender, 3 à 6 fioles de souffle du dragon.
+
 ## 0.35.0 — L'île du Calamar géant
 - **L'île du calamar**, dessinée par l'auteur, apparaît maintenant dans les **îles extérieures de l'End**, flottant au-dessus du vide : une plateforme ronde de 21 blocs sur des piliers. **Un seul calamar par monde**, sous la première île découverte (les autres restent vides).
 - Le combat s'adapte à l'île : tentacules plus grands (13 blocs), réveil quand on pose le pied sur la plateforme. L'Agrippe **traîne** vraiment le joueur ; un pilier sur le chemin le fait lâcher.

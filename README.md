@@ -745,8 +745,6 @@ cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge
 
 ## Boss : le Calamar géant de l'End
 
-*En cours : son butin (enchantement « Terreur du Vide » et un tentacule en trophée) arrive dans une prochaine version.*
-
 ### Son île
 
 Une petite île flottante dessinée par l'auteur, avec une **plateforme ronde de 21 blocs de diamètre** posée sur des
@@ -777,7 +775,27 @@ Chaque attaque est annoncée : le tentacule **brille en blanc** pendant son éla
 **Sous la moitié de sa vie** : 2 tentacules de plus sortent du vide (6 en tout), **deux attaques partent en même
 temps** et les élans sont **30 % plus courts**.
 
-À sa mort : **1 000 points d'XP** au centre de l'île.
+### Butin
+
+Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
+
+- **2 000 points d'XP** ;
+- le **livre légendaire « Terreur du Vide »** (nom violet) ;
+- le trophée **Tentacule du Calamar** ;
+- **2 modèles d'amélioration en astérite**, **4 à 8 fragments d'astérite** ;
+- **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
+
+### Terreur du Vide
+
+Enchantement de **bottes**, niveau unique, qu'on ne trouve **que sur le livre du Calamar géant** (ni table, ni butin,
+ni villageois). Quand tu tombes sous le bas du monde (avant que le vide ne te blesse), tu es **ramené sur le dernier
+bloc solide** où tu te tenais, dans le même monde. **Recharge de 10 minutes**, affichée sur les bottes comme pour Second
+souffle. Marche aussi quand un tentacule t'a lâché au-dessus du vide.
+
+### Tentacule du Calamar
+
+Trophée qui se pose au sol (ses ventouses regardent vers toi) : un petit tentacule qui **ondule doucement**.
+Alimenté par la **redstone**, il **s'agite** dans tous les sens avec des bruits de succion.
 
 ## Commandes (triche activée)
 

@@ -25,7 +25,6 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -82,7 +81,6 @@ public class KrakenEntity extends Monster {
 	private static final float SPEED_2 = 0.7F;
 	private static final int RESET_TICKS = 100;
 	private static final double BAR_RANGE = 48.0;
-	public static final int XP = 1000;
 
 	private final ServerBossEvent bossEvent = new ServerBossEvent(bossName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
 	private @Nullable BlockPos home;
@@ -438,10 +436,11 @@ public class KrakenEntity extends Monster {
 			pendingRise.clear();
 			KrakenWorldData.get(level.getServer()).setDefeated();
 			Vec3 c = center();
-			ExperienceOrb.award(level, c.add(0.0, 0.5, 0.0), XP);
+			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
+			KrakenRewards.give(level, c, killer);
 			level.playSound(null, c.x, c.y, c.z, SoundEvents.ELDER_GUARDIAN_DEATH, SoundSource.HOSTILE, 3.0F, 0.5F);
 			level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y - 2.0, c.z, 300, 5.0, 2.0, 5.0, 0.1);
-			if (source.getEntity() instanceof ServerPlayer killer) {
+			if (killer != null) {
 				level.playSound(null, killer.getX(), killer.getY(), killer.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
 			}
 		}

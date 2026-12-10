@@ -18,4 +18,6 @@ public class KrakenTentacleRenderState extends EntityRenderState {
 	/** Lueur blanche de l'élan (0 à 1) et flash rouge quand il est touché. */
 	public float flash;
 	public boolean hurt;
+	/** Le tronc qui descend dans le vide (caché pour le trophée). */
+	public boolean showTrunk = true;
 }

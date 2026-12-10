@@ -381,5 +381,7 @@
 	"entity.mcextended.calamar_geant": "Calamar géant de l'End",
 	"entity.mcextended.tentacule_calamar": "Tentacule du Calamar géant",
 	"mcextended.boss.calamar_geant": "Le Calamar géant de l'End",
-	"mcextended.command.kraken.island": "Île du Calamar géant posée (sol en %s, %s, %s)"
+	"mcextended.command.kraken.island": "Île du Calamar géant posée (sol en %s, %s, %s)",
+	"enchantment.mcextended.void_terror": "Terreur du Vide",
+	"block.mcextended.tentacule_calamar": "Tentacule du Calamar"
 }

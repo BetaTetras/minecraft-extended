@@ -60,6 +60,7 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		EntityRenderers.register(com.mcextended.kraken.KrakenEntity.TYPE, NoopRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(KrakenTentacleRenderer.LAYER, KrakenTentacleModel::createBodyLayer);
 		EntityRenderers.register(com.mcextended.kraken.KrakenTentacleEntity.TYPE, KrakenTentacleRenderer::new);
+		BlockEntityRenderers.register(com.mcextended.kraken.KrakenContent.TROPHY_ENTITY, TentacleTrophyRenderer::new);
 		FallenKnightClient.register();
 	}
 }

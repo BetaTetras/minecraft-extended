@@ -1,6 +1,19 @@
 package com.mcextended.test;
 
+import com.mcextended.enchant.Cooldowns;
+import com.mcextended.enchant.ModEnchantments;
+import com.mcextended.enchant.VoidTerror;
 import com.mcextended.kraken.KrakenContent;
+import com.mcextended.kraken.TentacleTrophyBlock;
+import com.mcextended.kraken.TentacleTrophyBlockEntity;
+import com.mcextended.meteor.MeteorContent;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.mcextended.kraken.KrakenEntity;
 import com.mcextended.kraken.KrakenIslandPiece;
 import com.mcextended.kraken.KrakenWorldData;
@@ -62,6 +75,8 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			testPhase2(context, server);
 			testSleep(context, server);
 			testDeath(context, server);
+			testVoidTerror(context, server);
+			testTrophy(context, server);
 		}
 		testStructure(context);
 		LOGGER.info("[mcextended-test] TOUT LE CALAMAR EST PASSÉ");
@@ -140,6 +155,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 	/** Le Fouet frappe le joueur qui reste sur la ligne visée. */
 	private void testSlam(ClientGameTestContext context, TestServerContext server) {
 		AtomicReference<Float> health = new AtomicReference<>();
+		AtomicReference<KrakenTentacleEntity> slammer = new AtomicReference<>();
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
 			Vec3 c = spot();
@@ -147,12 +163,15 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			player.setHealth(player.getMaxHealth());
 			health.set(player.getHealth());
 			KrakenTentacleEntity t = nearestIdleOrAny(player);
+			slammer.set(t);
 			t.startAttack(KrakenTentacleEntity.Attack.SLAM, player, 1.0F);
 		});
 		context.waitTicks(KrakenTentacleEntity.SLAM_WINDUP + KrakenTentacleEntity.SLAM_STRIKE + 4);
 		server.runOnServer(mc -> {
 			float now = player(mc).getHealth();
-			check(now < health.get() - 4.0F, "fouet : le joueur immobile doit être touché, " + health.get() + " → " + now);
+			check(now < health.get() - 4.0F, "fouet : le joueur immobile doit être touché, " + health.get() + " → " + now
+					+ ", joueur " + player(mc).position().subtract(kraken.get().center()) + ", tentacule " + slammer.get().mode() + " visée " + slammer.get().aim()
+					+ " pied " + slammer.get().pivot().subtract(kraken.get().center()));
 			LOGGER.info("[mcextended-test] Fouet OK : {} → {}", health.get(), now);
 		});
 		context.waitTicks(80);
@@ -263,9 +282,86 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			// Une partie des orbes est déjà ramassée par le joueur, au centre de l'île.
 			int orbs = level(mc).getEntitiesOfClass(ExperienceOrb.class, player(mc).getBoundingBox().inflate(10)).stream().mapToInt(ExperienceOrb::getValue).sum()
 					+ player(mc).totalExperience;
-			check(orbs >= 500, "mort : beaucoup d'expérience attendue, trouvé " + orbs);
+			check(orbs >= 1500, "mort : beaucoup d'expérience attendue, trouvé " + orbs);
+			List<ItemEntity> items = level(mc).getEntitiesOfClass(ItemEntity.class, player(mc).getBoundingBox().inflate(10));
+			var enchantments = level(mc).registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+			boolean book = items.stream().anyMatch(i -> i.getItem().is(Items.ENCHANTED_BOOK) && EnchantmentHelper.getItemEnchantmentLevel(
+					enchantments.getOrThrow(ModEnchantments.VOID_TERROR), i.getItem()) == 0 && i.getItem().get(DataComponents.STORED_ENCHANTMENTS)
+					.getLevel(enchantments.getOrThrow(ModEnchantments.VOID_TERROR)) == 1);
+			check(book, "mort : le livre Terreur du Vide doit tomber");
+			check(count(items, KrakenContent.TROPHY_ITEM) == 1, "mort : le trophée doit tomber");
+			check(count(items, MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE) == 2, "mort : 2 modèles d'amélioration en astérite");
+			check(count(items, MeteorContent.ASTERITE_FRAGMENT) >= 4, "mort : des fragments d'astérite");
+			check(count(items, Items.SHULKER_SHELL) >= 6 && count(items, Items.ENDER_PEARL) >= 8 && count(items, Items.DRAGON_BREATH) >= 3,
+					"mort : carapaces, perles et souffle du dragon");
 			LOGGER.info("[mcextended-test] Mort OK : {} points d'expérience", orbs);
 		});
+	}
+
+	/** Terreur du Vide : tomber sous le bas du monde ramène sur le dernier bloc solide, puis recharge de 10 min. */
+	private void testVoidTerror(ClientGameTestContext context, TestServerContext server) {
+		AtomicReference<Vec3> safe = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+			boots.enchant(level(mc).registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.VOID_TERROR), 1);
+			player.setItemSlot(EquipmentSlot.FEET, boots);
+			Vec3 c = spot();
+			player.teleportTo(c.x, c.y, c.z);
+		});
+		context.waitTicks(10);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			safe.set(player.position());
+			check(VoidTerror.lastSafe(player) != null, "terreur du vide : le dernier bloc solide doit être retenu");
+			player.teleportTo(player.getX() + 40, level(mc).getMinY() - 2, player.getZ());
+			player.setDeltaMovement(0.0, -1.0, 0.0);
+		});
+		context.waitTicks(3);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(player.position().distanceTo(safe.get()) < 1.5, "terreur du vide : le joueur doit être ramené sur l'île, il est en " + player.position());
+			check(Cooldowns.VOID_TERROR.remaining(player) > 10 * 60 * 20 - 40, "terreur du vide : recharge de 10 minutes attendue");
+			player.teleportTo(player.getX() + 40, level(mc).getMinY() - 2, player.getZ());
+			player.setDeltaMovement(0.0, -1.0, 0.0);
+		});
+		context.waitTicks(3);
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			check(player.getY() < level(mc).getMinY(), "terreur du vide : pendant la recharge, pas de sauvetage");
+			Vec3 c = spot();
+			player.teleportTo(c.x, c.y, c.z);
+			player.setDeltaMovement(Vec3.ZERO);
+			player.setHealth(player.getMaxHealth());
+		});
+		LOGGER.info("[mcextended-test] Terreur du Vide OK : ramené sur l'île, puis rien pendant la recharge");
+	}
+
+	/** Le trophée se pose, a son entité de bloc (pour être dessiné) et réagit à la redstone. */
+	private void testTrophy(ClientGameTestContext context, TestServerContext server) {
+		AtomicReference<BlockPos> at = new AtomicReference<>();
+		server.runOnServer(mc -> {
+			ServerPlayer player = player(mc);
+			BlockPos pos = BlockPos.containing(spot()).offset(0, 0, 2);
+			at.set(pos);
+			level(mc).setBlockAndUpdate(pos, KrakenContent.TROPHY.defaultBlockState().setValue(TentacleTrophyBlock.FACING, Direction.WEST));
+			check(level(mc).getBlockEntity(pos) instanceof TentacleTrophyBlockEntity, "trophée : il doit avoir son entité de bloc");
+			float yaw = (float) (Mth.atan2(pos.getZ() + 0.5 - player.getZ(), pos.getX() + 0.5 - player.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+			player.teleportTo(level(mc), pos.getX() - 2.5, pos.getY(), pos.getZ() + 0.5, java.util.Set.of(), -90.0F, 20.0F, true);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("mcextended_calamar_trophee");
+		server.runOnServer(mc -> {
+			BlockPos pos = at.get();
+			level(mc).setBlockAndUpdate(pos.above(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+		});
+		context.waitTicks(2);
+		server.runOnServer(mc -> check(level(mc).getBlockState(at.get()).getValue(TentacleTrophyBlock.POWERED), "trophée : la redstone doit l'agiter"));
+		LOGGER.info("[mcextended-test] Trophée OK : posé, entité de bloc, réagit à la redstone");
+	}
+
+	private static int count(List<ItemEntity> items, net.minecraft.world.level.ItemLike item) {
+		return items.stream().filter(i -> i.getItem().is(item.asItem())).mapToInt(i -> i.getItem().getCount()).sum();
 	}
 
 	/** Dans un vrai monde : l'île est générée dans l'End extérieur, et la première approchée reçoit le calamar. */

@@ -20,6 +20,17 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -38,6 +49,12 @@ public final class KrakenContent {
 	public static final StructureType<KrakenIslandStructure> ISLAND_STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
 			MinecraftExtended.id("ile_calamar"), () -> KrakenIslandStructure.CODEC);
 	public static final ResourceKey<Structure> ISLAND = ResourceKey.create(Registries.STRUCTURE, MinecraftExtended.id("ile_calamar"));
+	public static final Block TROPHY = Blocks.register(ResourceKey.create(Registries.BLOCK, MinecraftExtended.id("tentacule_calamar")),
+			TentacleTrophyBlock::new, BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.SLIME_BLOCK).noOcclusion()
+					.pushReaction(PushReaction.DESTROY));
+	public static final BlockEntityType<TentacleTrophyBlockEntity> TROPHY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+			MinecraftExtended.id("tentacule_calamar"), FabricBlockEntityTypeBuilder.create(TentacleTrophyBlockEntity::new, TROPHY).build());
+	public static final Item TROPHY_ITEM = Items.registerBlock(TROPHY, new Item.Properties().rarity(Rarity.EPIC).stacksTo(1));
 	/** Toutes les 2 s, on regarde si un joueur approche d'une île pas encore visitée. */
 	private static final int SCAN_TICKS = 40;
 
@@ -46,6 +63,7 @@ public final class KrakenContent {
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(KrakenEntity.TYPE, KrakenEntity.createAttributes());
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.addAfter(Items.DRAGON_HEAD, TROPHY_ITEM));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % SCAN_TICKS == 0) {
 				scanIslands(server);

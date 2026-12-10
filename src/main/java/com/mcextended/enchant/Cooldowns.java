@@ -35,7 +35,9 @@ public final class Cooldowns {
 	public static final Cooldown MEGA_JUMP = create(ModEnchantments.MEGA_JUMP, "mega_jump_ready_at", 10 * 20);
 	public static final Cooldown HOT_AIR = create(ModEnchantments.HOT_AIR, "hot_air_ready_at", 5 * 60 * 20);
 
-	public static final List<Cooldown> ALL = List.of(SECOND_WIND, RESONANCE, LIFTOFF, MEGA_JUMP, HOT_AIR);
+	public static final Cooldown VOID_TERROR = create(ModEnchantments.VOID_TERROR, "void_terror_ready_at", 10 * 60 * 20);
+
+	public static final List<Cooldown> ALL = List.of(SECOND_WIND, RESONANCE, LIFTOFF, MEGA_JUMP, HOT_AIR, VOID_TERROR);
 
 	private Cooldowns() {
 	}

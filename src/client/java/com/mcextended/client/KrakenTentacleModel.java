@@ -77,6 +77,7 @@ public class KrakenTentacleModel extends EntityModel<KrakenTentacleRenderState> 
 		tip.xRot = state.bend[SEGMENTS];
 		tip.xScale = TAPER;
 		tip.zScale = TAPER;
+		trunk[0].visible = state.showTrunk;
 		for (int i = 0; i < TRUNK; i++) {
 			// Le tronc ondule un peu, en sens inverse du bas du tentacule.
 			trunk[i].xRot = -state.bend[0] * (i == 0 ? 0.15F : 0.0F) + state.trunkWave * (i + 1) * 0.04F;
