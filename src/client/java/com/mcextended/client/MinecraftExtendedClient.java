@@ -57,6 +57,9 @@ public class MinecraftExtendedClient implements ClientModInitializer {
 		EntityRenderers.register(BabyDevourerEntity.TYPE, DevourerRenderer::new);
 		// Les segments du Dévoreur ne sont que des boîtes de collision : rien à dessiner.
 		EntityRenderers.register(DevourerPartEntity.TYPE, NoopRenderer::new);
+		EntityRenderers.register(com.mcextended.kraken.KrakenEntity.TYPE, NoopRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(KrakenTentacleRenderer.LAYER, KrakenTentacleModel::createBodyLayer);
+		EntityRenderers.register(com.mcextended.kraken.KrakenTentacleEntity.TYPE, KrakenTentacleRenderer::new);
 		FallenKnightClient.register();
 	}
 }

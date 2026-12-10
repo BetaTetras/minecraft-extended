@@ -2,6 +2,12 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.34.0 — Le Calamar géant de l'End (premier aperçu)
+- **Nouveau boss : le Calamar géant de l'End**. On ne voit jamais son corps : il se cache dans le vide sous une petite île ronde et **seuls ses tentacules** en sortent. 500 PV, barre de boss violette ; on le blesse en frappant ses tentacules.
+- 3 attaques annoncées par un geste : **Fouet** (le tentacule se cambre, brille, puis s'écrase en ligne droite), **Balayage** (à ras de l'île : il faut sauter), **Agrippe** (il t'attrape et te tire vers le vide : 3 coups sur le tentacule pour te libérer).
+- Sous la moitié de sa vie, **6 tentacules** et deux attaques à la fois, plus rapides. Pas de blocs posés pendant le combat. Si tout le monde part, il replonge et retrouve sa vie.
+- Pour l'essayer : `/elite calamar ile` (île de test). Son île dans l'End et son butin arrivent ensuite.
+
 ## 0.33.1 — Texture de la cage vide
 - **Texture de la cage vide plus proche du générateur de base** : même forme que le générateur de Minecraft, cœur éteint et rouille légère.
 

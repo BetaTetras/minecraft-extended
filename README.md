@@ -743,6 +743,35 @@ butin, ni villageois). Une **lame spectrale flotte** au-dessus de ton épaule ta
 coup d'épée qui touche est suivi, **0,3 s plus tard**, d'un **second coup** : la lame file frapper la même
 cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge.
 
+## Boss : le Calamar géant de l'End
+
+*En cours : son île dans l'End (structure fournie par l'auteur, un seul calamar par monde) et son butin
+(enchantement « Terreur du Vide » et un tentacule en trophée) arrivent dans une prochaine version.*
+
+On ne voit **jamais son corps** : il se cache dans le vide, 12 blocs sous une petite île ronde de **10 blocs de
+diamètre**, et seuls ses **tentacules** (11 blocs de long) sortent du vide au bord de l'île. Il dort tant que
+personne ne s'approche à moins de 4 blocs du centre de l'île.
+
+- **500 PV**, barre de boss violette. On le blesse en frappant ses **tentacules** (épée, flèches…).
+- **4 tentacules** autour de l'île. Après chaque attaque, le tentacule replonge et ressort ailleurs.
+- **Pas de blocs posés** pendant le combat (ni pont ni pilier). Si personne n'est plus sur l'île (ou tout le monde
+  est mort) pendant 5 s, il replonge et retrouve toute sa vie.
+
+### Les attaques
+
+Chaque attaque est annoncée : le tentacule **brille en blanc** pendant son élan.
+
+| Attaque | Ce qu'il fait | Comment l'éviter |
+|---|---|---|
+| **Fouet** | Il se cambre en arrière (1,6 s), puis s'écrase en ligne droite sur l'île vers toi : **12 dégâts**. Il reste ensuite **couché sur l'île 2 s** : c'est le moment de le frapper. | Particules violettes au sol sur la ligne visée : sors de la ligne. |
+| **Balayage** | Il se couche au ras de l'île (1,4 s), puis la traverse d'un côté à l'autre (130°) : **9 dégâts** et projeté sur le côté. | **Saute** par-dessus. |
+| **Agrippe** | Il se tend vers toi (1,2 s) puis t'attrape : **8 dégâts**, tu es ralenti et **tiré vers le bord**. Passé le bord, il te lâche… au-dessus du vide. | Des particules marquent l'endroit visé un peu avant : écarte-toi. Attrapé : **3 coups** sur le tentacule te libèrent. |
+
+**Sous la moitié de sa vie** : 2 tentacules de plus sortent du vide (6 en tout), **deux attaques partent en même
+temps** et les élans sont **30 % plus courts**.
+
+À sa mort : **1 000 points d'XP** au centre de l'île.
+
 ## Commandes (triche activée)
 
 - `/elite summon <mob> <rang> [trait]` : fait apparaître un élite. Ex. : `/elite summon minecraft:zombie netherite explosif`
@@ -758,6 +787,7 @@ cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge
   pas dans la limite « une fois par monde ».
 - `/renforcement reveler` : révèle d'un coup le nom du secret de l'objet tenu en main.
 - `/elite devoreur nid` : creuse un nid du Dévoreur **16 blocs sous tes pieds**, avec le Dévoreur endormi dedans (la commande donne ses coordonnées). `/summon mcextended:devoreur` donne un Dévoreur déjà réveillé.
+- `/elite calamar ile` : pose une **île ronde de test** (10 blocs de diamètre, dessous arrondi) sous tes pieds, avec le **Calamar géant de l'End** caché dessous ; tu es placé au centre, il se réveille aussitôt.
 - `/elite chevalier arc` : pose l'**arc entier** centré sur toi (posé sur le bloc où tu te tiens ; tu es ensuite placé devant l'entrée nord) avec le **Chevalier déchu** à genoux. `/elite chevalier arc_detruit` : un arc détruit avec son épée en rubis plantée. `/elite chevalier invoquer` : le chevalier seul, avec une arène de 23 × 19 blocs autour de lui (comme `/summon mcextended:chevalier_dechu`).
 
 ## Équilibrage

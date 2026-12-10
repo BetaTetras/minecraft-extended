@@ -6,6 +6,8 @@ import com.mcextended.event.EventManager;
 import com.mcextended.knight.ArcLayout;
 import com.mcextended.knight.FallenKnightEntity;
 import com.mcextended.knight.KnightContent;
+import com.mcextended.kraken.KrakenContent;
+import com.mcextended.kraken.KrakenEntity;
 import net.minecraft.world.level.block.Rotation;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -38,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
  *   <li>{@code /elite menace} : affiche la menace là où tu es et les chances de chaque rang ;</li>
  *   <li>{@code /elite devoreur nid} : génère un nid du Dévoreur sous tes pieds (triche requise) ;</li>
  *   <li>{@code /elite chevalier arc | arc_detruit | invoquer} : arc entier avec le Chevalier déchu, arc détruit
- *   avec son épée plantée, ou le chevalier seul (triche requise).</li>
+ *   avec son épée plantée, ou le chevalier seul (triche requise) ;</li>
+ *   <li>{@code /elite calamar ile} : île ronde de test avec le Calamar géant de l'End (triche requise).</li>
  * </ul>
  */
 public final class EliteCommands {
@@ -55,6 +58,7 @@ public final class EliteCommands {
 						.then(eventCommand())
 						.then(devourerCommand())
 						.then(knightCommand())
+						.then(krakenCommand())
 						.then(Commands.literal("menace").executes(EliteCommands::showThreat))));
 	}
 
@@ -138,6 +142,28 @@ public final class EliteCommands {
 					knight.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
 					level.addFreshEntity(knight);
 					source.sendSuccess(() -> Component.translatable("mcextended.command.knight.summoned"), true);
+					return 1;
+				}));
+	}
+
+	/**
+	 * {@code /elite calamar ile} : pose une île ronde de 10 blocs de diamètre sous le joueur, avec le Calamar géant
+	 * de l'End endormi dessous (il se réveille quand on approche du centre).
+	 */
+	private static LiteralArgumentBuilder<CommandSourceStack> krakenCommand() {
+		return Commands.literal("calamar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("ile").executes(ctx -> {
+					CommandSourceStack source = ctx.getSource();
+					ServerLevel level = source.getLevel();
+					BlockPos top = BlockPos.containing(source.getPosition()).below();
+					KrakenEntity kraken = KrakenContent.placeTestIsland(level, top);
+					if (kraken == null) {
+						return 0;
+					}
+					if (source.getEntity() != null) {
+						source.getEntity().teleportTo(top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5);
+					}
+					source.sendSuccess(() -> Component.translatable("mcextended.command.kraken.island", top.getX(), top.getY(), top.getZ()), true);
 					return 1;
 				}));
 	}
