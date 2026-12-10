@@ -1,7 +1,6 @@
 package com.mcextended.kraken;
 
 import com.mcextended.enchant.ModEnchantments;
-import com.mcextended.meteor.MeteorContent;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -32,8 +31,6 @@ public final class KrakenRewards {
 	}
 
 	private static final List<Loot> LOOT = List.of(
-			new Loot(MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE, 2, 2),
-			new Loot(MeteorContent.ASTERITE_FRAGMENT, 4, 8),
 			new Loot(Items.SHULKER_SHELL, 6, 10),
 			new Loot(Items.ENDER_PEARL, 8, 16),
 			new Loot(Items.DRAGON_BREATH, 3, 6));

@@ -780,6 +780,11 @@ l'île se referme ; une fois le calamar vaincu, les crevasses restent.
 Ses tentacules sont **immenses** : leur tronc descend environ 45 blocs sous l'île, on les voit sortir du vide.
 Le calamar n'est ni élite ni ennemi juré, même s'il te tue.
 
+### Sa mort
+
+Ses tentacules **se tordent de douleur** en hurlant et en rougissant pendant 2 secondes, puis **s'effondrent** et
+glissent dans le vide.
+
 ### Butin
 
 Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
@@ -789,7 +794,6 @@ Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
 - le trophée **Tentacule du Calamar** ;
 - **8 Essences du Vide** : objet exclusif, qu'on ne trouve que sur le calamar. Elles serviront à
   fabriquer la future pierre de passage (waystone) ; pas encore d'usage ;
-- **2 modèles d'amélioration en astérite**, **4 à 8 fragments d'astérite** ;
 - **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
 
 ### Nuage d'encre

@@ -445,7 +445,7 @@ public class KrakenEntity extends Monster {
 		if (first && level() instanceof ServerLevel level) {
 			bossEvent.removeAllPlayers();
 			for (KrakenTentacleEntity tentacle : tentacles) {
-				tentacle.retract();
+				tentacle.die();
 			}
 			pendingRise.clear();
 			KrakenWorldData.get(level.getServer()).setDefeated();
@@ -471,8 +471,11 @@ public class KrakenEntity extends Monster {
 	public void remove(RemovalReason reason) {
 		bossEvent.removeAllPlayers();
 		for (KrakenTentacleEntity tentacle : tentacles) {
-			tentacle.release();
-			tentacle.discard();
+			// Après sa mort, ses tentacules finissent seuls leur agonie.
+			if (tentacle.mode() != KrakenTentacleEntity.Mode.DYING) {
+				tentacle.release();
+				tentacle.discard();
+			}
 		}
 		tentacles.clear();
 		super.remove(reason);

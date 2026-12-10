@@ -59,7 +59,7 @@ public class KrakenTentacleEntity extends Entity {
 					.updateInterval(1)
 					.build(KEY));
 
-	public enum Mode { HIDDEN, RISE, IDLE, WINDUP, STRIKE, DOWN, HOLD, RETRACT }
+	public enum Mode { HIDDEN, RISE, IDLE, WINDUP, STRIKE, DOWN, HOLD, RETRACT, DYING }
 
 	public enum Attack { NONE, SLAM, SWEEP, GRAB }
 
@@ -70,6 +70,9 @@ public class KrakenTentacleEntity extends Entity {
 	public static final int RETRACT_TICKS = 18;
 	/** Agrippe : arrivé au bord, il replonge en entraînant le joueur dans le vide (même profondeur que le dessin). */
 	public static final int PLUNGE_TICKS = 30;
+	/** Mort du calamar : les tentacules se tordent de douleur (2,25 s), puis s'effondrent dans le vide. */
+	public static final int AGONY_TICKS = 45;
+	public static final int DYING_TICKS = 85;
 	public static final double PLUNGE_DEPTH = 18.0;
 	public static final int SLAM_WINDUP = 32;
 	public static final int SLAM_STRIKE = 6;
@@ -272,6 +275,39 @@ public class KrakenTentacleEntity extends Entity {
 		setMode(Mode.RETRACT, RETRACT_TICKS);
 	}
 
+	/** Le calamar est mort : un tentacule sorti se tord puis tombe dans le vide ; un tentacule caché disparaît. */
+	public void die() {
+		Mode mode = mode();
+		plunging = false;
+		release();
+		if (mode == Mode.HIDDEN || mode == Mode.RETRACT) {
+			discard();
+			return;
+		}
+		setMode(Mode.DYING, DYING_TICKS);
+	}
+
+	private void tickDying(ServerLevel level) {
+		modeTicks++;
+		Vec3 pivot = pivot();
+		place(pivot.add(0.0, -1.0, 0.0));
+		if (modeTicks < AGONY_TICKS) {
+			// Il hurle et se tord.
+			if (modeTicks % 9 == (getId() & 7)) {
+				level.playSound(null, pivot.x, pivot.y + 6.0, pivot.z, random.nextBoolean() ? SoundEvents.GHAST_HURT : SoundEvents.ELDER_GUARDIAN_HURT,
+						SoundSource.HOSTILE, 2.0F, 0.35F + random.nextFloat() * 0.2F);
+			}
+			if (modeTicks % 4 == 0) {
+				level.sendParticles(ParticleTypes.SQUID_INK, pivot.x, pivot.y + 3.0 + random.nextDouble() * 8.0, pivot.z, 6, 0.8, 1.0, 0.8, 0.05);
+			}
+		} else if (modeTicks == AGONY_TICKS) {
+			level.playSound(null, pivot.x, pivot.y + 4.0, pivot.z, SoundEvents.ELDER_GUARDIAN_DEATH, SoundSource.HOSTILE, 2.5F, 0.4F);
+		}
+		if (modeTicks >= DYING_TICKS) {
+			discard();
+		}
+	}
+
 	/** Agrippe : il replonge sans lâcher le joueur, qu'il emporte vers le vide. */
 	private void plunge() {
 		plunging = true;
@@ -334,7 +370,7 @@ public class KrakenTentacleEntity extends Entity {
 		if (level().isClientSide()) {
 			return;
 		}
-		if (parent == null || parent.isRemoved()) {
+		if (mode() != Mode.DYING && (parent == null || parent.isRemoved())) {
 			if (tickCount > 5) {
 				release();
 				discard();
@@ -342,6 +378,10 @@ public class KrakenTentacleEntity extends Entity {
 			return;
 		}
 		ServerLevel level = (ServerLevel) level();
+		if (mode() == Mode.DYING) {
+			tickDying(level);
+			return;
+		}
 		modeTicks++;
 		int duration = entityData.get(DATA_DURATION);
 		Vec3 pivot = pivot();
@@ -621,7 +661,7 @@ public class KrakenTentacleEntity extends Entity {
 	@Override
 	public boolean isPickable() {
 		Mode mode = mode();
-		return plunging || mode != Mode.HIDDEN && mode != Mode.RETRACT && mode != Mode.RISE;
+		return plunging || mode != Mode.HIDDEN && mode != Mode.RETRACT && mode != Mode.RISE && mode != Mode.DYING;
 	}
 
 	@Override

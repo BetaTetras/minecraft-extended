@@ -352,12 +352,23 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			check(book, "mort : le livre Nuage d'encre doit tomber");
 			check(count(items, KrakenContent.TROPHY_ITEM) == 1, "mort : le trophée doit tomber");
 			check(count(items, KrakenContent.VOID_ESSENCE) == KrakenRewards.VOID_ESSENCES, "mort : les essences du vide doivent tomber");
-			check(count(items, MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE) == 2, "mort : 2 modèles d'amélioration en astérite");
-			check(count(items, MeteorContent.ASTERITE_FRAGMENT) >= 4, "mort : des fragments d'astérite");
+			check(count(items, MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE) == 0 && count(items, MeteorContent.ASTERITE_FRAGMENT) == 0,
+					"mort : pas d'astérite");
 			check(count(items, Items.SHULKER_SHELL) >= 6 && count(items, Items.ENDER_PEARL) >= 8 && count(items, Items.DRAGON_BREATH) >= 3,
 					"mort : carapaces, perles et souffle du dragon");
 			LOGGER.info("[mcextended-test] Mort OK : {} points d'expérience", orbs);
+			List<KrakenTentacleEntity> dying = level(mc).getEntitiesOfClass(KrakenTentacleEntity.class, player(mc).getBoundingBox().inflate(40));
+			check(!dying.isEmpty() && dying.stream().allMatch(t -> t.mode() == KrakenTentacleEntity.Mode.DYING),
+					"agonie : les tentacules doivent se tordre, trouvé " + dying.stream().map(KrakenTentacleEntity::mode).toList());
 		});
+		context.waitTicks(30);
+		context.takeScreenshot("mcextended_calamar_agonie");
+		server.runOnServer(mc -> check(!level(mc).getEntitiesOfClass(KrakenTentacleEntity.class, player(mc).getBoundingBox().inflate(40)).isEmpty(),
+				"agonie : les tentacules doivent survivre au calamar le temps de tomber"));
+		context.waitTicks(KrakenTentacleEntity.DYING_TICKS);
+		server.runOnServer(mc -> check(level(mc).getEntitiesOfClass(KrakenTentacleEntity.class, player(mc).getBoundingBox().inflate(40)).isEmpty(),
+				"agonie : les tentacules doivent finir dans le vide"));
+		LOGGER.info("[mcextended-test] Agonie OK : tentacules tordus puis tombés dans le vide");
 	}
 
 	/** Nuage d'encre : sous 4 cœurs, les monstres proches sont aveuglés et perdent le joueur de vue ; recharge de 2 min. */

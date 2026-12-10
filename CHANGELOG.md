@@ -2,6 +2,10 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.40.0 — L'agonie du Calamar géant
+- À sa mort, ses tentacules se tordent en hurlant, puis s'effondrent dans le vide.
+- Il ne lâche plus d'astérite (ni fragments, ni modèles d'amélioration).
+
 ## 0.39.0 — Retours sur le Calamar géant
 - **Agrippe** : arrivé au bord, le tentacule replonge en t'emportant dans le vide (3 coups te libèrent toujours).
 - **Phase 2** : l'île se fissure, 4 crevasses s'ouvrent jusqu'au vide (l'île se referme s'il se rendort).

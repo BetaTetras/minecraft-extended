@@ -73,6 +73,7 @@ public class KrakenTentacleRenderer extends EntityRenderer<KrakenTentacleEntity,
 		Attack attack = entity.attack();
 		switch (entity.mode()) {
 			case HIDDEN -> state.sink = SINK_DEPTH + 4.0F;
+			case DYING -> dying(state, t, p * KrakenTentacleEntity.DYING_TICKS);
 			case RISE -> state.sink = (1.0F - e) * SINK_DEPTH;
 			case IDLE -> {
 			}
@@ -158,6 +159,27 @@ public class KrakenTentacleRenderer extends EntityRenderer<KrakenTentacleEntity,
 				state.sink = e * e * SINK_DEPTH;
 			}
 		}
+	}
+
+	/**
+	 * Mort du calamar : il se tord dans tous les sens en tremblant et en rougissant, puis s'effondre vers l'extérieur et
+	 * glisse dans le vide.
+	 */
+	private void dying(KrakenTentacleRenderState state, float t, float ticks) {
+		float agony = Mth.clamp(ticks / KrakenTentacleEntity.AGONY_TICKS, 0.0F, 1.0F);
+		float fall = Mth.clamp((ticks - KrakenTentacleEntity.AGONY_TICKS) / (KrakenTentacleEntity.DYING_TICKS - KrakenTentacleEntity.AGONY_TICKS), 0.0F, 1.0F);
+		float fe = fall * fall * (3.0F - 2.0F * fall);
+		// Des convulsions qui faiblissent, et un tremblement rapide par-dessus.
+		float pain = (1.0F - fe) * (0.5F + 0.5F * (1.0F - agony));
+		for (int i = 0; i < state.bend.length; i++) {
+			float twist = 0.35F * Mth.sin(t * 0.7F + i * 1.3F) + 0.06F * Mth.sin(t * 4.1F + i * 2.0F);
+			float collapsed = i == 0 ? -1.25F : -0.12F;
+			state.bend[i] = Mth.lerp(fe, twist * pain, collapsed);
+		}
+		state.yaw += Mth.sin(t * 2.3F) * 8.0F * pain;
+		state.trunkWave = Mth.sin(t * 1.5F) * 3.0F * pain;
+		state.hurt = fall <= 0.0F && Mth.sin(t * 1.1F) > 0.2F;
+		state.sink = fe * fe * (SINK_DEPTH + 8.0F);
 	}
 
 	/** Au repos : il ondule doucement, légèrement penché vers l'île. */
