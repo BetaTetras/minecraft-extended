@@ -381,5 +381,5 @@
 	"entity.mcextended.calamar_geant": "Giant End Squid",
 	"entity.mcextended.tentacule_calamar": "Giant End Squid Tentacle",
 	"mcextended.boss.calamar_geant": "The Giant End Squid",
-	"mcextended.command.kraken.island": "Giant End Squid island placed (top at %s, %s, %s): walk to the center to wake it"
+	"mcextended.command.kraken.island": "Giant End Squid island placed (floor at %s, %s, %s)"
 }

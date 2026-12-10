@@ -26,12 +26,12 @@ import net.minecraft.world.phys.Vec3;
 public class KrakenTentacleRenderer extends EntityRenderer<KrakenTentacleEntity, KrakenTentacleRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(MinecraftExtended.id("tentacule_calamar"), "main");
 	private static final Identifier TEXTURE = MinecraftExtended.id("textures/entity/tentacule_calamar.png");
-	/** 1 segment = 1,1 bloc. */
-	private static final float SCALE = 1.1F;
+	/** 1 segment = 1,3 bloc (13 blocs de long en tout). */
+	private static final float SCALE = 1.3F;
 	private static final float SEGMENT = SCALE;
 	/** Couché sur l'île (un peu moins de 90° pour ne pas s'enfoncer dans le sol). */
 	private static final float FLAT = Mth.HALF_PI - 0.06F;
-	private static final float SINK_DEPTH = 14.0F;
+	private static final float SINK_DEPTH = 18.0F;
 
 	private final KrakenTentacleModel model;
 
@@ -48,7 +48,7 @@ public class KrakenTentacleRenderer extends EntityRenderer<KrakenTentacleEntity,
 	@Override
 	protected AABB getBoundingBoxForCulling(KrakenTentacleEntity entity) {
 		Vec3 pivot = entity.pivot();
-		return new AABB(pivot, pivot).inflate(12.0, 14.0, 12.0);
+		return new AABB(pivot, pivot).inflate(15.0, 18.0, 15.0);
 	}
 
 	@Override

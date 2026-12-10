@@ -2,6 +2,11 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.35.0 — L'île du Calamar géant
+- **L'île du calamar**, dessinée par l'auteur, apparaît maintenant dans les **îles extérieures de l'End**, flottant au-dessus du vide : une plateforme ronde de 21 blocs sur des piliers. **Un seul calamar par monde**, sous la première île découverte (les autres restent vides).
+- Le combat s'adapte à l'île : tentacules plus grands (13 blocs), réveil quand on pose le pied sur la plateforme. L'Agrippe **traîne** vraiment le joueur ; un pilier sur le chemin le fait lâcher.
+- `/elite calamar ile` pose maintenant cette île.
+
 ## 0.34.0 — Le Calamar géant de l'End (premier aperçu)
 - **Nouveau boss : le Calamar géant de l'End**. On ne voit jamais son corps : il se cache dans le vide sous une petite île ronde et **seuls ses tentacules** en sortent. 500 PV, barre de boss violette ; on le blesse en frappant ses tentacules.
 - 3 attaques annoncées par un geste : **Fouet** (le tentacule se cambre, brille, puis s'écrase en ligne droite), **Balayage** (à ras de l'île : il faut sauter), **Agrippe** (il t'attrape et te tire vers le vide : 3 coups sur le tentacule pour te libérer).

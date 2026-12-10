@@ -1,6 +1,9 @@
 package com.mcextended.test;
 
+import com.mcextended.kraken.KrakenContent;
 import com.mcextended.kraken.KrakenEntity;
+import com.mcextended.kraken.KrakenIslandPiece;
+import com.mcextended.kraken.KrakenWorldData;
 import com.mcextended.kraken.KrakenTentacleEntity;
 import java.util.Comparator;
 import java.util.List;
@@ -9,12 +12,19 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,10 +63,11 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			testSleep(context, server);
 			testDeath(context, server);
 		}
+		testStructure(context);
 		LOGGER.info("[mcextended-test] TOUT LE CALAMAR EST PASSÉ");
 	}
 
-	/** /elite calamar ile : île ronde de 10 blocs, calamar de 500 PV caché dessous, réveillé par le joueur au centre. */
+	/** /elite calamar ile : l'île de l'auteur, calamar de 500 PV caché dessous, réveillé par le joueur sur la plateforme. */
 	private void testIsland(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("execute as @a at @s run elite calamar ile");
 		context.waitTicks(5);
@@ -69,19 +80,11 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			kraken.set(k);
 			check(k.getMaxHealth() == 500.0F, "île : 500 PV attendus, trouvé " + k.getMaxHealth());
 			check(k.getY() < player.getY() - 8.0, "île : le calamar doit être caché sous l'île");
-			var top = k.home();
-			int blocks = 0;
-			for (int dx = -6; dx <= 6; dx++) {
-				for (int dz = -6; dz <= 6; dz++) {
-					if (level.getBlockState(top.offset(dx, 0, dz)).is(Blocks.END_STONE) || level.getBlockState(top.offset(dx, 0, dz)).is(Blocks.END_STONE_BRICKS)) {
-						blocks++;
-					}
-				}
-			}
-			// Un disque de rayon 5 : environ π × 5² ≈ 78 blocs.
-			check(blocks >= 70 && blocks <= 90, "île : disque de 10 blocs de diamètre attendu, " + blocks + " blocs");
-			check(level.getBlockState(top.offset(6, 0, 0)).isAir(), "île : rien au-delà du rayon 5");
-			LOGGER.info("[mcextended-test] Île OK : {} blocs sur le dessus, calamar caché {} blocs sous l'île", blocks, Math.round(player.getY() - k.getY()));
+			var floor = k.home();
+			check(k.radius() == 10.0, "île : plateforme de rayon 10 attendue, trouvé " + k.radius());
+			check(!level.getBlockState(floor).isAir() && !level.getBlockState(floor.offset(9, 0, 0)).isAir(), "île : le sol de la plateforme doit être posé");
+			check(Math.abs(player.getY() - (floor.getY() + 1)) < 0.6, "île : le joueur doit être debout sur la plateforme, y " + player.getY());
+			LOGGER.info("[mcextended-test] Île OK : île de l'auteur posée, sol en {}, calamar caché {} blocs dessous", floor.toShortString(), Math.round(player.getY() - k.getY()));
 		});
 		context.waitTicks(5);
 		server.runOnServer(mc -> check(kraken.get().isAwake(), "réveil : le joueur au centre doit le réveiller"));
@@ -98,7 +101,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			check(tentacles.size() == 4, "tentacules : 4 attendus, trouvé " + tentacles.size());
 			for (KrakenTentacleEntity t : tentacles) {
 				double r = horizontal(t.pivot(), k.center());
-				check(Math.abs(r - KrakenEntity.PIVOT_RADIUS) < 0.1, "tentacules : ils doivent sortir au bord de l'île, rayon " + r);
+				check(Math.abs(r - k.pivotRadius()) < 0.1, "tentacules : ils doivent sortir au bord de l'île, rayon " + r);
 			}
 			KrakenTentacleEntity t = tentacles.stream().filter(KrakenTentacleEntity::isPickable).findFirst().orElse(null);
 			check(t != null, "tentacules : au moins un doit être sorti");
@@ -139,7 +142,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		AtomicReference<Float> health = new AtomicReference<>();
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			Vec3 c = kraken.get().center();
+			Vec3 c = spot();
 			player.teleportTo(c.x + 1.5, c.y, c.z);
 			player.setHealth(player.getMaxHealth());
 			health.set(player.getHealth());
@@ -160,7 +163,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		AtomicReference<Float> health = new AtomicReference<>();
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			Vec3 c = kraken.get().center();
+			Vec3 c = spot();
 			player.teleportTo(c.x, c.y, c.z);
 			player.setHealth(player.getMaxHealth());
 			health.set(player.getHealth());
@@ -181,7 +184,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		AtomicReference<Double> startDist = new AtomicReference<>();
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			Vec3 c = kraken.get().center();
+			Vec3 c = spot();
 			player.teleportTo(c.x, c.y, c.z);
 			player.setHealth(player.getMaxHealth());
 			KrakenTentacleEntity t = nearestIdleOrAny(player);
@@ -241,7 +244,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 	private void testDeath(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("gamemode survival @a");
 		server.runOnServer(mc -> {
-			Vec3 c = kraken.get().center();
+			Vec3 c = spot();
 			player(mc).teleportTo(c.x, c.y, c.z);
 			player(mc).setHealth(player(mc).getMaxHealth());
 		});
@@ -257,10 +260,52 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		server.runOnServer(mc -> {
-			int orbs = level(mc).getEntitiesOfClass(ExperienceOrb.class, player(mc).getBoundingBox().inflate(10)).stream().mapToInt(ExperienceOrb::getValue).sum();
+			// Une partie des orbes est déjà ramassée par le joueur, au centre de l'île.
+			int orbs = level(mc).getEntitiesOfClass(ExperienceOrb.class, player(mc).getBoundingBox().inflate(10)).stream().mapToInt(ExperienceOrb::getValue).sum()
+					+ player(mc).totalExperience;
 			check(orbs >= 500, "mort : beaucoup d'expérience attendue, trouvé " + orbs);
 			LOGGER.info("[mcextended-test] Mort OK : {} points d'expérience", orbs);
 		});
+	}
+
+	/** Dans un vrai monde : l'île est générée dans l'End extérieur, et la première approchée reçoit le calamar. */
+	private void testStructure(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("4242")).create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("gamemode creative @a");
+			AtomicReference<BlockPos> floor = new AtomicReference<>();
+			server.runOnServer(mc -> {
+				ServerLevel end = mc.getLevel(Level.END);
+				Holder<Structure> structure = end.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(KrakenContent.ISLAND);
+				BlockPos from = new BlockPos(1500, 64, 0);
+				var result = end.getChunkSource().getGenerator().findNearestMapStructure(end, HolderSet.direct(structure), from, 100, false);
+				check(result != null, "structure : /locate doit trouver une île du calamar dans l'End");
+				LOGGER.info("[mcextended-test] /locate : île trouvée en {} (à {} blocs du point de départ)", result.getFirst().toShortString(),
+						(int) Math.sqrt(result.getFirst().distSqr(from.atY(0))));
+				StructureStart start = end.getChunk(result.getFirst()).getStartForStructure(structure.value());
+				check(start != null && start.isValid() && start.getPieces().getFirst() instanceof KrakenIslandPiece, "structure : l'île doit exister au point donné");
+				BlockPos f = ((KrakenIslandPiece) start.getPieces().getFirst()).floorCenter();
+				floor.set(f);
+				player(mc).teleportTo(end, f.getX() + 0.5, f.getY() + 12, f.getZ() + 0.5, java.util.Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(20);
+			world.getClientWorld().waitForChunksRender();
+			for (int i = 0; i < 300 && !server.computeOnServer(mc -> !mc.getLevel(Level.END)
+					.getEntitiesOfClass(KrakenEntity.class, new AABB(floor.get()).inflate(30)).isEmpty()); i++) {
+				context.waitTick();
+			}
+			server.runOnServer(mc -> {
+				ServerLevel end = mc.getLevel(Level.END);
+				BlockPos f = floor.get();
+				check(!end.getBlockState(f).isAir(), "structure : le sol de la plateforme doit être là, " + end.getBlockState(f));
+				List<KrakenEntity> found = end.getEntitiesOfClass(KrakenEntity.class, new AABB(f).inflate(30));
+				check(found.size() == 1, "structure : un calamar attendu sous la première île approchée, trouvé " + found.size());
+				check(found.getFirst().home().equals(f), "structure : le calamar doit garder le centre de la plateforme");
+				check(KrakenWorldData.get(mc).placed(), "structure : le monde doit retenir que le calamar est placé");
+				LOGGER.info("[mcextended-test] Structure OK : île générée, sol en {}, calamar placé dessous", f.toShortString());
+			});
+		}
 	}
 
 	private KrakenTentacleEntity nearestIdle(ServerPlayer player) {
@@ -273,6 +318,11 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		return all.stream().filter(t -> t.mode() == KrakenTentacleEntity.Mode.IDLE)
 				.min(Comparator.comparingDouble(t -> horizontal(t.pivot(), player.position())))
 				.orElseGet(() -> all.stream().filter(KrakenTentacleEntity::isPickable).findFirst().orElseThrow());
+	}
+
+	/** Un endroit libre sur la plateforme, à côté du pilier central. */
+	private Vec3 spot() {
+		return kraken.get().center().add(2.5, 0.0, 0.0);
 	}
 
 	private static double horizontal(Vec3 a, Vec3 b) {

@@ -63,19 +63,19 @@ public class KrakenEntity extends Monster {
 
 	// --- Réglages (20 ticks = 1 seconde) ---
 	public static final float MAX_HEALTH = 500.0F;
-	/** L'île fait 10 blocs de diamètre. */
-	public static final double PLATFORM_RADIUS = 5.0;
-	/** Les tentacules sortent du vide juste au bord de l'île. */
-	public static final double PIVOT_RADIUS = 6.2;
+	/** Rayon de la plateforme par défaut (île de l'auteur : 21 blocs de diamètre). */
+	public static final double DEFAULT_RADIUS = 10.0;
+	/** Les tentacules sortent du vide un peu au-delà du bord (l'île est plus large sous la plateforme). */
+	public static final double PIVOT_MARGIN = 2.3;
 	/** Le calamar se cache à cette profondeur sous l'île. */
 	public static final double DEPTH = 12.0;
 	public static final int TENTACLES = 4;
 	public static final int TENTACLES_PHASE_2 = 6;
 	public static final float PHASE_2 = 0.5F;
-	/** Il se réveille quand un joueur s'approche à moins de 4 blocs du centre de l'île. */
-	private static final double WAKE_RADIUS = 4.0;
-	/** Au-delà, un joueur n'est plus dans le combat. */
-	private static final double ARENA_RADIUS = 14.0;
+	/** Il se réveille quand un joueur pose le pied sur la plateforme (à 1 bloc du bord ou plus près du centre). */
+	private static final double WAKE_MARGIN = 1.0;
+	/** Au-delà du bord (plus cette marge), un joueur n'est plus dans le combat. */
+	private static final double ARENA_MARGIN = 9.0;
 	private static final int ATTACK_COOLDOWN = 45;
 	private static final int ATTACK_COOLDOWN_2 = 32;
 	/** Phase 2 : les élans sont 30 % plus courts. */
@@ -86,6 +86,7 @@ public class KrakenEntity extends Monster {
 
 	private final ServerBossEvent bossEvent = new ServerBossEvent(bossName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
 	private @Nullable BlockPos home;
+	private double radius = DEFAULT_RADIUS;
 	private final List<KrakenTentacleEntity> tentacles = new ArrayList<>();
 	private int cooldown;
 	private int emptyTicks;
@@ -128,8 +129,9 @@ public class KrakenEntity extends Monster {
 		return entityData.get(DATA_AWAKE);
 	}
 
-	/** Le bloc du dessus de l'île, au centre. */
-	public void setHome(BlockPos top) {
+	/** Le bloc du sol de la plateforme, au centre, et le rayon de la plateforme. */
+	public void setHome(BlockPos top, double radius) {
+		this.radius = radius;
 		this.home = top.immutable();
 		Vec3 hidden = hiddenPos();
 		snapTo(hidden.x, hidden.y, hidden.z, 0.0F, 0.0F);
@@ -137,6 +139,16 @@ public class KrakenEntity extends Monster {
 
 	public @Nullable BlockPos home() {
 		return home;
+	}
+
+	/** Rayon de la plateforme. */
+	public double radius() {
+		return radius;
+	}
+
+	/** Distance du centre à laquelle les tentacules sortent du vide. */
+	public double pivotRadius() {
+		return radius + PIVOT_MARGIN;
 	}
 
 	/** Le centre de l'île, à la hauteur des pieds d'un joueur qui s'y tient. */
@@ -165,7 +177,7 @@ public class KrakenEntity extends Monster {
 		}
 		if (home == null) {
 			// Invoqué sans île (commande) : l'île est le bloc juste au-dessus de sa cachette.
-			setHome(BlockPos.containing(position().add(0.0, DEPTH - 1.0, 0.0)));
+			setHome(BlockPos.containing(position().add(0.0, DEPTH - 1.0, 0.0)), radius);
 		}
 		Vec3 hidden = hiddenPos();
 		if (position().distanceToSqr(hidden) > 0.01) {
@@ -181,7 +193,7 @@ public class KrakenEntity extends Monster {
 				level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y - 3.0, c.z, 8, 4.0, 1.5, 4.0, 0.02);
 			}
 			for (Player player : fighters()) {
-				if (horizontal(player.position(), center()) < WAKE_RADIUS && Math.abs(player.getY() - surfaceY()) < 3.0) {
+				if (horizontal(player.position(), center()) < radius - WAKE_MARGIN && Math.abs(player.getY() - surfaceY()) < 3.0) {
 					wake(level);
 					break;
 				}
@@ -222,7 +234,7 @@ public class KrakenEntity extends Monster {
 	private void addTentacle(ServerLevel level, float angle, int delay) {
 		Vec3 c = center();
 		Vec3 out = KrakenTentacleEntity.direction(angle);
-		Vec3 pivot = new Vec3(c.x + out.x * PIVOT_RADIUS, c.y + 0.2, c.z + out.z * PIVOT_RADIUS);
+		Vec3 pivot = new Vec3(c.x + out.x * pivotRadius(), c.y + 0.2, c.z + out.z * pivotRadius());
 		// Le tentacule regarde vers le centre : la direction opposée à « out ».
 		KrakenTentacleEntity tentacle = new KrakenTentacleEntity(this, pivot, angle + 180.0F);
 		level.addFreshEntity(tentacle);
@@ -349,7 +361,7 @@ public class KrakenEntity extends Monster {
 		List<Player> list = new ArrayList<>();
 		Vec3 c = center();
 		for (Player player : level().players()) {
-			if (player.isAlive() && !player.isSpectator() && horizontal(player.position(), c) < ARENA_RADIUS
+			if (player.isAlive() && !player.isSpectator() && horizontal(player.position(), c) < radius + ARENA_MARGIN
 					&& player.getY() > c.y - DEPTH && player.getY() < c.y + 16.0) {
 				list.add(player);
 			}
@@ -424,6 +436,7 @@ public class KrakenEntity extends Monster {
 				tentacle.retract();
 			}
 			pendingRise.clear();
+			KrakenWorldData.get(level.getServer()).setDefeated();
 			Vec3 c = center();
 			ExperienceOrb.award(level, c.add(0.0, 0.5, 0.0), XP);
 			level.playSound(null, c.x, c.y, c.z, SoundEvents.ELDER_GUARDIAN_DEATH, SoundSource.HOSTILE, 3.0F, 0.5F);
@@ -455,12 +468,14 @@ public class KrakenEntity extends Monster {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.storeNullable("Home", BlockPos.CODEC, home);
+		output.putDouble("Radius", radius);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		home = input.read("Home", BlockPos.CODEC).orElse(null);
+		radius = input.getDoubleOr("Radius", DEFAULT_RADIUS);
 		// Rechargé : il dort de nouveau, avec toute sa vie.
 		entityData.set(DATA_AWAKE, false);
 		setHealth(getMaxHealth());

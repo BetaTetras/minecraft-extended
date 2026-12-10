@@ -1,28 +1,56 @@
 package com.mcextended.kraken;
 
+import com.mcextended.MinecraftExtended;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Le Calamar géant de l'End : enregistrement, règle de l'arène (pas de blocs posés pendant le combat) et
- * île de test ronde.
+ * Le Calamar géant de l'End : enregistrement, île dans l'End (un seul calamar par monde, dans la première île
+ * découverte), règle de l'arène (pas de blocs posés pendant le combat).
  */
 public final class KrakenContent {
+	public static final StructurePieceType ISLAND_PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE,
+			MinecraftExtended.id("ile_calamar"), (StructurePieceType.StructureTemplateType) KrakenIslandPiece::new);
+	public static final StructureType<KrakenIslandStructure> ISLAND_STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			MinecraftExtended.id("ile_calamar"), () -> KrakenIslandStructure.CODEC);
+	public static final ResourceKey<Structure> ISLAND = ResourceKey.create(Registries.STRUCTURE, MinecraftExtended.id("ile_calamar"));
+	/** Toutes les 2 s, on regarde si un joueur approche d'une île pas encore visitée. */
+	private static final int SCAN_TICKS = 40;
+
 	private KrakenContent() {
 	}
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(KrakenEntity.TYPE, KrakenEntity.createAttributes());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % SCAN_TICKS == 0) {
+				scanIslands(server);
+			}
+		});
 		// Ni pont ni pilier pendant le combat : on reste sur l'île.
 		UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
 			if (world instanceof ServerLevel level && player.getItemInHand(hand).getItem() instanceof BlockItem && fighting(level, player) != null) {
@@ -34,7 +62,7 @@ public final class KrakenContent {
 
 	/** Le calamar réveillé contre lequel ce joueur se bat en ce moment, s'il y en a un. */
 	public static @Nullable KrakenEntity fighting(ServerLevel level, Player player) {
-		for (KrakenEntity kraken : level.getEntitiesOfClass(KrakenEntity.class, player.getBoundingBox().inflate(32.0))) {
+		for (KrakenEntity kraken : level.getEntitiesOfClass(KrakenEntity.class, player.getBoundingBox().inflate(40.0))) {
 			if (kraken.isAwake() && kraken.fighters().contains(player)) {
 				return kraken;
 			}
@@ -42,39 +70,73 @@ public final class KrakenContent {
 		return null;
 	}
 
-	/**
-	 * Pose une île de test ronde (10 blocs de diamètre, dessous arrondi) dont le dessus est le bloc {@code top},
-	 * avec le calamar endormi dessous. Le vide autour est dégagé.
-	 */
-	public static @Nullable KrakenEntity placeTestIsland(ServerLevel level, BlockPos top) {
-		int radius = (int) KrakenEntity.PLATFORM_RADIUS;
-		BlockState air = Blocks.AIR.defaultBlockState();
-		BlockState endStone = Blocks.END_STONE.defaultBlockState();
-		BlockState bricks = Blocks.END_STONE_BRICKS.defaultBlockState();
-		double r = radius - 0.01;
-		for (int dx = -radius - 3; dx <= radius + 3; dx++) {
-			for (int dz = -radius - 3; dz <= radius + 3; dz++) {
-				double d = Math.sqrt((dx + 0.5) * (dx + 0.5) + (dz + 0.5) * (dz + 0.5));
-				for (int dy = -radius; dy <= 12; dy++) {
-					BlockPos pos = top.offset(dx, dy, dz);
-					BlockState state = air;
-					if (dy <= 0 && d <= r) {
-						// Le dessous en demi-sphère.
-						double depth = Math.sqrt(Math.max(0.0, r * r - d * d));
-						if (-dy <= depth) {
-							state = dy == 0 ? (d < 2.0 ? bricks : endStone) : endStone;
+	// ------------------------------------------------------------------
+	// Découverte des îles
+	// ------------------------------------------------------------------
+
+	private static void scanIslands(MinecraftServer server) {
+		ServerLevel level = server.getLevel(Level.END);
+		if (level == null || level.players().isEmpty()) {
+			return;
+		}
+		Structure island = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(ISLAND);
+		if (island == null) {
+			return;
+		}
+		for (ServerPlayer player : level.players()) {
+			ChunkPos chunk = player.chunkPosition();
+			for (int dx = -2; dx <= 2; dx++) {
+				for (int dz = -2; dz <= 2; dz++) {
+					if (!level.hasChunk(chunk.x + dx, chunk.z + dz)) {
+						continue;
+					}
+					SectionPos section = SectionPos.of(new ChunkPos(chunk.x + dx, chunk.z + dz), level.getMinSectionY());
+					for (StructureStart start : level.structureManager().startsForStructure(section, island)) {
+						for (StructurePiece piece : start.getPieces()) {
+							if (piece instanceof KrakenIslandPiece islandPiece) {
+								discover(level, islandPiece.floorCenter());
+							}
 						}
 					}
-					level.setBlock(pos, state, Block.UPDATE_CLIENTS);
 				}
 			}
 		}
-		KrakenEntity kraken = KrakenEntity.TYPE.create(level, EntitySpawnReason.COMMAND);
+	}
+
+	/** Une île approchée pour la première fois : seule la toute première du monde reçoit le calamar. */
+	public static void discover(ServerLevel level, BlockPos floor) {
+		if (!level.isLoaded(floor)) {
+			return;
+		}
+		KrakenWorldData data = KrakenWorldData.get(level.getServer());
+		if (!data.claim(floor)) {
+			return;
+		}
+		if (!data.placed()) {
+			data.setPlaced();
+			spawnKraken(level, floor);
+		}
+	}
+
+	public static @Nullable KrakenEntity spawnKraken(ServerLevel level, BlockPos floor) {
+		KrakenEntity kraken = KrakenEntity.TYPE.create(level, EntitySpawnReason.STRUCTURE);
 		if (kraken == null) {
 			return null;
 		}
-		kraken.setHome(top);
+		kraken.setHome(floor, KrakenIslandPiece.RADIUS);
 		level.addFreshEntity(kraken);
 		return kraken;
+	}
+
+	/**
+	 * Pose l'île de l'auteur pour que le joueur se tienne au centre de la plateforme, avec le calamar dessous.
+	 * Pour les commandes et les tests (ne compte pas dans « un seul par monde »).
+	 */
+	public static @Nullable KrakenEntity placeIsland(ServerLevel level, BlockPos feet) {
+		BlockPos floor = feet.below();
+		BlockPos origin = floor.subtract(KrakenIslandPiece.FLOOR_CENTER);
+		StructureTemplate template = level.getStructureManager().getOrCreate(KrakenIslandPiece.TEMPLATE);
+		template.placeInWorld(level, origin, origin, KrakenIslandPiece.settings(), level.getRandom(), Block.UPDATE_CLIENTS);
+		return spawnKraken(level, floor);
 	}
 }

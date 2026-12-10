@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -63,8 +64,8 @@ public class KrakenTentacleEntity extends Entity {
 	public enum Attack { NONE, SLAM, SWEEP, GRAB }
 
 	// --- Réglages (20 ticks = 1 seconde) ---
-	/** Longueur du tentacule (10 segments de 1,1 bloc). */
-	public static final double LENGTH = 11.0;
+	/** Longueur du tentacule (10 segments de 1,3 bloc). */
+	public static final double LENGTH = 13.0;
 	public static final int RISE_TICKS = 25;
 	public static final int RETRACT_TICKS = 18;
 	public static final int SLAM_WINDUP = 32;
@@ -511,13 +512,18 @@ public class KrakenTentacleEntity extends Entity {
 		Vec3 toPivot = new Vec3(pivot.x - player.getX(), 0.0, pivot.z - player.getZ());
 		double dist = toPivot.length();
 		// Passé le bord de l'île : il le lâche au-dessus du vide.
-		if (horizontalDistance(player.position(), parent.center()) > KrakenEntity.PLATFORM_RADIUS + 0.6 || dist < 0.6) {
+		if (horizontalDistance(player.position(), parent.center()) > parent.radius() + 0.6 || dist < 0.6) {
 			retract();
 			return;
 		}
+		// Il traîne le joueur (déplacement imposé : marcher ne sert à rien). Un pilier sur le chemin le fait lâcher.
 		Vec3 pull = toPivot.scale(PULL_SPEED / dist);
-		player.setDeltaMovement(pull.x, Math.min(player.getDeltaMovement().y, 0.0), pull.z);
-		player.hurtMarked = true;
+		if (!level.noCollision(player, player.getBoundingBox().move(pull.x, 0.0, pull.z))) {
+			retract();
+			return;
+		}
+		player.teleportTo(level, player.getX() + pull.x, player.getY(), player.getZ() + pull.z,
+				Set.of(Relative.X_ROT, Relative.Y_ROT, Relative.DELTA_X, Relative.DELTA_Y, Relative.DELTA_Z), 0.0F, 0.0F, false);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 5, false, false));
 		setTarget(player.position());
 		entityData.set(DATA_AIM, Mth.wrapDegrees(yawTo(pivot, player.position()) - inwardYaw()));

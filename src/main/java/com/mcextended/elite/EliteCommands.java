@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
  *   <li>{@code /elite devoreur nid} : génère un nid du Dévoreur sous tes pieds (triche requise) ;</li>
  *   <li>{@code /elite chevalier arc | arc_detruit | invoquer} : arc entier avec le Chevalier déchu, arc détruit
  *   avec son épée plantée, ou le chevalier seul (triche requise) ;</li>
- *   <li>{@code /elite calamar ile} : île ronde de test avec le Calamar géant de l'End (triche requise).</li>
+ *   <li>{@code /elite calamar ile} : île du Calamar géant de l'End (triche requise).</li>
  * </ul>
  */
 public final class EliteCommands {
@@ -147,21 +147,23 @@ public final class EliteCommands {
 	}
 
 	/**
-	 * {@code /elite calamar ile} : pose une île ronde de 10 blocs de diamètre sous le joueur, avec le Calamar géant
-	 * de l'End endormi dessous (il se réveille quand on approche du centre).
+	 * {@code /elite calamar ile} : pose l'île du calamar (plateforme ronde de 21 blocs) sous le joueur, avec le Calamar géant
+	 * de l'End caché dessous (il se réveille quand on monte sur la plateforme).
 	 */
 	private static LiteralArgumentBuilder<CommandSourceStack> krakenCommand() {
 		return Commands.literal("calamar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("ile").executes(ctx -> {
 					CommandSourceStack source = ctx.getSource();
 					ServerLevel level = source.getLevel();
-					BlockPos top = BlockPos.containing(source.getPosition()).below();
-					KrakenEntity kraken = KrakenContent.placeTestIsland(level, top);
+					BlockPos feet = BlockPos.containing(source.getPosition());
+					BlockPos top = feet.below();
+					KrakenEntity kraken = KrakenContent.placeIsland(level, feet);
 					if (kraken == null) {
 						return 0;
 					}
 					if (source.getEntity() != null) {
-						source.getEntity().teleportTo(top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5);
+						// À côté du pilier qui se dresse au centre de la plateforme.
+						source.getEntity().teleportTo(top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 3.5);
 					}
 					source.sendSuccess(() -> Component.translatable("mcextended.command.kraken.island", top.getX(), top.getY(), top.getZ()), true);
 					return 1;
