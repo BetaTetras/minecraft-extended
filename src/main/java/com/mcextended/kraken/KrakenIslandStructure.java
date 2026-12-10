@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 /**
  * La structure « île du Calamar géant » ({@code mcextended:ile_calamar}) : dans les îles extérieures de l'End,
  * au-dessus du vide (jamais collée à une autre île). Rare : voir {@code structure_set/ile_calamar.json}.
- * Seule la première île découverte dans le monde abrite le calamar.
+ * Chaque île abrite son propre calamar.
  */
 public class KrakenIslandStructure extends Structure {
 	public static final MapCodec<KrakenIslandStructure> CODEC = simpleCodec(KrakenIslandStructure::new);

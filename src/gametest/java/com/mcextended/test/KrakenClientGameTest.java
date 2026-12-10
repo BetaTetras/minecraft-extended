@@ -401,7 +401,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 				BlockPos f = floor.get();
 				check(!end.getBlockState(f).isAir(), "structure : le sol de la plateforme doit être là, " + end.getBlockState(f));
 				List<KrakenEntity> found = end.getEntitiesOfClass(KrakenEntity.class, new AABB(f).inflate(30));
-				check(found.size() == 1, "structure : un calamar attendu sous la première île approchée, trouvé " + found.size());
+				check(found.size() == 1, "structure : un calamar attendu sous l'île approchée, trouvé " + found.size());
 				check(found.getFirst().home().equals(f), "structure : le calamar doit garder le centre de la plateforme");
 				check(KrakenWorldData.get(mc).placed(), "structure : le monde doit retenir que le calamar est placé");
 				LOGGER.info("[mcextended-test] Structure OK : île générée, sol en {}, calamar placé dessous", f.toShortString());

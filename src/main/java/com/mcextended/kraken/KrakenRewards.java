@@ -25,7 +25,6 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KrakenRewards {
 	public static final int XP = 2000;
-	/** Un seul calamar par monde : ces essences sont les seules du monde. */
 	public static final int VOID_ESSENCES = 8;
 
 	/** Objet, quantité minimum, quantité maximum. */

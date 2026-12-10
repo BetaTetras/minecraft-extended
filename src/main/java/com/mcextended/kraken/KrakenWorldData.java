@@ -13,7 +13,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * Ce que le monde retient des îles du Calamar géant : le calamar a-t-il déjà été placé (un seul par monde),
+ * Ce que le monde retient des îles du Calamar géant : un calamar a-t-il déjà été placé,
  * et quelles îles ont déjà été visitées (repérées par le centre de leur plateforme).
  */
 public class KrakenWorldData extends SavedData {

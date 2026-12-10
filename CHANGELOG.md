@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.37.1 — Un calamar par île
+- Chaque île du calamar a maintenant son propre Calamar géant (avant : un seul par monde).
+
 ## 0.37.0 — L'Essence du Vide
 - Le Calamar géant lâche **8 Essences du Vide**, objet exclusif (un seul calamar par monde, donc les seules du monde). Ingrédient de la future pierre de passage ; pas encore d'usage.
 

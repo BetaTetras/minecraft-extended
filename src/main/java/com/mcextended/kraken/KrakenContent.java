@@ -46,7 +46,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jspecify.annotations.Nullable;
 
 /**
- * Le Calamar géant de l'End : enregistrement, île dans l'End (un seul calamar par monde, dans la première île
+ * Le Calamar géant de l'End : enregistrement, île dans l'End (un calamar sous chaque île, placé la première fois qu'on l'approche
  * découverte), règle de l'arène (pas de blocs posés pendant le combat).
  */
 public final class KrakenContent {
@@ -133,7 +133,7 @@ public final class KrakenContent {
 		}
 	}
 
-	/** Une île approchée pour la première fois : seule la toute première du monde reçoit le calamar. */
+	/** Une île approchée pour la première fois reçoit son calamar (un par île, il ne revient pas une fois vaincu). */
 	public static void discover(ServerLevel level, BlockPos floor) {
 		if (!level.isLoaded(floor)) {
 			return;
@@ -142,10 +142,8 @@ public final class KrakenContent {
 		if (!data.claim(floor)) {
 			return;
 		}
-		if (!data.placed()) {
-			data.setPlaced();
-			spawnKraken(level, floor);
-		}
+		data.setPlaced();
+		spawnKraken(level, floor);
 	}
 
 	public static @Nullable KrakenEntity spawnKraken(ServerLevel level, BlockPos floor) {
@@ -160,7 +158,7 @@ public final class KrakenContent {
 
 	/**
 	 * Pose l'île de l'auteur pour que le joueur se tienne au centre de la plateforme, avec le calamar dessous.
-	 * Pour les commandes et les tests (ne compte pas dans « un seul par monde »).
+	 * Pour les commandes et les tests (ne compte pas parmi les îles du monde).
 	 */
 	public static @Nullable KrakenEntity placeIsland(ServerLevel level, BlockPos feet) {
 		BlockPos floor = feet.below();

@@ -749,8 +749,8 @@ cible pour **50 % des dégâts** du premier coup (avant armure). Pas de recharge
 
 Une petite île flottante dessinée par l'auteur, avec une **plateforme ronde de 21 blocs de diamètre** posée sur des
 piliers (sol à la hauteur 64). Elle apparaît dans les **îles extérieures de l'End** (hautes terres, terres moyennes,
-terres stériles, petites îles), toujours au-dessus du vide, environ une tous les 500 blocs. **Un seul calamar par
-monde** : il se cache sous la **première île approchée** ; les autres restent vides.
+terres stériles, petites îles), toujours au-dessus du vide, environ une tous les 500 blocs. **Un calamar par
+île** : il se cache dessous et apparaît la première fois qu'on approche de l'île. Une fois vaincu, il ne revient pas.
 
 ### Le combat
 
@@ -782,7 +782,7 @@ Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
 - **2 000 points d'XP** ;
 - le **livre légendaire « Terreur du Vide »** (nom violet) ;
 - le trophée **Tentacule du Calamar** ;
-- **8 Essences du Vide** : objet exclusif, les seules du monde (un seul calamar par monde). Elles serviront à
+- **8 Essences du Vide** : objet exclusif, qu'on ne trouve que sur le calamar. Elles serviront à
   fabriquer la future pierre de passage (waystone) ; pas encore d'usage ;
 - **2 modèles d'amélioration en astérite**, **4 à 8 fragments d'astérite** ;
 - **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
