@@ -2,7 +2,11 @@ package com.mcextended.test;
 
 import com.mcextended.enchant.Cooldowns;
 import com.mcextended.enchant.ModEnchantments;
-import com.mcextended.enchant.VoidTerror;
+import com.mcextended.enchant.InkCloud;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import com.mcextended.kraken.KrakenContent;
 import com.mcextended.kraken.KrakenRewards;
 import com.mcextended.kraken.TentacleTrophyBlock;
@@ -14,7 +18,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.mcextended.kraken.KrakenEntity;
 import com.mcextended.kraken.KrakenIslandPiece;
 import com.mcextended.kraken.KrakenWorldData;
@@ -76,7 +79,7 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			testPhase2(context, server);
 			testSleep(context, server);
 			testDeath(context, server);
-			testVoidTerror(context, server);
+			testInkCloud(context, server);
 			testTrophy(context, server);
 		}
 		testStructure(context);
@@ -289,10 +292,9 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 			check(orbs >= 1500, "mort : beaucoup d'expérience attendue, trouvé " + orbs);
 			List<ItemEntity> items = level(mc).getEntitiesOfClass(ItemEntity.class, player(mc).getBoundingBox().inflate(10));
 			var enchantments = level(mc).registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-			boolean book = items.stream().anyMatch(i -> i.getItem().is(Items.ENCHANTED_BOOK) && EnchantmentHelper.getItemEnchantmentLevel(
-					enchantments.getOrThrow(ModEnchantments.VOID_TERROR), i.getItem()) == 0 && i.getItem().get(DataComponents.STORED_ENCHANTMENTS)
-					.getLevel(enchantments.getOrThrow(ModEnchantments.VOID_TERROR)) == 1);
-			check(book, "mort : le livre Terreur du Vide doit tomber");
+			boolean book = items.stream().anyMatch(i -> i.getItem().is(Items.ENCHANTED_BOOK) && i.getItem().get(DataComponents.STORED_ENCHANTMENTS)
+					.getLevel(enchantments.getOrThrow(ModEnchantments.INK_CLOUD)) == 1);
+			check(book, "mort : le livre Nuage d'encre doit tomber");
 			check(count(items, KrakenContent.TROPHY_ITEM) == 1, "mort : le trophée doit tomber");
 			check(count(items, KrakenContent.VOID_ESSENCE) == KrakenRewards.VOID_ESSENCES, "mort : les essences du vide doivent tomber");
 			check(count(items, MeteorContent.ASTERITE_UPGRADE_SMITHING_TEMPLATE) == 2, "mort : 2 modèles d'amélioration en astérite");
@@ -303,43 +305,38 @@ public class KrakenClientGameTest implements FabricClientGameTest {
 		});
 	}
 
-	/** Terreur du Vide : tomber sous le bas du monde ramène sur le dernier bloc solide, puis recharge de 10 min. */
-	private void testVoidTerror(ClientGameTestContext context, TestServerContext server) {
-		AtomicReference<Vec3> safe = new AtomicReference<>();
+	/** Nuage d'encre : sous 4 cœurs, les monstres proches sont aveuglés et perdent le joueur de vue ; recharge de 2 min. */
+	private void testInkCloud(ClientGameTestContext context, TestServerContext server) {
+		AtomicReference<Zombie> zombie = new AtomicReference<>();
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
-			boots.enchant(level(mc).registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.VOID_TERROR), 1);
-			player.setItemSlot(EquipmentSlot.FEET, boots);
+			ServerLevel level = level(mc);
+			ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE);
+			chest.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModEnchantments.INK_CLOUD), 1);
+			player.setItemSlot(EquipmentSlot.CHEST, chest);
 			Vec3 c = spot();
 			player.teleportTo(c.x, c.y, c.z);
+			player.setHealth(12.0F);
+			Zombie z = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+			z.snapTo(c.x + 3, c.y, c.z, 0.0F, 0.0F);
+			level.addFreshEntity(z);
+			z.setTarget(player);
+			zombie.set(z);
+			player.hurtServer(level, level.damageSources().generic(), 8.0F);
+			check(player.getHealth() <= InkCloud.TRIGGER_HEALTH, "nuage d'encre : le joueur doit tomber sous 4 cœurs, vie " + player.getHealth());
 		});
-		context.waitTicks(10);
+		context.waitTicks(20);
 		server.runOnServer(mc -> {
 			ServerPlayer player = player(mc);
-			safe.set(player.position());
-			check(VoidTerror.lastSafe(player) != null, "terreur du vide : le dernier bloc solide doit être retenu");
-			player.teleportTo(player.getX() + 40, level(mc).getMinY() - 2, player.getZ());
-			player.setDeltaMovement(0.0, -1.0, 0.0);
-		});
-		context.waitTicks(3);
-		server.runOnServer(mc -> {
-			ServerPlayer player = player(mc);
-			check(player.position().distanceTo(safe.get()) < 1.5, "terreur du vide : le joueur doit être ramené sur l'île, il est en " + player.position());
-			check(Cooldowns.VOID_TERROR.remaining(player) > 10 * 60 * 20 - 40, "terreur du vide : recharge de 10 minutes attendue");
-			player.teleportTo(player.getX() + 40, level(mc).getMinY() - 2, player.getZ());
-			player.setDeltaMovement(0.0, -1.0, 0.0);
-		});
-		context.waitTicks(3);
-		server.runOnServer(mc -> {
-			ServerPlayer player = player(mc);
-			check(player.getY() < level(mc).getMinY(), "terreur du vide : pendant la recharge, pas de sauvetage");
-			Vec3 c = spot();
-			player.teleportTo(c.x, c.y, c.z);
-			player.setDeltaMovement(Vec3.ZERO);
+			Zombie z = zombie.get();
+			check(z.hasEffect(MobEffects.BLINDNESS), "nuage d'encre : le zombie doit être aveuglé");
+			check(z.getTarget() == null && InkCloud.hasLost(z, player), "nuage d'encre : le zombie doit avoir perdu le joueur de vue");
+			check(Cooldowns.INK_CLOUD.remaining(player) > 2 * 60 * 20 - 40, "nuage d'encre : recharge de 2 minutes attendue");
+			z.discard();
+			player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
 			player.setHealth(player.getMaxHealth());
 		});
-		LOGGER.info("[mcextended-test] Terreur du Vide OK : ramené sur l'île, puis rien pendant la recharge");
+		LOGGER.info("[mcextended-test] Nuage d'encre OK : zombie aveuglé, joueur perdu de vue, recharge lancée");
 	}
 
 	/** Le trophée se pose, a son entité de bloc (pour être dessiné) et réagit à la redstone. */

@@ -78,8 +78,8 @@ public final class ModEnchantments {
 	public static final ResourceKey<Enchantment> VORACITY = key("voracity");
 	/** L'âme spectrale : seulement sur le livre lâché par le Chevalier déchu. */
 	public static final ResourceKey<Enchantment> SPECTRAL_SOUL = key("spectral_soul");
-	/** Terreur du Vide : seulement sur le livre lâché par le Calamar géant de l'End. */
-	public static final ResourceKey<Enchantment> VOID_TERROR = key("void_terror");
+	/** Nuage d'encre : seulement sur le livre lâché par le Calamar géant de l'End. */
+	public static final ResourceKey<Enchantment> INK_CLOUD = key("ink_cloud");
 
 	/** Exécution : la cible doit être sous cette part de sa vie maximale. */
 	public static final float EXECUTION_THRESHOLD = 0.3F;
@@ -106,7 +106,7 @@ public final class ModEnchantments {
 		SoulBond.register();
 		Voracity.register();
 		SpectralSoul.register();
-		VoidTerror.register();
+		InkCloud.register();
 		MegaJump.register();
 		HotAir.register();
 		Throwing.register();

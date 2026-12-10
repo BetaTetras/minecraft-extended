@@ -1,9 +1,9 @@
 {
   "description": {
-    "translate": "enchantment.mcextended.void_terror",
-    "color": "dark_purple"
+    "translate": "enchantment.mcextended.ink_cloud",
+    "color": "dark_gray"
   },
-  "supported_items": "#minecraft:enchantable/foot_armor",
+  "supported_items": "#minecraft:enchantable/chest_armor",
   "weight": 1,
   "max_level": 1,
   "min_cost": {
@@ -16,6 +16,6 @@
   },
   "anvil_cost": 8,
   "slots": [
-    "feet"
+    "chest"
   ]
 }

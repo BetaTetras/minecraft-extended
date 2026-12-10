@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ce que lâche le Calamar géant de l'End : le livre « Terreur du Vide », le trophée « Tentacule du Calamar »,
+ * Ce que lâche le Calamar géant de l'End : le livre « Nuage d'encre », le trophée « Tentacule du Calamar »,
  * beaucoup d'expérience et des richesses de l'End.
  */
 public final class KrakenRewards {
@@ -46,7 +46,7 @@ public final class KrakenRewards {
 		Vec3 at = killer != null && killer.onGround() ? killer.position() : center;
 		RandomSource random = level.getRandom();
 		ExperienceOrb.award(level, at, XP);
-		drop(level, at, createVoidTerrorBook(level));
+		drop(level, at, createInkCloudBook(level));
 		drop(level, at, new ItemStack(KrakenContent.TROPHY_ITEM));
 		drop(level, at, new ItemStack(KrakenContent.VOID_ESSENCE, VOID_ESSENCES));
 		for (Loot loot : LOOT) {
@@ -60,10 +60,10 @@ public final class KrakenRewards {
 		level.addFreshEntity(item);
 	}
 
-	/** Le livre légendaire (nom violet) : seul moyen d'obtenir Terreur du Vide. */
-	public static ItemStack createVoidTerrorBook(ServerLevel level) {
+	/** Le livre légendaire (nom violet) : seul moyen d'obtenir Nuage d'encre. */
+	public static ItemStack createInkCloudBook(ServerLevel level) {
 		var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-		ItemStack book = EnchantmentHelper.createBook(new EnchantmentInstance(enchantments.getOrThrow(ModEnchantments.VOID_TERROR), 1));
+		ItemStack book = EnchantmentHelper.createBook(new EnchantmentInstance(enchantments.getOrThrow(ModEnchantments.INK_CLOUD), 1));
 		book.set(DataComponents.RARITY, Rarity.EPIC);
 		return book;
 	}

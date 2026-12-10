@@ -2,6 +2,9 @@
 
 Ce que chaque version ajoute, en bref. Les détails (chiffres, commandes, équilibrage) sont dans le [README](README.md).
 
+## 0.38.0 — Nuage d'encre
+- Le livre du Calamar géant donne maintenant **Nuage d'encre** (plastron) : sous 4 cœurs, un nuage d'encre aveugle les monstres à 10 blocs, qui te perdent de vue 4 s. Recharge de 2 minutes. Remplace Terreur du Vide (retirée : Lien d'âme faisait déjà le travail).
+
 ## 0.37.1 — Un calamar par île
 - Chaque île du calamar a maintenant son propre Calamar géant (avant : un seul par monde).
 

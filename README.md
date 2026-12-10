@@ -780,19 +780,20 @@ temps** et les élans sont **30 % plus courts**.
 Tout tombe aux pieds du joueur qui l'a vaincu (ou au centre de l'île) :
 
 - **2 000 points d'XP** ;
-- le **livre légendaire « Terreur du Vide »** (nom violet) ;
+- le **livre légendaire « Nuage d'encre »** (nom violet) ;
 - le trophée **Tentacule du Calamar** ;
 - **8 Essences du Vide** : objet exclusif, qu'on ne trouve que sur le calamar. Elles serviront à
   fabriquer la future pierre de passage (waystone) ; pas encore d'usage ;
 - **2 modèles d'amélioration en astérite**, **4 à 8 fragments d'astérite** ;
 - **6 à 10 carapaces de shulker**, **8 à 16 perles de l'Ender**, **3 à 6 fioles de souffle du dragon**.
 
-### Terreur du Vide
+### Nuage d'encre
 
-Enchantement de **bottes**, niveau unique, qu'on ne trouve **que sur le livre du Calamar géant** (ni table, ni butin,
-ni villageois). Quand tu tombes sous le bas du monde (avant que le vide ne te blesse), tu es **ramené sur le dernier
-bloc solide** où tu te tenais, dans le même monde. **Recharge de 10 minutes**, affichée sur les bottes comme pour Second
-souffle. Marche aussi quand un tentacule t'a lâché au-dessus du vide.
+Enchantement de **plastron**, niveau unique, qu'on ne trouve **que sur le livre du Calamar géant** (ni table, ni
+butin, ni villageois). Quand un coup te laisse à **4 cœurs ou moins**, tu lâches un **nuage d'encre noire** : les
+monstres à **10 blocs** autour sont **aveuglés** et **te perdent de vue pendant 4 s**, le temps de fuir ou de boire
+une potion. **Recharge de 2 minutes**, affichée sur le plastron. Les boss (150 PV ou plus : Wither, Warden,
+Dragon, boss du mod) n'y sont pas sensibles.
 
 ### Tentacule du Calamar
 
